@@ -1,0 +1,188 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PassThrough, Readable } from 'node:stream';
+import { setImmediate as immediate } from 'node:timers/promises';
+import { main } from '../../skills/ultra-ai-slide/lib/server/cli.mjs';
+import { createApp } from '../../skills/ultra-ai-slide/lib/server/http.mjs';
+import { createEngine } from '../../skills/ultra-ai-slide/lib/server/engines/index.mjs';
+import { writeState } from '../../skills/ultra-ai-slide/lib/server/state.mjs';
+import { appOptions, call, head, io, ndjson, outline, spec, temp, token, transport } from './helpers.mjs';
+
+async function setup(t) {
+  const dir = await temp(t);
+  const env = io(dir).env;
+  let shutdowns = 0;
+  const app = createApp({ ...appOptions, engine:createEngine('host',{env}),
+    onShutdown:()=>{shutdowns++;} });
+  t.after(()=>app.close());
+  await writeState({
+    url:'http://127.0.0.1:4210/', port:4210, token, instanceId:appOptions.instanceId,
+    pid:process.pid, startedAt:1, dataDir:null
+  },env);
+  const send = transport(app.handler);
+  const posts = [];
+  async function request(opts) {
+    if (!opts.token) return send(opts);
+    const entry = { path:opts.path, expected:opts.expectedRun, writer:opts.writer };
+    posts.push(entry);
+    try {
+      return await send(opts);
+    } catch (error) {
+      entry.status = error.status;
+      entry.code = error.code;
+      throw error;
+    }
+  }
+  async function cli(args, input='', code=0, overrides={}) {
+    const ctx = Object.assign(io(dir,input),{request,sleep:async()=>assert.fail('unexpected retry')},overrides);
+    assert.equal(await main(args,ctx),code,args.join(' '));
+    return ctx;
+  }
+  function start(count) {
+    const run = app.startRun({topic:'공용 우산',count});
+    run.push({source:'outline',writer:'owner'},outline(count),true);
+    return run;
+  }
+  return { app, posts, cli, start, shutdowns:()=>shutdowns };
+}
+
+const actions = [
+  ['push','--slide','1','-'], ['push','--finish'], ['stop']
+];
+async function rejectStale(ctx,id) {
+  for (const action of actions) {
+    const count = ctx.posts.length;
+    const response = await ctx.cli([...action,'--run',id],head('수정 금지'),6);
+    assert.equal(ctx.posts.length,count+1);
+    const entry = ctx.posts.at(-1);
+    assert.equal(entry.expected,id);
+    assert.equal(entry.status,409);
+    assert.equal(entry.code,'run-mismatch');
+    assert.equal(response.stdout.text,'');
+    assert.match(response.stderr.text,/실행 ID/);
+  }
+  await immediate();
+  assert.equal(ctx.shutdowns(),0);
+}
+
+test('A10 · guard against stale slide, finish and stop when no run exists or B replaced A',async t=>{
+  const ctx=await setup(t);
+  await rejectStale(ctx,'absent');
+  const a=ctx.start(1);
+  a.finish();
+  const b=ctx.start(2);
+  const snapshot=b.deck();
+  const stream=await call(ctx.app.handler,'/api/events');
+  const events=stream.events().length;
+  await rejectStale(ctx,a.id);
+  assert.deepEqual(b.deck(),snapshot);
+  assert.equal(b.status,'running');
+  assert.equal(stream.events().length,events);
+  await ctx.cli(['push','--run',b.id,'--slide','1','-'],head('올바른 수정입니다'));
+  await ctx.cli(['push','--run',b.id,'--finish']);
+  assert.equal(b.status,'done');
+  assert.equal(b.deck().slides[0].title,'올바른 수정입니다');
+  await ctx.cli(['stop','--run',b.id]);
+  assert.ok(ctx.posts.slice(-4).every(p=>p.expected===b.id));
+  await immediate();
+  assert.equal(ctx.shutdowns(),1);
+});
+
+test('A10 · recheck current ID after receiving all POST bytes, before any side effects',async t=>{
+  const ctx=await setup(t);
+  const a=ctx.start(1);
+  a.finish();
+  const base='/api/runs/'+a.id+'/';
+  const pending=[base+'lines?source=slide&n=1&final=1',base+'finish','/api/shutdown'].map(path=>{
+    const body=new PassThrough();
+    const response=call(ctx.app.handler,path,{method:'POST',headers:{
+      'x-uas-token':token,'x-uas-run':a.id,'x-uas-writer':'late'
+    },body});
+    body.write(' ');
+    return {body,response};
+  });
+  const b=ctx.start(1);
+  const saved=b.deck();
+  for(const {body,response} of pending) {
+    body.end();
+    const result=await response;
+    assert.equal(result.status,409);
+    assert.equal(result.data().error.code,'run-mismatch');
+  }
+  const wrong=await call(ctx.app.handler,'/api/runs/'+b.id+'/lines?source=slide&n=2',{
+    method:'POST',headers:{'x-uas-token':token,'x-uas-run':a.id}
+  });
+  assert.equal(wrong.data().error.code,'run-mismatch');
+  await immediate();
+  assert.deepEqual(b.deck(),saved);
+  assert.equal(b.status,'running');
+  assert.equal(ctx.shutdowns(),0);
+});
+
+test('A10 · no-outline retry never follows a new current run',async t=>{
+  const ctx=await setup(t);
+  const a=ctx.app.startRun({topic:'기존 자료',count:1});
+  let b;
+  let retries=0;
+  const result=await ctx.cli(['push','--run',a.id,'--slide','1','-'],head('기존 장'),6,{
+    sleep:async ms=>{
+      assert.equal(ms,500);
+      assert.equal(++retries,1);
+      a.push({source:'combined',writer:'lead'},spec,true);
+      b=ctx.start(1);
+    }
+  });
+  assert.deepEqual(ctx.posts.map(p=>p.code),['no-outline','run-mismatch']);
+  assert.ok(ctx.posts.every(p=>p.expected===a.id && p.path.includes('/'+a.id+'/')));
+  assert.match(result.stderr.text,/실행 ID/);
+  assert.equal(b.status,'running');
+  assert.equal(b.deck().slides[0].hasHead,false);
+});
+
+test('A10 · ten parallel CLI writers select the same ID, including final requests',async t=>{
+  const ctx=await setup(t);
+  const run=ctx.start(10);
+  await Promise.all(Array.from({length:10},async (_,i)=>{
+    const n=i+1;
+    const result=await ctx.cli(['push','--slide',String(n),'--run',run.id,'--json','-'],head(n+'번 우산'));
+    assert.deepEqual(JSON.parse(result.stdout.text),{accepted:3,skipped:0,runId:run.id,issues:[]});
+  }));
+  assert.equal(run.status,'done');
+  assert.equal(ctx.posts.length,20);
+  assert.equal(new Set(ctx.posts.map(p=>p.writer)).size,10);
+  assert.ok(ctx.posts.every(p=>p.expected===run.id));
+  assert.deepEqual(run.deck().slides.map(s=>s.title),Array.from({length:10},(_,i)=>(i+1)+'번 우산'));
+});
+
+test('A10 · --run never starts a combined or outline run, including file plus --finish',async t=>{
+  const ctx=await setup(t);
+  for(const args of [[],['-'],['--outline','-'],['--outline','--finish'],['--finish','-']]) {
+    await ctx.cli(['push','--run','existing',...args],spec,2);
+  }
+  await ctx.cli(['stop','--run','../x'],'',2);
+  assert.equal(ctx.posts.length,0);
+});
+
+test('A10 · issues use input-wide 1-based line numbers, keep the first 20 and count all skips',async t=>{
+  const ctx=await setup(t);
+  const run=ctx.start(1);
+  const chunks=[
+    ndjson({t:'head',title:'우산을 말립니다'})+'bad\r\nbro',
+    'ken\n'+ndjson({t:'notes',text:'위치를 짚습니다.'}),
+    'x\n'.repeat(23),
+    '{"t":"end"}'
+  ];
+  const args=['push','--slide','1','--run',run.id,'-'];
+  const result=await ctx.cli([...args,'--json'],'',0,{stdin:Readable.from(chunks)});
+  const data=JSON.parse(result.stdout.text);
+  assert.equal(data.accepted,3);
+  assert.equal(data.skipped,25);
+  assert.deepEqual(data.issues,[2,3,...Array.from({length:18},(_,i)=>i+5)].map(line=>({line,reason:'not-json'})));
+  assert.equal(result.stderr.text,'');
+  assert.ok(ctx.posts.length>=4);
+  const plain=await ctx.cli(args,'bad\n'+head('검은 우산'));
+  assert.equal(plain.stdout.text,'accepted 3, skipped 1, runId '+run.id+'\n');
+  assert.match(plain.stderr.text,/1번째 줄.*JSON 형식/);
+  const combined=await ctx.cli(['push','--json','-'],'bad\n'+spec);
+  assert.deepEqual(JSON.parse(combined.stdout.text).issues,[{line:1,reason:'not-json'}]);
+});

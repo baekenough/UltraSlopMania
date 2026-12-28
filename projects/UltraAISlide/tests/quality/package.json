@@ -1,0 +1,13 @@
+{
+  "name": "ultra-ai-slide-quality",
+  "private": true,
+  "type": "module",
+  "description": "Browser measurements for UltraAISlide. Development only; the skill does not use it.",
+  "scripts": {
+    "selftest": "node selftest-gates.mjs && node selftest-tools.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,401 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fixture, sampleScene } from './fixtures.mjs';
+import { initialState, reduce } from '../../skills/ultra-ai-slide/ui/state.mjs';
+import { actionDelay, arrivalDuration, enqueue, frameAt, formatTime, sweepDelay } from '../../skills/ultra-ai-slide/ui/pacing.mjs';
+import { chooseGrid } from '../../skills/ultra-ai-slide/ui/geometry.mjs';
+import { cursorPlan } from '../../skills/ultra-ai-slide/ui/cursors.mjs';
+
+const boxes = chooseGrid(10, 1382, 734).boxes;
+
+function through(records, limit = Infinity, state = initialState()) {
+  for (const { event, at } of records) if (at <= limit) state = reduce(state, event, at);
+  return state;
+}
+
+function visible(state, frame, now) {
+  const carets = frame.slides.map((s, i) => s.text ? { x: boxes[i].x + s.text.length * 6, y: boxes[i].y + 60 } : null);
+  const plan = cursorPlan(state, frame, boxes, carets, now, false);
+  return JSON.stringify([
+    frame.packing, frame.done, frame.slides.map(s => [s.text, s.elements.length]),
+    plan.map(c => [c.key, Math.round(c.tip.x), Math.round(c.tip.y)]),
+  ]);
+}
+
+for (const mode of ['normal', 'burst', 'slow']) {
+  test('A14 G9 | simulated clock, ' + mode, t => {
+    const records = fixture(mode);
+    const end = records.at(-1).at;
+    const due = new Map();
+    const checks = new Map();
+    let lastChange = 0;
+    let gap = 0;
+    let signature = '';
+    let state = initialState();
+    let i = 0;
+    let lag = Infinity;
+    let first = Infinity;
+    const tick = 10;
+    for (let now = 0; now <= end + 600; now += tick) {
+      while (records[i]?.at <= now) {
+        const { event, at } = records[i++];
+        if (event.type === 'slide.done') due.set(event.n, at);
+        state = reduce(state, event, at);
+      }
+      const frame = frameAt(state, now);
+      if (frame.slides[0].text) first = Math.min(now, first);
+      const current = visible(state, frame, now);
+      if (signature !== current) {
+        signature = current;
+        gap = Math.max(gap, now - lastChange);
+        lastChange = now;
+      }
+      for (const slide of frame.slides) {
+        if (slide.final && !checks.has(slide.n)) {
+          checks.set(slide.n, now);
+          assert.deepEqual(slide.elements, sampleScene(slide.n).elements);
+          assert.ok(now - due.get(slide.n) <= 400);
+        }
+      }
+      if (frame.finished) {
+        lag = now - end;
+        assert.equal(frame.status, '10장 완성');
+        assert.equal(frame.elapsed, now);
+        const frozen = reduce(state, { type: 'painted' }, now);
+        assert.equal(frameAt(frozen, now + 5000).elapsed, now);
+        break;
+      }
+    }
+    assert.ok(first < 1000);
+    assert.ok(gap <= 1000, 'longest static interval ' + gap);
+    assert.ok(lag >= 0 && lag <= 600);
+    assert.equal(checks.size, 10);
+    if (mode === 'burst') assert.ok(end <= 300);
+    let last = -Infinity;
+    let compressed = 0;
+    for (const [n, at] of checks) {
+      if (at - last < 120) {
+        assert.ok(last + 120 > due.get(n) + 400, 'could still leave 120 ms on ' + n);
+        compressed++;
+      }
+      last = at;
+    }
+    if (mode !== 'burst') assert.equal(compressed, 0);
+    const max = Math.max(...Array.from(checks, ([n, at]) => at - due.get(n)));
+    t.diagnostic(JSON.stringify({ mode, first, gap, maxSlideDelay: max, runDelay: lag, compressed }));
+  });
+}
+
+test('A14 | working title, outline takeover, status and typed scene text', () => {
+  const records = fixture('normal');
+  const start = through(records, 0);
+  const title = records[1].event.topic;
+  assert.equal(frameAt(start, 0).slides[0].text, title[0]);
+  assert.equal(frameAt(start, 800).slides[0].text, title);
+  assert.equal(frameAt(start, 800).status, '목차 짜는 중');
+  const partial = records.find(r => r.event.type === 'outline.partial');
+  assert.equal(frameAt(through(records, partial.at), partial.at).slides[0].text, partial.event.title);
+  const working = through(records, 2500);
+  assert.equal(frameAt(working, 2500).status, '0 / 10장');
+  const slot = working.slides[0].slots[1];
+  const typing = frameAt(working, slot.at + 40).slides[0].elements[1].lines[0].runs[0].text;
+  assert.ok(typing.length > 0 && typing.length < slot.el.lines[0].runs[0].text.length);
+  assert.equal(frameAt(working, slot.end).slides[0].elements[1], slot.el);
+  assert.equal(frameAt(through(records, 6000), 6000).status, '3 / 10장');
+});
+
+test('A14 | capped 900 ms queue, slow singles, reduced motion and immediate replay', () => {
+  const scene = sampleScene(4);
+  const queue = enqueue([], scene.elements, 0, false, 4);
+  assert.equal(queue[1].at, queue[0].at);
+  assert.ok(Math.abs(queue[2].at - queue[1].at - 900 / (queue.length - 1)) < 1e-6);
+  assert.ok(queue.at(-1).at >= 800 && queue.at(-1).at <= 1050);
+  assert.equal(enqueue([], [scene.elements[0]], 1200, false, 1)[0].at, 1200);
+  assert.ok(enqueue([], scene.elements, 150, true, 4).every(s => s.end === 150));
+  const state = through(fixture('normal'), 3100);
+  const a = frameAt(state, 3100, true);
+  assert.equal(a.slides[0].elements.length, state.slides[0].slots.length);
+  assert.deepEqual(cursorPlan(state, a, boxes, [], 3100, true), cursorPlan(state, a, boxes, [], 3500, true));
+});
+
+test('A14 | retry clears the card before attempt 2 and marks the fallback', () => {
+  const records = fixture('retry');
+  const retry = records.find(r => r.event.type === 'slide.retry').at;
+  const before = through(records, retry - 1);
+  assert.ok(before.slides[1].slots.length);
+  const after = through(records, retry);
+  assert.equal(after.slides[1].slots.length, 0);
+  assert.equal(after.slides[1].draft.title, '');
+  assert.equal(after.slides[1].retry, true);
+  assert.equal(through(records, retry + 300).slides[1].attempt, 2);
+  const end = through(records);
+  assert.deepEqual(end.slides.filter(s => s.fallback).map(s => s.n), [2]);
+  assert.equal(frameAt(end, 9600).finished, true);
+});
+
+test('A14 | host correction reopens only the edited slide after the first finish', () => {
+  const records = fixture('host');
+  const hello = through(records.slice(0, 1));
+  assert.equal(hello.engine, 'host');
+  assert.ok(hello.notice);
+  const correction = records.findIndex(r => r.event.attempt === 2);
+  const previous = reduce(through(records.slice(0, correction)), { type: 'painted' }, 9100);
+  const { event, at } = records[correction];
+  const reopened = reduce(previous, event, at);
+  assert.equal(reopened.status, 'building');
+  assert.equal(reopened.result, null);
+  assert.equal(reopened.frozen, null);
+  assert.equal(frameAt(reopened, at).done, 9);
+  assert.equal(previous.slides[2].scene.title, sampleScene(3).title);
+  const done = through(records.slice(correction + 1), Infinity, reopened);
+  for (let i = 0; i < 10; i++) if (i !== 2) assert.equal(done.slides[i], previous.slides[i]);
+  assert.equal(done.slides[2].scene.title, sampleScene(3, true).title);
+  assert.equal(frameAt(done, 13000).finished, true);
+});
+
+test('A14 | restored run and completed replay have no choreography', () => {
+  const restored = through(fixture('restored'));
+  assert.equal(frameAt(restored, 0).finished, true);
+  assert.equal(frameAt(restored, 3000).elapsed, 9008);
+  assert.ok(restored.slides.every(s => !s.animate));
+  const records = fixture('normal');
+  records[0].event.run = { id: 'exhibition', status: 'done', elapsedMs: 9008 };
+  const joined = through(records.map(r => ({ ...r, at: 33 })));
+  assert.equal(frameAt(joined, 33).finished, true);
+  assert.equal(frameAt(joined, 33).elapsed, 9008);
+  assert.ok(joined.slides.every(s => !s.animate));
+});
+
+test('A14 | reconnect catches up missed events, rejects duplicate IDs, resumes pacing', () => {
+  const records = fixture('reconnect');
+  assert.equal(through(records, 4200).connection, 'reconnecting');
+  const state = through(records, 6200);
+  const view = frameAt(state, 6200);
+  assert.equal(state.connection, 'online');
+  assert.equal(view.done, 3);
+  assert.equal(view.elapsed, 6200);
+  assert.ok(state.slides.every(s => s.slots.every(slot => slot.end <= 6200)));
+  assert.equal(reduce(state, records[4].event, 6210), state);
+  assert.ok(through(records).slides.at(-1).animate);
+  const hello = { ...records[0].event, run: { id: state.id, status: 'running', elapsedMs: 6200 } };
+  const reload = through([{ event: hello, at: 30 }, ...fixture('normal').slice(1)
+    .filter(r => r.at <= 6200).map(r => ({ ...r, at: 30 }))]);
+  assert.equal(frameAt(reload, 310).elapsed, 6480);
+  assert.equal(frameAt(reload, 30).done, 3);
+});
+
+test('A14 | click to paint includes transport and display, without rounding down', () => {
+  const records = fixture('normal');
+  let state = reduce(initialState(), { type: 'submit' }, 50);
+  state = through(records.map(r => ({ ...r, at: r.at + 210 })), Infinity, state);
+  state = reduce(state, { type: 'painted' }, 9251);
+  assert.equal(frameAt(state, 12000).elapsed, 9201);
+  assert.equal(formatTime(9201), '0:09.3');
+  assert.equal(formatTime(10100), '0:10.1');
+  assert.equal(formatTime(59999), '1:00.0');
+});
+
+test('A14 | final count, cancellation, server loss and clear recovery', () => {
+  const state = through(fixture('normal'), 2000);
+  const shorter = reduce(state, { type: 'outline.done', runId: state.id, count: 3 }, 2100);
+  assert.equal(shorter.slides.length, 3);
+  const error = reduce(shorter, { type: 'run.error', runId: state.id, message: '생성에 실패했습니다.' }, 3000);
+  assert.equal(error.status, 'error');
+  assert.equal(error.frozen, 3000);
+  assert.ok(error.error.includes('실패'));
+  assert.equal(reduce(state, { type: 'run.cancelled', runId: state.id }, 2200).status, 'error');
+  assert.equal(reduce(error, { type: 'gone' }, 3500).connection, 'gone');
+  const fresh = reduce(error, { type: 'new' }, 4000);
+  assert.equal(fresh.status, 'start');
+  assert.equal(fresh.slides.length, 0);
+});
+
+test('G9 | simultaneous finishes keep 120 ms when four checks fit, isolated bursts use remaining time', () => {
+  for (const count of [3, 4, 10, 20]) {
+    const records = fixture('normal', count);
+    let state = initialState();
+    for (const { event } of records) state = reduce(state, event, 0);
+    const checks = state.slides.map(s => s.checkAt);
+    assert.ok(checks.every(at => at <= 400));
+    assert.ok(frameAt(state, 400).finished);
+    if (count === 3) assert.ok(checks[0] >= 100);
+    for (let i = 1; i < 4 && i < count; i++) assert.ok(checks[i] - checks[i - 1] >= 120);
+  }
+});
+
+test('A14 | a replay can include the original finish and multiple host corrections', () => {
+  const records = fixture('host');
+  records[0].event.run = { id: 'exhibition', status: 'done', elapsedMs: records.at(-1).at };
+  const state = through(records.map(r => ({ ...r, at: 0 })));
+  assert.equal(frameAt(state, 0).finished, true);
+  assert.ok(state.slides.every(s => !s.animate));
+  assert.equal(state.slides[2].scene.title, sampleScene(3, true).title);
+});
+
+test('A14 | two headers consume no interval and there is no empty frame before the headline', () => {
+  const scene = sampleScene(1);
+  const first = scene.elements[0];
+  const second = { ...first, id: 'header.number', x: 1100, w: 110 };
+  const elements = [first, second, ...scene.elements.slice(1)];
+  const slots = enqueue([], elements, 2000, false, 1);
+  assert.equal(slots[0].at, slots[1].at);
+  assert.equal(slots[1].at, slots[2].at);
+  assert.ok(slots[2].at - 2000 <= 90);
+  for (const separate of [true, false]) {
+    let state = through(fixture('normal'), 1600);
+    const patch = (start, end, now) => {
+      state = reduce(state, {
+        type: 'slide.patch', n: 1, runId: state.id, t: now,
+        patch: { bg: scene.bg, remove: [], upsert: elements.slice(start, end).map((el, i) => ({ el, index: start + i })) },
+      }, now);
+    };
+    if (separate) patch(0, 2, 1700);
+    let firstHead = null;
+    for (let now = 1700; now <= 2500; now++) {
+      if (now === 2200) patch(separate ? 2 : 0, elements.length, now);
+      const slide = frameAt(state, now).slides[0];
+      const head = slide.elements.find(e => e.id === 'head.title');
+      if (head) firstHead ??= now;
+      assert.ok(slide.text.length || head?.lines[0].runs[0].text.length);
+      if (!head) assert.equal(slide.elements.length, 0);
+    }
+    assert.ok(firstHead >= 2200 && firstHead - 2200 <= 90);
+  }
+});
+
+test('A14 | hidden tab freezes on the server finish, independent of the next paint', () => {
+  const records = fixture('normal');
+  const { event } = records.pop();
+  const state = reduce(through(records), { ...event, elapsedMs: 9400, hidden: true }, 9401);
+  const frame = frameAt(state, 20100);
+  assert.equal(frame.timer, '0:09.4');
+  assert.equal(frame.finished, true);
+  assert.equal(state.status, 'finished');
+  assert.equal(reduce(state, { type: 'painted' }, 20100).frozen, 9400);
+});
+
+test('finish | the entire sweep, pause and button entrance fit in 700 ms for 3 through 20 cards', () => {
+  assert.equal(actionDelay(3), 460);
+  assert.equal(actionDelay(10), 540);
+  assert.equal(actionDelay(20), 540);
+  for (let count = 3; count <= 20; count++) {
+    let last = sweepDelay(count, 0);
+    assert.equal(last, 0);
+    for (let index = 1; index < count; index++) {
+      const delay = sweepDelay(count, index);
+      assert.ok(delay > last && delay - last <= 40);
+      last = delay;
+    }
+    const show = actionDelay(count);
+    assert.equal(show, last + 260 + 120);
+    for (const elapsed of [show, show + 17, show + 34, 675, 700]) {
+      assert.ok(elapsed + arrivalDuration(elapsed) <= 700);
+    }
+  }
+  assert.equal(arrivalDuration(1200), 0);
+});
+
+test('A14 | a lost server freezes the timer and removes cursors, a replacement run cannot mask the error', () => {
+  const records = fixture('normal');
+  const gone = reduce(through(records, 3300), { type: 'gone' }, 3500);
+  const frame = frameAt(gone, 19000);
+  assert.equal(frame.elapsed, 3500);
+  assert.deepEqual(cursorPlan(gone, frame, boxes, [], 19000, false), []);
+  const hello = records[0].event;
+  for (const run of [null, { id: 'different', elapsedMs: 20, status: 'running' }]) {
+    const restarted = reduce(gone, { ...hello, run }, 19500);
+    assert.equal(restarted.status, 'error');
+    assert.match(restarted.error, /찾을 수 없습니다/);
+    assert.equal(restarted.frozen, 3500);
+    const replay = reduce(restarted, { ...records[1].event, runId: 'different' }, 19600);
+    assert.equal(replay.status, 'error');
+    assert.equal(reduce(replay, { type: 'new' }, 20000).status, 'start');
+  }
+  const same = reduce(gone, { ...hello, run: { id: gone.id, elapsedMs: 19500, status: 'running' } }, 19500);
+  assert.equal(frameAt(same, 20000).elapsed, 20000);
+  assert.equal(same.status, 'building');
+});
+
+test('A14 | a restarted server can restore the same run ID with fresh sequence numbers', () => {
+  const active = through(fixture('normal'), 7300);
+  const gone = reduce(active, { type: 'gone' }, 7400);
+  const snapshot = fixture('restored').map(record => ({ ...record, at: 7600 }));
+  const restored = through(snapshot, 7600, gone);
+  assert.ok(restored.restored);
+  assert.equal(restored.status, 'finished');
+  assert.equal(frameAt(restored, 7600).done, 10);
+});
+
+test('A14 | readiness hello only updates metadata, preserving patches, timer, sequence and board', () => {
+  const records = fixture('normal');
+  records[0].event.starting = true;
+  const active = through(records, 2220);
+  assert.ok(active.starting && active.slides[0].slots.some(slot => slot.at > 2220));
+  for (const run of [null, { id: active.id, status: 'running', elapsedMs: 2270 }]) {
+    const ready = reduce(active, { ...records[0].event, starting: false, engine: 'codex', run }, 2270);
+    assert.equal(ready.status, 'building');
+    assert.equal(ready.starting, false);
+    assert.equal(ready.engine, 'codex');
+    assert.equal(ready.slides, active.slides);
+    assert.equal(ready.seq, active.seq);
+    assert.equal(ready.start, active.start);
+    assert.deepEqual(frameAt(ready, 2270), frameAt(active, 2270));
+  }
+  const restored = through(fixture('restored'));
+  const warming = { ...restored, starting: true };
+  const refreshed = reduce(warming, { ...records[0].event, starting: false, run: null }, 22000);
+  assert.equal(refreshed.slides, restored.slides);
+  assert.equal(refreshed.result, restored.result);
+  assert.equal(refreshed.frozen, restored.frozen);
+});
+
+test('A14 | queued start preserves the click clock through readiness and connection loss', () => {
+  const [hello, start] = fixture('normal');
+  let state = reduce(initialState(), { ...hello.event, starting: true }, 0);
+  state = reduce(state, { type: 'submit' }, 50);
+  state = reduce(state, { type: 'gone' }, 300);
+  assert.ok(state.queued);
+  state = reduce(state, hello.event, 900);
+  assert.equal(state.queued, false);
+  state = reduce(state, start.event, 950);
+  assert.equal(frameAt(state, 1100).elapsed, 1050);
+});
+
+test('A14 | six engine error codes have a Korean cause and a concrete next action', () => {
+  const state = { ...through(fixture('normal'), 2100), engine: 'claude' };
+  const cases = {
+    limit: [/사용 한도/, /다른 엔진/],
+    'not-logged-in': [/로그인/, /다시 로그인/],
+    timeout: [/응답 시간/, /연결을 확인/],
+    failed: [/만들지 못/, /다시 시도/],
+    'start-failed': [/실행에 실패/, /서버를 다시 시작/],
+    'outline-failed': [/목차/, /대상과 목적/],
+  };
+  for (const [code, [cause, action]] of Object.entries(cases)) {
+    const error = reduce(state, { type: 'run.error', runId: state.id, code, message: '오류' }, 2200);
+    assert.equal(error.status, 'error');
+    assert.match(error.error, /Claude/);
+    assert.match(error.error, cause);
+    assert.match(error.error, action);
+    assert.match(error.error, /주십시오\.$/);
+  }
+  const message = 'Claude 사용 한도에 도달했습니다. 내일 다시 시도해 주십시오.';
+  assert.equal(reduce(state, { type: 'run.error', runId: state.id, code: 'limit', message }, 2300).error, message);
+});
+
+test('A14 | a delayed continuation keeps the visible prefix while the cursor comes back', () => {
+  const records = fixture('normal');
+  const partial = records.find(r => r.event.type === 'outline.partial');
+  const line = records.find(r => r.event.type === 'outline.line');
+  let state = through(records, partial.at);
+  const now = partial.at + 1200;
+  const before = frameAt(state, now);
+  assert.notEqual(cursorPlan(state, before, boxes, [], now, false)[0].index, 0);
+  state = reduce(state, line.event, now);
+  const arrival = state.slides[0].draft.at;
+  assert.ok(arrival - now >= 180 && arrival - now <= 260);
+  assert.equal(frameAt(state, arrival - 1).slides[0].text, partial.event.title);
+  assert.equal(frameAt(state, arrival).slides[0].text, line.event.title.slice(0, partial.event.title.length + 1));
+  assert.equal(frameAt(state, now, true).slides[0].text, line.event.title);
+  assert.equal(frameAt(state, arrival + 720).slides[0].text, line.event.title);
+});

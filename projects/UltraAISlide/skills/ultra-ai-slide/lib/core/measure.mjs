@@ -1,0 +1,280 @@
+import { FONT_METRICS as font } from '../../vendor/pretendard/metrics.mjs';
+
+/** @typedef {import('./types.mjs').Run} Run */
+const round = value => Math.round(value * 100) / 100;
+
+/** @param {number} size @returns {number} */
+export function capHeight(size) {
+  return size * font.capHeight / font.unitsPerEm;
+}
+
+function advance(cp, weight) {
+  const rows = font.advances[weight];
+  let lo = 0;
+  let hi = rows.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const [first, last, width] = rows[mid];
+    if (cp < first) hi = mid - 1;
+    else if (cp > last) lo = mid + 1;
+    else return width;
+  }
+  return null;
+}
+
+function ems(text, weight, tracking) {
+  let width = 0;
+  for (const c of text) {
+    if (c === '\n' || c === '\r') continue;
+    width += (advance(c.codePointAt(0), weight) ?? font.missing) / font.unitsPerEm + tracking;
+  }
+  return width;
+}
+
+/** @param {string} text @param {{size:number, weight:500|700|800, tracking?:number}} style @returns {number} */
+export function measureText(text, { size, weight, tracking = 0 }) {
+  let width = 0;
+  for (const line of text.split(/\r\n|[\r\n]/)) width = Math.max(width,ems(line,weight,tracking));
+  return round(width*size);
+}
+
+/** @param {string} text @returns {string[]} */
+export function uncoveredChars(text) {
+  return [...new Set(text)].filter(c => !/[\n\r\t]/.test(c) && advance(c.codePointAt(0), 500) == null);
+}
+
+// Match a counter and its particles as one token, avoiding partial matches such as 원인.
+const unit = /^(?:[%‰℃°₩$€]|(?:초|분|시간|일|주|개월|달|년|시|원|만원|억원|달러|엔|유로|위안|명|인|개|건|대|장|곳|회|번|차|배|점|쪽|줄|잔|권|통|단계|분기|월|주일|살|세|팀|종|부|병|박|층|위|톤|미터|킬로|퍼센트|[kcmμ]?m|[km]?g|m?l|[kmgt]?b|ms|px|pt|kg|hz|fps|kw|kwh|usd|krw)(?:[은는이가을를의에와과도씩만당로]|부터|까지|으로|이나|입니다|이면|보다|에서|마다|짜리|간|인데|이라|이며|정도|에게|째|였다|이고|뿐)*[.,!?…:;”’"')\]}]*)$/iu;
+const closer = /^[,.:;!?%…。，、？！〉》」』】〕”’)\]}›»]/u;
+// These are preferences, unlike the required numeric-unit and punctuation
+// constraints. Allow the break if the line would otherwise overflow.
+const boundNoun = /^(?:것|수|때|곳|줄|중|만큼|대로|뿐|등|데|적)(?:[은는이가을를의에와과도만로]|이나|부터|까지|으로|에서|마다|이라|보다|처럼|조차|마저|이다|입니다|이고|인|일|임)*[.,!?…”’"')\]}]*$/u;
+const nativeNumber = /^(?:한|두|세)$/u;
+const nativeCounter = /^(?:가지|사람|마리|벌|켤레|차례|걸음|군데|송이|자루|상자|해)(?:[은는이가을를의에와과도씩만로]|부터|까지|으로|입니다|에서|마다)*[.,!?…”’"')\]}]*$/u;
+const shortVerb = /^(?:[가-힣]니다|[가-힣]세요|한다|된다|하자|해요|돼요)[.!?…”’"')\]}]*$/u;
+const single = /^[가-힣][.!?…,”’"')\]}]*$/u;
+
+function append(runs, run, text) {
+  const last = runs.at(-1);
+  if (last && last.fill === run.fill && last.weight === run.weight) last.text += text;
+  else runs.push({ text, fill: run.fill, weight: run.weight });
+}
+
+// An eojeol may contain more than one colour. Keep run fragments and the exact
+// space before each word so measuring a candidate does not need re-tokenising.
+function tokenize(runs, tracking) {
+  const words = [];
+  let space;
+  for (const run of runs) {
+    // The layout knows which spans were marked. Direct callers supply only
+    // styled runs, so protect an interior run or a short edge run as well.
+    const emphasis = run.em ?? (runs.length>1 && !run.text.includes('\n') &&
+      ((run!==runs[0] && run!==runs.at(-1)) || run.text.trim().split(/\s+/u).length<=3));
+    for (const token of run.text.match(/\s+|\S+/gu) ?? []) {
+      if (/^\s/u.test(token)) {
+        space = { run, breaks:(space?.breaks ?? 0)+(token.match(/\r\n|[\r\n]/g)?.length ?? 0) };
+        continue;
+      }
+      if (!words.length || space) {
+        const before = words.at(-1);
+        const gap = space?.run ?? run;
+        words.push({
+          text: '', pieces: [], preceding: gap, gap: ems(' ', gap.weight, tracking),
+          width: 0, preferred: before ? space?.breaks ?? 0 : 0,
+          inside: !!before && gap === run && before.lastRun === run && emphasis
+        });
+      }
+      space = null;
+      const word = words.at(-1);
+      word.text += token;
+      word.width += ems(token, run.weight, tracking);
+      word.lastRun = run;
+      append(word.pieces, run, token);
+    }
+  }
+  words.forEach((word, i) => {
+    const prev = words[i - 1]?.text ?? '';
+    word.attached = i>0 && (boundNoun.test(word.text) ||
+      (nativeNumber.test(prev) && (unit.test(word.text) || nativeCounter.test(word.text))));
+    word.blocked = i > 0 && (closer.test(word.text) || /[(\[{'‘“〈《「『【]$/u.test(prev) ||
+      (/\d$/.test(prev) && unit.test(word.text)) || (/^[“‘"']$/.test(prev)));
+  });
+  return words;
+}
+
+// Shortest path over legal break positions. At equal line counts minimising
+// squared slack favours even lines. A forced newline closes the current line.
+function breakLines(words, width, maxLines, forced, protect = false) {
+  const count = words.length;
+  let active = new Map([[0, { cost: 0, lines: [] }]]);
+  for (let line = 0; line < maxLines && active.size; line++) {
+    const next = new Map();
+    for (const [start, state] of active) {
+      let length = 0;
+      for (let end = start; end < count; end++) {
+        const word = words[end];
+        if (end > start && forced && word.preferred) break;
+        length += word.width + (end > start ? word.gap : 0);
+        if (length > width + 1e-8) break;
+        const after = words[end + 1];
+        if (after?.blocked || (protect && after?.inside) || (!after && start && start === end && single.test(word.text))) continue;
+        const loneVerb = !after && start>0 && start===end && shortVerb.test(word.text);
+        const cost = state.cost + (1 - length / width) ** 2 + (after?.inside ? 2 : 0) +
+          (after?.attached ? 1 : 0) + (loneVerb ? 0.45 : 0);
+        const old = next.get(end + 1);
+        if (!old || cost < old.cost) {
+          next.set(end + 1, { cost, lines: [...state.lines, { start, end, length }] });
+        }
+      }
+    }
+    if (next.has(count)) return next.get(count).lines;
+    active = next;
+  }
+  return null;
+}
+
+// Short action labels need a useful ending even after a fit fails. Never
+// leave a bare particle, modifier, conjunction or adverb before the ellipsis.
+const dependent = /(?:[을를은는의와과에]|으로|에서|에게|부터|까지|므로|하고|하려고|했다고|하면|해서|으며|지만|거나|도록|위해|수록|대한|위한|중인|해야|해야만|[,;:·/])$|^(?:다시|직접|먼저|바로|미리|함께|가장|모든|다음|각|및|또는|후|더|잘|수|때|새|할|한|할지|그리고|통해|따라|맞춰|필요한)$/u;
+
+/**
+ * @param {Object} options
+ * @param {Run[]} options.runs
+ * @param {number} options.maxWidth
+ * @param {number} options.maxHeight
+ * @param {number} options.maxLines
+ * @param {number} options.size
+ * @param {number} options.minSize
+ * @param {number} options.lineHeight
+ * @param {number} [options.tracking]
+ * @param {boolean} [options.phrase] Keep a complete phrase in a short label.
+ * @returns {{size:number, lineHeight:number, height:number, truncated:boolean, lines:Array<{w:number, baseline:number, runs:Run[]}>}}
+ */
+export function fitText(options) {
+  const { runs, maxWidth, maxHeight, maxLines, size, minSize, lineHeight, tracking = 0, phrase:label = false } = options;
+  const words = tokenize(runs, tracking);
+  const preferred = words.some(w => w.preferred);
+  const blanks = words.reduce((n,w)=>n+Math.max(0,w.preferred-1),0);
+  const leading = s => round(s * lineHeight);
+  const capacity = s => Math.min(maxLines, Math.floor((maxHeight + 1e-8) / leading(s)));
+  function compose(parts, s, truncated) {
+    const lh = leading(s);
+    // Centre the ascent/descent interval around the centre of each line box.
+    const offset = (lh + s * (font.ascent - font.descent) / font.unitsPerEm) / 2;
+    const lines = parts.map(({start, end, length}, i) => {
+      const spans = [];
+      for (let j = start; j <= end; j++) {
+        const word = words[j];
+        if (j !== start) append(spans, word.preceding, ' ');
+        for (const piece of word.pieces) append(spans, piece, piece.text);
+      }
+      return { w: round(length * s), baseline: round(i * lh + offset), runs: spans };
+    });
+    return { size: s, lineHeight: lh, height: round(parts.length * lh), truncated, lines };
+  }
+  if (!words.length) return compose([], size, false);
+  const widest = words.reduce((max, word) => Math.max(max, word.width), 0);
+  const total = words.reduce((sum, word) => sum + word.width, 0);
+  // Breaking a highlighted phrase is a last resort, even when an intact
+  // phrase needs another line or a smaller headline.
+  for (const protect of words.some(w=>w.inside) ? [true,false] : [false]) {
+    for (const forced of preferred ? [true,false] : [false]) {
+      let fallback;
+      for (let s=size; s>=minSize; s=s===minSize ? s-1 : Math.max(minSize,s-1)) {
+        const limit = capacity(s)-(forced ? blanks : 0);
+        const width = maxWidth/s;
+        if (limit<1 || widest>width+1e-8 || total>width*limit+1e-8) continue;
+        const parts = breakLines(words,width,limit,forced,protect);
+        if (!parts) continue;
+        // At headline sizes also consider a modest reduction if every
+        // arrangement at this size leaves a dependent word or verb alone.
+        if (!forced && minSize>=36 && parts.length>1) {
+          const last = parts.at(-1);
+          const lone = last.start===last.end && shortVerb.test(words[last.start].text);
+          const poor = lone || parts.some(p=>words[p.start].attached);
+          if (poor) {
+            fallback ??= {parts,s};
+            // A large three-line title can give up some size to recover
+            // two complete lines without splitting the emphasized run.
+            const floor = lone && parts.length>2 && size>=88 ? 0.65 : 0.88;
+            if (s>Math.max(minSize,fallback.s*floor)) continue;
+            break;
+          }
+        }
+        if (forced && blanks) {
+          const spaced = [];
+          for (const part of parts) {
+            for (let i=1;i<words[part.start].preferred;i++) spaced.push({start:0,end:-1,length:0});
+            spaced.push(part);
+          }
+          return compose(spaced,s,false);
+        }
+        return compose(parts,s,false);
+      }
+      if (fallback) return compose(fallback.parts,fallback.s,false);
+    }
+  }
+  // Remove whole words (including attached units) before introducing an ellipsis.
+  const limit = capacity(minSize);
+  const width = maxWidth / minSize;
+  // If a Korean action will not fit in full, keep its predicate and as
+  // much of the preceding phrase as possible, without splitting counters.
+  if (label && /(?:기|니다|세요|시오)$/u.test(words.at(-1).text) && limit>0) {
+    const first = words.at(-1).pieces[0];
+    const dots = ems('…',first.weight,tracking);
+    let used = dots;
+    let best, clause;
+    for (let start=words.length-1;start>0;start--) {
+      const word = words[start];
+      used+=word.width;
+      if (used>limit*width+1e-8 || word.width>width+1e-8) break;
+      if (start===words.length-1 && shortVerb.test(word.text)) continue;
+      if (!word.blocked && !word.attached && word.width+dots<=width+1e-8) {
+        const rest = words.slice(start);
+        rest[0]={...word,width:word.width+dots};
+        const parts = breakLines(rest,width,limit,false);
+        if (parts) {
+          best={parts,start};
+          // Prefer a complete clause after a conjunction over an arbitrary
+          // tail, provided there is more than the final verb to keep.
+          if (rest.length>1 && /(?:고|고서|해서|하면|하지만|다음|이후|위해|뒤|[,;:])$/u.test(words[start-1].text)) clause=best;
+        }
+      }
+    }
+    if (best) {
+      const {start,parts} = clause ?? best;
+      const first = words[start].pieces[0];
+      first.text='…'+first.text;
+      return compose(parts.map(p=>({...p,start:p.start+start,end:p.end+start})),minSize,true);
+    }
+  }
+  let remaining = total;
+  while (words.length && limit > 0) {
+    const omitted = words.pop();
+    remaining-=omitted.width;
+    if (remaining>width*limit+1e-8) continue;
+    if (omitted.blocked) continue;
+    const last = words.at(-1);
+    const style = last?.pieces.at(-1) ?? omitted.pieces[0];
+    const delta = ems('…', style.weight, tracking);
+    if (!last) {
+      if (delta <= width) {
+        words.push({ pieces: [{ ...style, text: '…' }] });
+        return compose([{ start: 0, end: 0, length: delta }], minSize, true);
+      }
+      break;
+    }
+    if (label) {
+      if (dependent.test(last.text) || (words.length===1 && last.text.length<2)) continue;
+      // A compound object cut just before its particle does not stand alone.
+      if (/(?:으로|에서|에게|을|를)$/u.test(omitted.text) &&
+          (words.length===1 || /^(?:뒤|후|다음|이후|및|또는)$/u.test(words.at(-2).text))) continue;
+    }
+    last.width += delta;
+    append(last.pieces, style, '…');
+    const parts = breakLines(words, width, limit, false);
+    if (parts) return compose(parts, minSize, true);
+    remaining+=delta;
+  }
+  return compose([], minSize, true);
+}

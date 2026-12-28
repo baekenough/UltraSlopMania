@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="uas-token" content="__UAS_TOKEN__">
+  <title>UltraAISlide</title>
+  <link rel="icon" href="/ui/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/ui/styles.css">
+  <script type="module" src="/ui/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <div id="alerts" role="status" aria-live="polite">
+      <p id="connection" hidden></p>
+      <p id="notice" hidden></p>
+      <p id="error" hidden></p>
+    </div>
+    <section id="start" aria-label="새 발표 자료">
+      <div class="intro">
+        <div id="identity">
+          <h1 id="brand"><img src="/ui/logo.svg" width="56" height="48" alt=""><span>Ultra<b>AI</b>Slide</span></h1>
+          <p id="promise">HTML 파일 하나로 오프라인에서도 발표할 수 있습니다.</p>
+          <p id="preparing" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="sample" aria-hidden="true">
+          <svg viewBox="0 0 320 180" class="night">
+            <rect width="320" height="180" fill="#133D38"/>
+            <text x="21" y="27" fill="#B7DED6" font-size="11">도시 산책  /  01</text>
+            <g class="reveal moon">
+              <circle cx="247" cy="72" r="40" fill="#FFE1A4"/>
+              <path d="M214 83h23V51h18v21h14V60h16v30h35v45H214Z" fill="#287365"/>
+              <path d="M197 102h21V77h22v17h16V82h23v26h12V46h12v57h17v34H197Z" fill="#092A27"/>
+              <path d="M222 85h6m-6 8h6m36-2h9m-9 9h9m23-36h3" stroke="#FFE1A4" stroke-width="4"/>
+            </g>
+            <g class="reveal water">
+              <path d="M0 143Q62 118 130 136T262 131L320 119V180H0Z" fill="#116354"/>
+              <path d="M0 162Q72 138 140 154T287 152L320 144V180H0Z" fill="#0B5146"/>
+              <path d="M213 144h57m-47 9h35m-56 9h44" stroke="#76DDB8" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="sample-title" fill="#F7FBF8">
+              <text x="20" y="73"><tspan fill="#82F4C8">해가 지면</tspan></text>
+              <text x="20" y="103">도시를 걷습니다</text>
+            </g>
+            <path class="sample-tip city-tip" d="M0 0 20 9 12 12 9 21Z" fill="#D73C2E"/>
+          </svg>
+          <svg viewBox="0 0 320 180" class="map">
+            <rect width="320" height="180" fill="#F4F1E7"/>
+            <text x="21" y="27" fill="#436058" font-size="11">도시 산책  /  02</text>
+            <text class="sample-title" x="20" y="61" fill="#163C36"><tspan fill="#13704E">강변</tspan>을 따라 걷습니다</text>
+            <path d="M-9 148C40 101 74 187 157 140S256 83 329 135" fill="none" stroke="#BCDCD0" stroke-width="27"/>
+            <g stroke="#17644F" stroke-width="3" fill="none">
+              <path class="route route-one" d="M43 113Q108 149 164 110"/>
+              <path class="route route-two" d="M164 110Q221 72 273 91"/>
+            </g>
+            <g stroke="#F4F1E7" stroke-width="3">
+              <circle cx="43" cy="113" r="8" fill="#17644F"/>
+              <circle class="reveal stop-one" cx="164" cy="110" r="8" fill="#17644F"/>
+              <circle class="reveal stop-two" cx="273" cy="91" r="10" fill="#BE522D"/>
+            </g>
+            <g font-size="13" font-weight="700" fill="#143F37">
+              <text x="26" y="95">숲길</text>
+              <text x="132" y="91" class="reveal stop-one">다리</text>
+              <text x="251" y="69" class="reveal stop-two">전망대</text>
+            </g>
+            <path class="sample-tip route-tip" d="M0 0 20 9 12 12 9 21Z" fill="#2774D4"/>
+          </svg>
+          <svg viewBox="0 0 320 180" class="camera">
+            <rect width="320" height="180" fill="#A94528"/>
+            <text x="21" y="27" fill="#FFE6DC" font-size="11">도시 산책  /  03</text>
+            <g class="sample-title" fill="#FFFAF5">
+              <text x="20" y="85">오늘의 <tspan fill="#FFE2AE">빛을</tspan></text>
+              <text x="20" y="115">담아 갑니다</text>
+            </g>
+            <g class="reveal body">
+              <path d="M185 65h20l7-13h39l7 13h26q8 0 8 8v55q0 8-8 8h-99q-8 0-8-8V73q0-8 8-8Z" fill="#FAECDC"/>
+              <path d="M177 83h115v40H177Z" fill="#163C36"/>
+              <path d="M187 60h10m73 14h10" stroke="#FFB885" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <g class="reveal lens">
+              <circle cx="234" cy="101" r="29" stroke="#FAECDC" stroke-width="4" fill="#102F29"/>
+              <circle cx="234" cy="101" r="18" fill="#387E6E"/>
+              <circle cx="241" cy="94" r="6" fill="#A4F4D6"/>
+            </g>
+            <path class="sample-tip photo-tip" d="M0 0 20 9 12 12 9 21Z" fill="#1A8658"/>
+          </svg>
+        </div>
+      </div>
+      <form id="form">
+        <div class="composer">
+          <label class="sr" for="topic">발표 주제</label>
+          <textarea id="topic" rows="1" maxlength="200" required placeholder="어떤 주제로 발표하십니까?" aria-describedby="counter"></textarea>
+          <div class="controls">
+            <span id="counter" hidden></span>
+            <label class="sr" for="count">슬라이드 수</label>
+            <select id="count"></select>
+            <button id="create" class="primary" type="submit" disabled>만들기
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="examples" role="group" aria-label="주제 예시">
+          <button type="button">팀 회의, 절반만 해도 될까요?</button>
+          <button type="button">중고 거래로 이사 비용 아끼기</button>
+          <button type="button">전세 계약 전에 꼭 볼 서류</button>
+          <button type="button">점심시간 20분 산책 제안</button>
+        </div>
+      </form>
+      <div id="host" hidden>
+        <h2>채팅창에 발표 주제를 말씀해 주십시오.</h2>
+        <p id="host-topic" hidden></p>
+        <p>에이전트가 슬라이드를 만들기 시작하면 이 화면에서 실시간으로 볼 수 있습니다.</p>
+      </div>
+    </section>
+    <section id="workspace" aria-label="슬라이드 작업 화면" hidden>
+      <header>
+        <div id="anchor"></div>
+        <h2 id="title"></h2>
+        <p id="status" tabindex="-1" role="status" aria-live="polite"></p>
+        <span id="timer" role="timer" aria-label="걸린 시간"></span>
+      </header>
+      <div id="board" aria-label="슬라이드 미리 보기">
+        <div id="cards"></div>
+        <div id="pointers" aria-hidden="true"></div>
+      </div>
+      <footer>
+        <div id="building">
+          <div class="build-info">
+            <div id="progress" aria-hidden="true"></div>
+            <p id="activity" role="status" aria-live="polite"></p>
+          </div>
+          <button id="cancel" type="button" aria-label="작업 취소">취소</button>
+        </div>
+        <nav id="actions" aria-label="발표 자료 사용" hidden>
+          <a id="download" class="primary" download>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            HTML로 받기
+          </a>
+          <a id="present" target="_blank" rel="noopener">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></svg>
+            발표하기
+          </a>
+          <a id="pptx" download>PPT로 받기</a>
+          <a id="print" target="_blank" rel="noopener">PDF로 저장</a>
+          <button id="new" type="button">새 주제</button>
+        </nav>
+        <button id="back" type="button" hidden>시작 화면으로</button>
+      </footer>
+    </section>
+  </main>
+  <template id="card">
+    <a class="card" target="_blank" rel="noopener">
+      <div class="surface">
+        <div class="picture" aria-hidden="true"></div>
+        <span class="number"></span>
+        <div class="draft"><span></span></div>
+      </div>
+      <i class="light" aria-hidden="true"></i>
+      <i class="check" aria-hidden="true"></i>
+      <span class="fallback" title="대체 슬라이드" aria-hidden="true" hidden></span>
+      <span class="sr caption"></span>
+    </a>
+  </template>
+</body>
+</html>

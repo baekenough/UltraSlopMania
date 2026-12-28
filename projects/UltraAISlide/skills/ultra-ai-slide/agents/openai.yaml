@@ -1,0 +1,3 @@
+interface:
+  display_name: "UltraAISlide"
+  short_description: "주제 한 줄로 발표용 HTML 슬라이드를 만듭니다"
