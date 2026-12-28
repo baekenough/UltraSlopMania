@@ -17,14 +17,14 @@ export function createCodexEngine(context) {
   const { env } = context;
   const requests = new Map();
   const turns = new Map();
-  const pool = new Map();
   let counter = 0;
   let proc;
   let ended = true;
   let stopped = false;
   let starting;
   let warm = [];
-  let mcpConfig;
+  // A verified process owns its settings and all prepared threads as one unit.
+  let isolation;
   let isolationError;
   let disable = ['shell_snapshot', 'plugins', 'apps', 'shell_tool', 'unified_exec'];
   let disableSearch = true;
@@ -35,10 +35,9 @@ export function createCodexEngine(context) {
   }
   function close(error = new EngineError('failed')) {
     ended = true;
-    mcpConfig = undefined;
+    isolation = undefined;
     for (const { fail } of requests.values()) fail(error);
     for (const turn of turns.values()) turn.finish(error);
-    pool.clear();
   }
   function write(obj) {
     if (ended || !proc || proc.child.stdin.destroyed) throw new EngineError('failed');
@@ -147,9 +146,9 @@ export function createCodexEngine(context) {
     }
     return order.find(id => list.has(id));
   }
-  async function discoverServers() {
+  async function discoverServers(owner) {
     for (const limit of [350, 2000]) {
-      if (ended || stopped) break;
+      if (ended || stopped || owner !== proc) break;
       try {
         const names = await rpc('config/read', { includeLayers: false }, limit);
         if (names !== null) return names;
@@ -169,11 +168,17 @@ export function createCodexEngine(context) {
     }
     return isolationError;
   }
-  async function thread(system) {
+  function verifiedProcess() {
     if (isolationError) throw isolationError;
+    if (stopped) throw aborted();
+    if (ended || !isolation || isolation.owner !== proc) throw new EngineError('start-failed');
+    return isolation;
+  }
+  async function thread(system) {
+    // No await between this check and sending thread/start. A verified empty
+    // list can omit config, but a pending lookup can never start a thread.
+    const { owner, config } = verifiedProcess();
     const params = { model, ephemeral: true, approvalPolicy: 'never', sandbox: 'read-only', baseInstructions: system };
-    const config = mcpConfig;
-    const owner = proc;
     let result;
     try {
       result = await rpc('thread/start', { ...params, config });
@@ -187,9 +192,10 @@ export function createCodexEngine(context) {
     if (!result?.thread?.id) throw new EngineError('start-failed');
     return result.thread.id;
   }
-  function refill() {
+  async function refill() {
+    const { pool } = verifiedProcess();
     const pending = [];
-    if (!stopped && !ended && !isolationError) for (const { system, count } of warm) {
+    for (const { system, count } of warm) {
       if (!pool.has(system)) pool.set(system, []);
       const slots = pool.get(system);
       while (slots.length < count) {
@@ -216,6 +222,7 @@ export function createCodexEngine(context) {
     for (;;) {
       if (stopped) throw aborted();
       let rejected;
+      isolation = undefined;
       ended = false;
       const flags = disable.flatMap(name => ['--disable', name]);
       if (disableSearch) flags.push('-c', 'web_search="disabled"');
@@ -232,7 +239,7 @@ export function createCodexEngine(context) {
         if (stopped) throw aborted();
         await rpc('initialize', { clientInfo: { name: 'ultra_ai_slide', version: '0.1.0' } });
         write({ method: 'initialized' });
-        return;
+        return proc;
       } catch (error) {
         await proc.kill();
         if (stopped || !rejected) throw error;
@@ -244,14 +251,14 @@ export function createCodexEngine(context) {
   async function boot() {
     try {
       const file = await binary('codex', context);
-      await initialize(file);
+      const owner = await initialize(file);
       // Discover local names once per process, concurrently with the normal preflight.
       // Listing tools instead could connect to the very servers we want to avoid.
       const restricted = disableSearch && ['plugins','apps','shell_tool','unified_exec'].every(key => disable.includes(key));
       if (!restricted) {
         securityCheck('codex-tools', 'warn', 'Codex가 플러그인, 앱, 명령 또는 검색 제한 일부를 지원하지 않습니다. 도구 감지 시 중단합니다. CLI를 업데이트하거나 호스트 모드를 사용하십시오.');
       }
-      const discovery = discoverServers();
+      const discovery = discoverServers(owner);
       const account = await rpc('account/read', { refreshToken: false }, 5000);
       if (account?.requiresOpenaiAuth && !account.account) throw new EngineError('not-logged-in');
       if (!model) {
@@ -263,9 +270,10 @@ export function createCodexEngine(context) {
         }
       }
       const names = await discovery;
-      if (ended || stopped) throw new EngineError('start-failed');
+      if (ended || stopped || owner !== proc) throw new EngineError('start-failed');
       if (names === null) throw rejectIsolation();
-      mcpConfig = names.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
+      const config = names.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
+      isolation = { owner, config, pool: new Map() };
       await refill();
       if (ended) throw new EngineError('start-failed');
       if (restricted && (!names.length || warm.length)) {
@@ -291,6 +299,7 @@ export function createCodexEngine(context) {
     return starting;
   }
   function afterRun() {
+    if (starting || !isolation) return;
     refill().catch(() => {
       // Isolation failures are latched. Other failures can be retried on demand.
     });
@@ -353,12 +362,13 @@ export function createCodexEngine(context) {
         if (isolationError) throw isolationError;
         if (ended || starting) await start();
         if (settled) return;
-        owner = proc;
-        const prepared = meta?.stage === 'edit' ? undefined : pool.get(system)?.shift();
+        const session = verifiedProcess();
+        owner = session.owner;
+        const prepared = meta?.stage === 'edit' ? undefined : session.pool.get(system)?.shift();
         threadId = await (prepared ?? thread(system));
         if (settled) return;
         if (isolationError) throw isolationError;
-        if (ended || owner !== proc) throw new EngineError('failed');
+        if (session !== isolation) throw new EngineError('failed');
         turns.set(threadId, turn);
         const result = await rpc('turn/start', {
           threadId, effort: env.UAS_CODEX_EFFORT || 'low', input: [{ type: 'text', text: prompt }]

@@ -108,14 +108,20 @@ function protocol(env={},modes={}) {
     env:{UAS_CODEX_BIN:process.execPath,...env},
     spawn(file,args,opts){
       const proc=child();
-      procs.push({proc,file,args,opts});
+      const sent=[];
+      procs.push({proc,file,args,opts,sent});
       function send(...rows) { proc.chunks(ndjson(...rows)); }
       proc.stdin.on('data',chunk=>{
         const msg=JSON.parse(chunk.toString());
         requests.push(msg);
+        sent.push(msg);
         const {id,method,params}=msg;
         if(!method || method==='initialized') return;
-        const reply=result=>send({id,result});
+        const reply=result=>{
+          const deliver=()=>send({id,result});
+          if(modes.hold===method) modes.pending.push(deliver);
+          else deliver();
+        };
         if(method==='initialize') {
           if(modes.reject && args.includes(modes.reject)) {
             proc.stderr.write('unexpected argument '+modes.reject);
@@ -1026,4 +1032,139 @@ test('A8 · doctor and serve warn when plugins or apps cannot be disabled',async
     assert.ok(ctx.stderr.text.includes(limited.message));
     assert.equal(JSON.parse(ctx.stdout.text.split('\n')[0]).engine,'codex');
   }
+});
+
+// Keep one prepared slot and use different server names on every process.
+async function restartFixture(t) {
+  const modes={servers:{p1:{}},pending:[]};
+  const {engine,procs}=protocol({UAS_CODEX_MODEL:'selected'},modes);
+  t.after(()=>engine.stop());
+  await engine.start({warm:[{system:'공통',count:1}]});
+  const requests=(method,p=procs.at(-1))=>p.sent.filter(r=>r.method===method);
+  async function crash() {
+    const {proc}=procs.at(-1);
+    const closed=new Promise(resolve=>proc.once('close',resolve));
+    proc.end(1);
+    await closed;
+    modes.servers={['p'+(procs.length+1)]:{}};
+  }
+  function release() {
+    modes.hold=undefined;
+    for(const deliver of modes.pending.splice(0)) deliver();
+  }
+  function verify() {
+    for(const [i,p] of procs.entries()) {
+      for(const {params} of requests('thread/start',p)) {
+        assert.deepEqual(params.config,{mcp_servers:{['p'+(i+1)]:{enabled:false}}});
+      }
+    }
+  }
+  const shown=[];
+  const draw=(extra={})=>engine.generate({...input(),onText:delta=>shown.push(delta),...extra});
+  return {engine,procs,modes,requests,crash,release,verify,draw,shown};
+}
+
+test('A8 · restart before config/read answers never refills unisolated threads',async t=>{
+  const {engine,modes,requests,crash,release,verify,draw,shown}=await restartFixture(t);
+  await crash();
+  modes.hold='config/read';
+  const drawing=draw();
+  await until(()=>modes.pending.length===1);
+  engine.afterRun();
+  const premature=requests('thread/start').length;
+  release();
+  const result=await drawing;
+  assert.equal(premature,0,'thread/start sent before config/read was answered');
+  verify();
+  assert.equal(requests('thread/start').length,1);
+  assert.equal(shown.join(''),result.text);
+  assert.equal(result.text,'우산 t2');
+});
+
+test('A8 · run ends during initialize or after config/read but before the boot refill',async t=>{
+  for(const hold of ['initialize','account/read']) {
+    const {engine,modes,requests,crash,release,verify,draw,shown}=await restartFixture(t);
+    await crash();
+    modes.hold=hold;
+    const drawing=draw();
+    await until(()=>modes.pending.length===1);
+    // config/read answers synchronously, account/read keeps boot from filling the pool.
+    assert.equal(requests('config/read').length,Number(hold==='account/read'));
+    engine.afterRun();
+    const editing=draw({meta:{stage:'edit'}});
+    const cold=draw({system:'별도'});
+    engine.afterRun();
+    const premature=requests('thread/start').length;
+    release();
+    const replies=await Promise.all([drawing,editing,cold]);
+    assert.equal(premature,0,hold);
+    assert.equal(requests('thread/start').length,3);
+    assert.equal(new Set(replies.map(r=>r.text)).size,3);
+    assert.equal(shown.filter(delta=>delta==='우산 ').length,3);
+    verify();
+  }
+});
+
+test('A8 · two successive restarts discard the previous process and all of its prepared slots',async t=>{
+  const {engine,procs,modes,requests,crash,release,verify,draw}=await restartFixture(t);
+  for(const n of [2,3]) {
+    await crash();
+    modes.hold='thread/start';
+    const drawing=draw();
+    await until(()=>modes.pending.length===1);
+    engine.afterRun();
+    release();
+    const id='t'+(2*n-2);
+    assert.equal((await drawing).text,'우산 '+id);
+    assert.equal(requests('turn/start')[0].params.threadId,id);
+    // Leave this replacement ready in the old pool when the next crash happens.
+    engine.afterRun();
+    await until(()=>requests('thread/start').length===2);
+    verify();
+  }
+  assert.equal(procs.length,3);
+  assert.equal((await draw()).text,'우산 t5');
+  assert.equal(requests('thread/start').length,2);
+});
+
+test('A8 · a slot taken while refill is pending cannot migrate to the next process',async t=>{
+  const {engine,procs,modes,requests,crash,verify,draw,shown}=await restartFixture(t);
+  await draw();
+  modes.hold='thread/start';
+  engine.afterRun();
+  await until(()=>modes.pending.length===1);
+  const pending=assert.rejects(draw(),{code:'failed'});
+  await crash();
+  await pending;
+  modes.hold=undefined;
+  assert.equal((await draw()).text,'우산 t3');
+  assert.deepEqual(requests('turn/start',procs[0]).map(r=>r.params.threadId),['t1']);
+  assert.deepEqual(requests('turn/start').map(r=>r.params.threadId),['t3']);
+  assert.equal(shown.join(''),'우산 t1우산 t3');
+  verify();
+});
+
+test('A8 · stop during a restart sends no prompt and cannot repopulate the pool',async t=>{
+  for(const hold of ['initialize','config/read','account/read','thread/start']) {
+    const {engine,procs,modes,requests,crash,verify,draw,shown}=await restartFixture(t);
+    await crash();
+    modes.hold=hold;
+    const pending=assert.rejects(draw(),{name:'AbortError'});
+    await until(()=>modes.pending.length===1);
+    engine.afterRun();
+    await engine.stop();
+    await pending;
+    engine.afterRun();
+    await assert.rejects(draw(),{name:'AbortError'});
+    assert.ok(procs.every(p=>p.proc.stopped));
+    assert.equal(procs.length,2);
+    assert.equal(requests('turn/start').length,0);
+    assert.equal(requests('thread/start').length,Number(hold==='thread/start'));
+    assert.deepEqual(shown,[]);
+    verify();
+  }
+  // stop is terminal. A fresh engine must still draw with its own settings.
+  const fresh=await restartFixture(t);
+  assert.equal((await fresh.draw()).text,'우산 t1');
+  fresh.verify();
 });
