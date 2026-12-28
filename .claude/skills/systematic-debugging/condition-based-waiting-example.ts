@@ -1,4 +1,4 @@
-// Source: https://github.com/tmdgusya/engineering-disciplines (MIT License)
+// Idea from https://github.com/tmdgusya/engineering-disciplines (no licence file there), own text
 // Complete implementation of condition-based waiting utilities
 
 import { access, readFile, stat } from 'node:fs/promises';

@@ -6,6 +6,8 @@ version: 1.0.0
 user-invocable: true
 ---
 
+<!-- Source: https://github.com/mattpocock/skills (MIT License, Copyright (c) 2026 Matt Pocock), see THIRD_PARTY_NOTICES.md -->
+
 <what-to-do>
 
 Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.

@@ -44,3 +44,6 @@ projects/*/out/
 .claude/outputs/
 .claude/agent-memory-local/
 .claude-pipeline-*
+
+# oh-my-customcode backups
+.omcustom-backup-*/

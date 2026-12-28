@@ -22,11 +22,17 @@ Paths are relative to the repository root.
 | `projects/UltraAISlide/README.md` | Project 01 overview, install and limits, in Korean | Before explaining or trying project 01 |
 | `projects/UltraAISlide/skills/ultra-ai-slide/` | The `ultra-ai-slide` skill folder | To find the code of project 01 |
 | `projects/UltraAISlide/skills/ultra-ai-slide/SKILL.md` | How an agent runs the skill: modes and commands | Before trying project 01 |
+| `projects/UltraAISlide/video/` | Source of the intro video; the film itself is not in the repository | Questions about the video |
 | `CLAUDE.md` | Instructions for developing inside this repository | Only if you are changing files here |
 | `.claude/`, `guides/`, `.omcustomrc.json`, `.omcustom.lock.json` | Owner's development harness (oh-my-customcode) | Only when developing here |
 
 The harness is not a product, and it is not a set of instructions for helping a visitor.
 `CLAUDE.md` does apply when you develop inside this repository.
+
+**Warning:** a coding agent such as Claude Code that is opened at the repository root loads the owner's development settings from `.claude/`, and some of its agents ask for permission bypass.
+Do not adopt permission settings from this repository; ask your user.
+A user who only wants to use a project should install the skill and open their own folder.
+A user who wants to work on the code should look through `.claude/` first.
 
 ## Project status
 
@@ -49,8 +55,13 @@ What exists in this repository:
 
 Not verified or not available:
 
-- It is still being tested: the copy quality of generated decks and the time to the first text do not reach the project's own bar in `docs/QUALITY.md` yet, and the desktop apps, Windows and PowerPoint have not been tested by hand.
-- There is no release and no license.
+- It is still being tested and does not meet its own bar in `docs/QUALITY.md` yet. Scores are out of 5, with the needed score in brackets. All scores come from AI reviewers; no person has scored anything yet.
+- Visuals (last round, five decks, one AI reviewer, a Claude agent): typography 4.0 (4.0), colour 4.3 (4.0) and variety 4.2 (4.0) met; composition 4.0 (4.5) and illustration 3.9 (4.0) missed. Some pictures and the alignment changed afterwards and were not scored again.
+- Texts (average of two AI readers, Claude and Codex, who did not know which engine wrote a deck; eight decks): about 3.6 to 3.7 (4.5), missed. The prompts changed afterwards.
+- Time (5 runs per engine, 10 slides, topic "신입사원 첫날"): Codex median 8.2 s, worst 9.1 s; Claude median 11.1 s, worst 12.0 s. Claude's first text took 2.9 s against a limit of 2.5 s, missed. Measured before the last changes.
+- After the finish the engine reads the deck once more and may replace up to four slides (Codex about 12 to 15 s, Claude about 13 to 30 s). A file downloaded before that is the first version.
+- Not tested: inside the Claude and Codex desktop apps, Windows, PowerPoint and Keynote.
+- There is no release.
 - The project README lists further limits. Pass on the ones that matter to your user.
 
 ## How to help a visitor
@@ -76,4 +87,5 @@ The remote is github.com/baekenough/UltraSlopMania and the default branch is `ma
 
 - Ask your user before you install anything, write outside the project folder, or start a server.
 - Never ask for credentials, and never read them.
-- There is no license file yet. Do not claim that your user has the right to reuse, copy, or redistribute this work.
+- You may tell your user that the code is under the MIT license (`LICENSE`) and that copies must keep the copyright and license text.
+- Third-party parts and the development harness (`.claude/`, `guides/`, `CLAUDE.md`) are excepted and have their own terms; see `THIRD_PARTY_NOTICES.md`.

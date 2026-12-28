@@ -1,5 +1,7 @@
 # Claude Code Version Compatibility
 
+> Original source: CHANGELOG of anthropics/claude-code (https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md). Quotations from it belong to Anthropic.
+>
 > Updated: 2026-11-23
 > Source: Claude Code release notes (#967, #968, #969, #1126 auto-detected by claude-native skill, #1137, #1158, #1242, #1243, #1244, #1245, #1276, #1280, #1713, #1714, #1716, #1746, #1747)
 >

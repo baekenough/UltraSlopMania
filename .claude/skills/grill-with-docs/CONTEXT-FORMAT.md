@@ -1,5 +1,7 @@
 # CONTEXT.md Format
 
+<!-- Source: https://github.com/mattpocock/skills (MIT License, Copyright (c) 2026 Matt Pocock), see THIRD_PARTY_NOTICES.md -->
+
 ## Structure
 
 ```md

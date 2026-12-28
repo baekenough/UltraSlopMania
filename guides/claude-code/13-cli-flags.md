@@ -1,5 +1,7 @@
 # Claude Code CLI Flags & Modes
 
+> Source: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/env-vars
+
 ## CLI Flags Reference
 
 | Flag | Description | Example |

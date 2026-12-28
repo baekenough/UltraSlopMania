@@ -1,6 +1,6 @@
 # Root Cause Tracing
 
-<!-- Source: https://github.com/tmdgusya/engineering-disciplines (MIT License) -->
+<!-- Source: https://github.com/obra/superpowers (MIT License, Copyright (c) 2025 Jesse Vincent), via https://github.com/tmdgusya/engineering-disciplines, see THIRD_PARTY_NOTICES.md -->
 
 ## Overview
 

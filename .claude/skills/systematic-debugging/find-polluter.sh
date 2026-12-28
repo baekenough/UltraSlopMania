@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # find-polluter.sh — Binary search for test pollution source
-# Source: https://github.com/tmdgusya/engineering-disciplines (MIT License)
+# Idea from https://github.com/tmdgusya/engineering-disciplines (no licence file there), own text
 #
 # Usage: ./find-polluter.sh <test-runner-cmd> <failing-test-pattern>
 # Example: ./find-polluter.sh "bun test" "should not have side effects"

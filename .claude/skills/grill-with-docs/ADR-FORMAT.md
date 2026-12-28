@@ -1,5 +1,7 @@
 # ADR Format
 
+<!-- Source: https://github.com/mattpocock/skills (MIT License, Copyright (c) 2026 Matt Pocock), see THIRD_PARTY_NOTICES.md -->
+
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily — only when the first ADR is needed.
