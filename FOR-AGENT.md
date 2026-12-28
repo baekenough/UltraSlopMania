@@ -10,7 +10,7 @@ Each project lives in its own folder under `projects/` and shares no files with 
 
 ## Where to look
 
-Paths marked "in development" may be missing or incomplete. Check before you rely on them.
+Paths are relative to the repository root.
 
 | Path | What it is | When to read it |
 |------|------------|-----------------|
@@ -19,7 +19,9 @@ Paths marked "in development" may be missing or incomplete. Check before you rel
 | `projects/UltraAISlide/` | Project 01 | Questions about UltraAISlide |
 | `projects/UltraAISlide/docs/QUALITY.md` | Quality bar for project 01 | Judging the quality of project 01 |
 | `projects/UltraAISlide/docs/CONTRACT.md` | Interface contract for project 01 | Design or implementation details |
-| `projects/UltraAISlide/skills/ultra-ai-slide/` (in development) | The `ultra-ai-slide` skill folder, not usable yet | Before trying to use project 01 |
+| `projects/UltraAISlide/README.md` | Project 01 overview, install and limits, in Korean | Before explaining or trying project 01 |
+| `projects/UltraAISlide/skills/ultra-ai-slide/` | The `ultra-ai-slide` skill folder | To find the code of project 01 |
+| `projects/UltraAISlide/skills/ultra-ai-slide/SKILL.md` | How an agent runs the skill: modes and commands | Before trying project 01 |
 | `CLAUDE.md` | Instructions for developing inside this repository | Only if you are changing files here |
 | `.claude/`, `guides/`, `.omcustomrc.json`, `.omcustom.lock.json` | Owner's development harness (oh-my-customcode) | Only when developing here |
 
@@ -32,29 +34,43 @@ State as of 2026-12-28. Status words: `planned`, `in development`, `usable`, `ar
 
 | No. | Project | Status | What it is |
 |-----|---------|--------|------------|
-| 01 | UltraAISlide | in development | Nothing is runnable or released yet |
+| 01 | UltraAISlide | in development | Can be tried from source; still being tested, not released |
 
 Trust the files over this table.
 If a planned feature does not exist yet, say so. Do not invent commands, options, or install steps.
 
-### 01 UltraAISlide: the plan, not the current state
+### 01 UltraAISlide: what exists and what is not verified
 
-- A skill named `ultra-ai-slide` for Claude Desktop and Codex Desktop.
-- A one-line topic becomes a slide deck, built live by parallel agents in a local web app.
-- Main output: one self-contained HTML file (CSS, JS, and font inlined) that presents like PowerPoint without a network.
-- Secondary outputs: PPTX and PDF.
+What exists in this repository:
+
+- The `ultra-ai-slide` skill, an installer (`install.mjs`), tests (`tests/`) and a Korean README, all under `projects/UltraAISlide/`.
+- A topic or the user's material becomes one self-contained HTML file that presents without a network. PPTX and PDF are extras.
+- Three modes: live (local web page, parallel workers), host (your agent writes the slides) and build (no server).
+
+Not verified or not available:
+
+- It is still being tested, and it has not been tried inside Claude Desktop or Codex Desktop.
+- There is no release and no license.
+- The project README lists further limits. Pass on the ones that matter to your user.
 
 ## How to help a visitor
 
 **Explain a project.** Read its files first.
-Separate what exists from what is planned, and say which is which.
+Separate what exists from what is planned or not verified, and say which is which.
 
-**Try a project.** Read that project's `SKILL.md` and README first.
-If they do not exist, or the project is still in development, it is not usable yet. Tell your user that and stop.
+**Try UltraAISlide.** Read its `SKILL.md` and README first, and take commands from them.
+Tell your user that it is still being tested.
+
+- Ask before you install it or start its server. Trying it from source does not require installing it.
+- Build mode needs only Node 20 or newer: no server, port or account. Start there if in doubt.
+- Check Node with `node -p "process.version + ' ' + process.platform"`. If it is missing or too old, say so and do not download it.
+- Then follow "Build mode" in `SKILL.md`. `<skill>` there is the absolute path of the skill folder. Write the deck to a new folder, not into the skill folder.
+- Live mode uses your user's own Claude or Codex account. Say so when you ask to start the server.
+- To install, `SKILL.md` has no commands; take them from the project README and run its `--dry-run` form first.
 
 **Contribute.** Keep each change inside one project folder.
 Do not make one project depend on another project's files.
-The remote is github.com/baekenough/UltraSlopMania and the default branch is `main`. No CI or install script is set up as of the date above.
+The remote is github.com/baekenough/UltraSlopMania and the default branch is `main`. No CI is set up as of the date above.
 
 ## Ground rules
 

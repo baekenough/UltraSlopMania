@@ -95,9 +95,10 @@ projects/UltraAISlide/
     server/**                                 i03
     ui/**                                     i04
     integration/**                            claude
+    quality/**                                claude   browser harness for the gates of QUALITY.md: gates, shots, live, bench, pptx, round, summary; private package.json (playwright, pngjs); exception in section 14
 ```
 
-Packaging rules: folder name and frontmatter `name` are both `ultra-ai-slide`; frontmatter keys only `name`, `description` (max 1024 characters), `license`, `compatibility`, `metadata`, `allowed-tools`; `SKILL.md` under 500 lines; no top-level `bin/` in the skill folder; paths in `SKILL.md` are relative to `SKILL.md`. Target: under 100 files and under 8 MB in the skill folder.
+Packaging rules: folder name and frontmatter `name` are both `ultra-ai-slide`; frontmatter keys only `name`, `description` (max 1024 characters), `license`, `compatibility`, `metadata`, `allowed-tools`; `SKILL.md` under 500 lines; no top-level `bin/` in the skill folder; paths in `SKILL.md` are relative to `SKILL.md`. Target: under 100 files and under 8 MB in the skill folder. The skill folder never imports, mentions or needs anything from `tests/`, and least of all the packages of `tests/quality/`.
 
 Import rules:
 - Imports are relative and static, for example `../core/render.mjs`. Named exports only, except the vendored pptxgenjs.
@@ -113,20 +114,21 @@ One JSON object per line, UTF-8. `t` names the line type. One format serves thre
 | Source | Written by | Lines | Slide number |
 |---|---|---|---|
 | `outline` | outline worker | `deck`, `slide`, `end` | `slide.n` |
-| `slide` | one slide worker | `head`, items, `art`, `notes`, `end` | forced by the caller; an `n` in the line is ignored |
+| `slide` | one slide worker | `head`, `art`, items, `notes`, `end` | forced by the caller; an `n` in the line is ignored |
 | `combined` | spec file, host agent | all | `n` on the line, else the `n` of the most recent `slide` line |
 
 ### 3.1 Outline lines
 
 ```json
 {"t":"deck","title":"업무 인수인계 하루 만에 끝내기","theme":"harbor","footer":"업무 인수인계","count":10}
-{"t":"slide","n":1,"kind":"cover","title":"인수인계, 하루면 끝납니다","tone":"dark","brief":"넘길 것이 많지 않다는 안심"}
+{"t":"slide","n":1,"kind":"cover","title":"인수인계, 하루면 끝납니다","tone":"dark"}
 {"t":"slide","n":2,"kind":"statement","title":"파일보다 맥락을 먼저 넘깁니다"}
+{"t":"slide","n":3,"kind":"equation","title":"질문 12개, 모아서 물으면 24분입니다","brief":"12개 × 2분 = 24분, 2분은 가정"}
 {"t":"end"}
 ```
 
-- `deck` comes first. `theme` (section 5), `footer`, `count` are optional. Title, footer and theme are locked when the first `slide` line is accepted; a later `deck` line is skipped with reason `late-deck`.
-- `slide`: `n` and `title` are required; `kind` defaults to `statement` (`cover` for n = 1); `tone` defaults to the kind's tone; `brief` is a hint for the slide worker and is never displayed.
+- `deck` comes first. `theme` (section 5), `footer`, `count` are optional. Title, footer and theme are locked when the first `slide` line is accepted; a later `deck` line is skipped with reason `late-deck`. The outline worker of an engine adds `voice` (8.2); the parser ignores it.
+- `slide`: `n` and `title` are required; `kind` defaults to `statement` (`cover` for n = 1); `tone` defaults to the kind's tone; `brief` passes the figures and assumptions of this slide on to its worker, only when it needs them; it is never displayed.
 - Slide 1 is always `cover`; the last slide is normally `closing`. A deck of 10 uses at least 8 kinds. The same kind never appears twice in a row: for source `outline`, the assembler changes a repeated kind to the least used of `steps, compare, statement, flow, checklist` that differs from the previous kind, and adds the warning `kind-changed`.
 
 ### 3.2 Common slide lines
@@ -134,14 +136,15 @@ One JSON object per line, UTF-8. `t` names the line type. One format serves thre
 ```json
 {"t":"head","title":"인수인계, *하루면* 끝납니다","sub":"넘길 것은 세 가지뿐입니다","items":4}
 {"t":"art","name":"desk","icon":"clipboard-list","extras":["key","users"]}
-{"t":"notes","text":"겁먹지 않아도 된다고 먼저 말합니다. 오늘 안에 끝나는 순서를 보여 드리겠다고 예고합니다."}
+{"t":"notes","text":"인수인계라고 하면 막막하시지요\n오늘은 하루 안에 끝내는 순서를 함께 보겠습니다"}
 {"t":"end"}
 ```
 
-- `head` comes first. In `title` only: `*...*` marks the emphasised run, `\n` is a preferred line break. In every other field asterisks are removed.
+- `head` comes first. `*...*` marks the emphasised run, in `title` only; in every other field asterisks are removed. `\n` is a preferred line break in `title` and the other multiline fields. Write one sentence per field on screen, without a period at its end; if a field has more, the parser separates them (3.4).
 - `items` announces how many items will follow, so that card sizes are right from the first card. For `compare` it is the number of points per side. If absent, the kind's default is used.
 - `art` is allowed on `cover`, `statement` and `closing`. `name` is one of `ART_NAMES`: `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`. `icon` is the subject inside the picture, `extras` are up to 2 small related icons; together they make the picture specific to the topic. Unknown or missing name -> `emblem`.
-- `notes` is last before `end`. Every slide has speaker notes that add something the slide does not say; if missing, they are derived from title and sub.
+- Write `art` directly after `head`, before any `chip` or `notes`. `serializeDeck` always writes pictures in this order. During live streaming, `head` reserves the picture area and fixes the title position. The first accepted line after `head` decides the picture. If it is `art`, draw that picture immediately. If it is `chip`, `notes` or `end`, draw the default picture on `closing` and leave the area empty on `cover` and `statement`. Never replace the picture at completion. A rejected line does not decide the picture. A chip dropped as incomplete under 3.4 does count. For complete files, see 3.4.
+- `notes` is last before `end`. Every slide has speaker notes: the words the speaker says to the audience, adding something the slide does not say, without stage directions; if missing, they are title and sub, each on its own line. One sentence per line, separated by `\n`, without a period at the end; the presenter view and PPTX show the lines as they are.
 - `end` completes the slide at once, before the engine process closes.
 
 ### 3.3 Kinds
@@ -169,7 +172,7 @@ cover
 ```json
 {"t":"head","title":"인수인계, *하루면* 끝납니다","sub":"넘길 것은 세 가지뿐입니다"}
 {"t":"art","name":"desk","icon":"clipboard-list","extras":["key","users"]}
-{"t":"notes","text":"겁먹지 않아도 된다고 먼저 말합니다."}
+{"t":"notes","text":"인수인계라고 하면 막막하시지요\n오늘은 하루 안에 끝내는 순서를 함께 보겠습니다"}
 {"t":"end"}
 ```
 
@@ -177,7 +180,7 @@ statement
 ```json
 {"t":"head","title":"파일보다 *맥락*을 먼저 넘깁니다","sub":"왜 이렇게 했는지가 빠지면 다시 묻게 됩니다"}
 {"t":"art","name":"people","icon":"file-text","extras":["message-circle"]}
-{"t":"notes","text":"최근에 받은 파일 중 이유를 몰라 헤맨 경험을 떠올리게 합니다."}
+{"t":"notes","text":"파일은 받았는데 왜 이렇게 만들었는지 몰라 헤맨 적이 있으실 겁니다\n그 이유가 바로 맥락입니다"}
 {"t":"end"}
 ```
 
@@ -185,9 +188,9 @@ dialog (`side` is `left` or `right`; default alternates)
 ```json
 {"t":"head","title":"최종본이 *세 개*면 최종본이 없습니다","sub":"파일 이름만으로는 알 수 없습니다","items":3}
 {"t":"say","who":"후임","side":"left","text":"이 파일이 최종본인가요?"}
-{"t":"say","who":"전임","side":"right","text":"아니요, 최종_수정2를 보세요."}
+{"t":"say","who":"전임","side":"right","text":"아니요, 최종_수정2를 보세요"}
 {"t":"say","who":"후임","side":"left","text":"그럼 최종_진짜는 무엇인가요?"}
-{"t":"notes","text":"웃고 넘어가되, 매번 되묻는 시간이 든다는 점을 짚습니다."}
+{"t":"notes","text":"한 번쯤 들어 보신 대화일 겁니다\n이렇게 되묻는 동안 두 사람의 시간이 함께 듭니다"}
 {"t":"end"}
 ```
 
@@ -198,7 +201,7 @@ flow
 {"t":"node","icon":"message-circle","label":"궁금한 점"}
 {"t":"node","icon":"hourglass","label":"답 기다리기"}
 {"t":"node","icon":"circle-alert","label":"업무 멈춤","accent":true}
-{"t":"notes","text":"세 번째 칸에서 가장 오래 머문다고 설명합니다."}
+{"t":"notes","text":"가장 오래 걸리는 곳은 답을 기다리는 칸입니다\n그동안 업무는 앞으로 나아가지 못합니다"}
 {"t":"end"}
 ```
 
@@ -208,10 +211,15 @@ equation (`op` is the operator drawn before this term; ignored on the first)
 {"t":"term","value":"12","unit":"개","label":"모은 질문"}
 {"t":"term","op":"×","value":"2","unit":"분","label":"질문 하나"}
 {"t":"term","op":"=","value":"24","unit":"분","label":"한 번에 끝","accent":true}
-{"t":"notes","text":"가정한 숫자이니 우리 팀 상황으로 바꿔 계산해 보자고 권합니다."}
+{"t":"notes","text":"따로 물어도 24분이지만 두 사람이 열두 번 일을 멈춥니다\n모아서 물으면 한 번만 멈춥니다"}
 {"t":"end"}
 ```
-Accepted `op`: `+ − × ÷ = ≈ →`. `-`, `*`, `x`, `/` are normalised. If all values are numeric, the calculation is checked (`%` counts as one hundredth; tolerance 1 %, for `≈` 5 %). A wrong result makes the slide unusable with reason `equation-mismatch`. A number in the headline that equals no term value gives reason `headline-mismatch` (soft).
+Accepted `op`: `+ − × ÷ = ≈ →`. `-`, `*`, `x`, `/` are normalised. If all values are numeric, the calculation is checked. Values, units and headline use the same reading of numbers: sign, thousands commas, decimals, `%` (one hundredth), and `천`, `만`, `억`, also combined (`1억 2,000만` = 120,000,000). `약` makes a number approximate: its tolerance is half of its last written digit (`약 3.9%`: 0.05 percentage points; `약 3.5천`: 50). The result may differ by 1 % (`=`) or 5 % (`≈`), or by the tolerances of all numbers involved, whichever is larger. Units take part in the check. Units of one family are converted: years and months; weeks, days, hours, minutes and seconds; kg and g; km and m; `%` and `배`. 만원 and 억원 are read as amounts in won. Other units are compared by their spelling, and two numbers without a unit count as the same unit.
+- If the unit of the result equals that of at least one term, or belongs to the same family, a wrong number makes the slide unusable with reason `equation-mismatch`. So does a division by zero in any case.
+- `×` and `÷`: the result is right if the numbers are right as written (`30년 × 12 = 360개월`, `20장 × 3분 = 60분`) or after converting the terms of its family. Counts and unknown units are plain factors. A factor that is written out is not applied a second time.
+- `+`, `−` and a direct equality: the terms of the result's family are converted to the unit of the result first (`1시간 + 30분 = 90분` is right, `= 31분` is wrong).
+- If no term is related to the unit of the result, the numbers are still compared: `5,000명 × 2만원 = 1억` is right. Only if they do not match either does the slide get the soft reason `unit-mismatch` and stay.
+- A number in the headline may equal a term as shown or converted, within the tolerance of `약`. Otherwise the reason is `headline-mismatch` (soft).
 
 compare (`mark` is `check`, `x` or `dot`)
 ```json
@@ -222,7 +230,7 @@ compare (`mark` is `check`, `x` or `dot`)
 {"t":"side","side":"right","title":"맥락까지 전달","icon":"clipboard-check","mark":"check","accent":true}
 {"t":"point","side":"right","text":"최신 파일이 하나입니다"}
 {"t":"point","side":"right","text":"결정과 이유가 함께 있습니다"}
-{"t":"notes","text":"왼쪽을 먼저 읽고 잠시 멈춘 뒤 오른쪽을 엽니다."}
+{"t":"notes","text":"두 경우에 넘긴 파일은 같습니다\n다른 것은 이유를 한 줄 적었는지 여부입니다"}
 {"t":"end"}
 ```
 
@@ -232,7 +240,7 @@ steps
 {"t":"step","icon":"pencil","title":"목록 적기","desc":"지금 맡은 일을 모두 적습니다"}
 {"t":"step","icon":"users","title":"함께 해 보기","desc":"후임이 직접 한 번 처리합니다"}
 {"t":"step","icon":"message-circle","title":"질문 받기","desc":"막힌 곳을 문서에 더합니다"}
-{"t":"notes","text":"두 번째 단계를 건너뛰는 경우가 많다고 강조합니다."}
+{"t":"notes","text":"바쁘면 두 번째 단계를 건너뛰기 쉽습니다\n하지만 직접 해 봐야 막히는 곳이 보입니다"}
 {"t":"end"}
 ```
 
@@ -242,7 +250,7 @@ timeline
 {"t":"moment","label":"오전","desc":"업무 목록과 연락처 정리","icon":"list-todo"}
 {"t":"moment","label":"오후","desc":"후임이 직접 처리해 보기","icon":"laptop","accent":true}
 {"t":"moment","label":"퇴근 전","desc":"남은 질문 모아 답하기","icon":"clock"}
-{"t":"notes","text":"오후 시간을 회의로 채우지 말라고 당부합니다."}
+{"t":"notes","text":"그래서 오후에는 회의를 잡지 않으시기를 부탁드립니다"}
 {"t":"end"}
 ```
 
@@ -252,7 +260,7 @@ checklist
 {"t":"check","icon":"key","title":"계정과 권한","desc":"후임 이름으로 열리는지"}
 {"t":"check","icon":"phone","title":"담당자 연락처","desc":"거래처와 사내 담당"}
 {"t":"check","icon":"calendar","title":"진행 중인 일","desc":"다음 마감과 현재 상태"}
-{"t":"notes","text":"화면을 띄워 놓고 함께 하나씩 확인하자고 합니다."}
+{"t":"notes","text":"하나라도 비어 있으면 떠난 뒤에 전화를 받게 됩니다\n지금 함께 확인해 보겠습니다"}
 {"t":"end"}
 ```
 
@@ -261,7 +269,7 @@ closing
 {"t":"head","title":"오늘은 *목록 한 장*만 적어 보세요","sub":"나머지는 내일 함께 채우면 됩니다","items":2}
 {"t":"chip","icon":"list","text":"맡은 일 적기"}
 {"t":"chip","icon":"users","text":"후임과 시간 잡기"}
-{"t":"notes","text":"지금 바로 첫 줄을 적어 보자고 제안하며 마칩니다."}
+{"t":"notes","text":"완벽하지 않아도 괜찮습니다\n지금 떠오르는 일 하나를 첫 줄에 적어 보시기 바랍니다"}
 {"t":"end"}
 ```
 
@@ -270,8 +278,15 @@ closing
 - Nothing throws on bad input. Each rejected line yields `{type:'skip', reason}`. Reasons: `empty`, `too-long`, `not-json`, `unknown-type`, `wrong-source`, `wrong-kind`, `bad-number`, `too-many`, `late-deck`, `unknown-slide`, `missing-text`.
 - Markdown fence lines, a leading `- ` and a trailing comma are removed before parsing.
 - `{"t":"item"}` is accepted as the kind's item type. `text`, `title`, `label`, `name` stand in for each other when the expected one is missing; `desc` and `description` likewise.
-- Strings pass through `sanitizeText`: NFC, control characters and emoji/pictographs removed, whitespace collapsed, cut at the hard cap at a word boundary. Numbers given where a string is expected are converted.
-- Hard caps (`LIMITS`), in characters: topic 200, deck title 60, footer 24, title 60, sub 90, say 60, who 10, label 16, desc 48, point 32, value 10, unit 8, chip 16, brief 80, notes 800. Line 8,192 bytes. The prompts ask for about two thirds of these.
+- On every accepted line, before applying field length limits or measuring text, normalize text to NFC, remove control characters and pictographs, and collapse horizontal whitespace. Preserve line breaks in multiline fields, including existing blank lines in speaker notes. Normalize CRLF and CR to LF. Convert numbers supplied as text fields to strings. Apply the same rules to live engine output, host input, build input and restored files. Reapplying them must not change the result.
+- Remove sentence-final periods in all visible text, including deck and outline titles, the footer, slide content and speaker notes, also immediately before closing quotes, brackets or emphasis marks. Keep question marks, exclamation marks and ellipses. In `notes.text`, start each following sentence on a new line, including after a question mark, exclamation mark or ellipsis. Place the break after any closing marks. In visible text, replace a period separating sentences with LF in multiline fields or a space in single-line fields (`deck.title`, `deck.footer`, `deck.topic`, `say.who`, `term.value`, `term.unit`). Keep dots in numbers, decimal fractions, dates, times, versions, file names, URLs, email addresses, list numbers, abbreviations, initials and units. When in doubt, preserve the dot. Serialize the cleaned text and retain its line breaks when reading it back.
+- Text above its hard cap is cut at a word boundary. For `node.label`, `step.title`, `side.title` and `chip.text` the number is a writing target, not a cap (see below). Hard caps (`LIMITS`), in characters: topic 200, deck title 60, footer 24, title 60, sub 90, say 60, who 10, label 16, desc 48, point 32, value 10, unit 8, chip 16, brief 80, notes 800. Line 8,192 bytes. The prompts ask for about two thirds of these.
+- Text that was cut at a hard cap is a soft issue: the slide stays usable, and `SlideSpec.warnings` gets `truncated` plus one entry with the field, `truncated:<line type>.<field>`, for example `truncated:chip.text` or `truncated:head.title`. Cuts in the deck title, topic or footer are noted on the first slide (`truncated:deck.title`). A later line that replaces the field removes its warning. An amount in `term.value` is never cut to a different number: spaces and commas go first, and if that is not enough it becomes `…`.
+- For `node.label`, `step.title`, `side.title` and `chip.text`, the cleaned full text is measured in the space reserved for it before anything is shortened: a smaller size down to the body minimum and up to two lines are tried first. The full source is kept, so that a later layout can show more of it. If shortening is necessary, a complete phrase is kept at a word boundary, if possible with the predicate of an action, and an ellipsis marks the omitted side. Then `truncated` and `truncated:<line type>.<field>` go into `SlideSpec.warnings`, and the scene has a `truncated` issue for the element. A chip with no useful phrase left is dropped and its warning stays; the slide stays usable without it. A chip beyond the announced number never displaces an action that was already visible. The input line limit of 8,192 bytes still applies.
+- Live streaming through `createDeckAssembler` follows the first-line rule in 3.2, including when the source is `combined`. If the picture has been decided without an explicit `art` line, accept and ignore later `art` lines and add the soft warning `late-art` to `SlideSpec.warnings` once per slide.
+- When reading a complete file for build or restore, `parseDeckText` accepts one `art` line anywhere within a `cover`, `statement` or `closing` slide, including after chips or notes. Treat it as if it appeared immediately after `head`. Never emit `late-art` for file input. In both modes, once an explicit picture has been retained, skip any further `art` line for that slide with `too-many`. Skip `art` on other kinds with `wrong-kind`. Report skipped lines at their original input line numbers.
+- Two slides with the same or nearly the same headline give the deck-level soft issue `duplicate-title` in `DeckSpec.issues`, for the later slide. The comparison ignores emphasis marks, spaces, punctuation and case, and allows one edit per 8 characters, at most 3; headlines with different numbers are never duplicates. The list is computed again at every `deck()` and `finish()`.
+- A soft `unit-mismatch` (3.3) appears once in `SlideSpec.warnings` and once in `DeckSpec.issues`, as `{code:'unit-mismatch', n, detail}`.
 - `head` sent twice: the later one wins. Items before `head` are kept; until then the outline title is shown.
 
 ### 3.5 Normalised types (`lib/core/types.mjs`)
@@ -325,6 +340,7 @@ Copy these typedefs verbatim. Other modules refer to them as `import('../core/ty
  * @property {string} lang           'ko' by default
  * @property {number} count          number of slides expected
  * @property {SlideSpec[]} slides    ascending n
+ * @property {Array<{code:'duplicate-title'|'unit-mismatch', n:number, detail:string}>} issues  soft issues of the whole deck; not written by serializeDeck
  */
 
 /** @typedef {{type:'deck'}|{type:'outline', n:number}|{type:'slide', n:number, part:'head'|'item'|'art'|'notes'}|{type:'end', n:number|null}|{type:'skip', reason:string, n?:number}} Change */
@@ -347,7 +363,7 @@ Copy these typedefs verbatim. Other modules refer to them as `import('../core/ty
  * @property {string} id        stable and unique in the slide: `${group}.${part}`, e.g. 'item-2.card'
  * @property {string} group     'bg' | 'header' | 'head' | 'art' | 'item-1' ...; animates as one unit
  * @property {string|null} container  id of the shape this element must stay inside, or null
- * @property {number} step      build step: 0 = visible on entry, k = revealed by the k-th click
+ * @property {number} step      build step: 0 = visible on entry (headline and first item, see S5), k = revealed by the k-th click
  * @property {number} x
  * @property {number} y
  * @property {number} w
@@ -405,26 +421,31 @@ Copy these typedefs verbatim. Other modules refer to them as `import('../core/ty
 - S1. Every bounding box satisfies `x >= 0`, `y >= 0`, `x + w <= 1280`, `y + h <= 720`. Decoration at an edge is drawn as a clipped path.
 - S2. Every text line satisfies `line.w <= el.w + 0.5`, and all lines fit in the element's height.
 - S3. Numbers are finite and rounded to 2 decimals. Ids are unique.
-- S4. **Placement stability.** With `complete: false` and the same `head`, adding a line never changes an element that already exists (deep equality by id); new elements only get added. With `complete: true`, the final pass may change sizes and positions once (equal font sizes across cards, fewer items than planned).
-- S5. Click steps: `bg`, `header`, `head` and `art` are step 0. For item kinds the k-th item group is step k. `compare`: a side with its points is one step (1 and 2). `equation`, `flow`: an operator or arrow belongs to the step of the item it leads to. `closing`: chips are step 0.
-- S6. **Text size.** Body text (anything the audience must read) is at least 20; header, speaker names and similar labels at least 18; nothing below 16. If text does not fit at its minimum, change the arrangement first (more lines, two rows, wider cards, a dropped secondary description), then cut at a word boundary with `…` and record a `truncated` issue. Text within two thirds of the hard caps never needs a cut.
-- S7. **Korean line breaks.** Lines break only at spaces, never inside an eojeol; no last line of a single syllable; a number stays with its unit; no line starts with closing punctuation; a break inside a two-word emphasis is avoided. Among the allowed breaks, the most even one wins.
-- S8. An element with a `container` lies inside that shape. No two text boxes intersect. No text box is covered by a later shape.
+- S4. **Placement stability.** With `complete: false` and the same `head`, adding a line never changes an element that already exists (deep equality by id); new elements only get added. This holds for the picture too: it is decided once (3.2) and never replaced. The arrangement (rows, columns, direction, order, which card is large) is decided from the head line, the announced item count and `variant`, never from the text or number of the items that arrive, and it never changes at completion; this matters most for `steps`, `timeline` and `compare`. With `complete: true`, the final pass may only adjust sizes and positions slightly inside that arrangement (equal font sizes across cards, closing a gap if fewer items came than announced).
+- S5. Click steps. A slide never opens with a headline alone: the first item belongs to step 0, together with `bg`, `header`, `head` and `art`.
+  - `flow`, `steps`, `timeline`, `checklist`, `dialog`: counted from 0, item i has step i, so `steps` = number of items - 1. An arrow or connector belongs to the step of the item it leads to.
+  - `equation`: the first term is step 0; each operator comes with the term after it, so `steps` = number of terms - 1.
+  - `compare`: the left side with its points is step 0, the right side with its points is step 1.
+  - `cover`, `statement` and `closing` have only step 0; chips are step 0.
+  - A slide with one item has no steps (`steps` = 0). Group names still count from 1: `item-1` is step 0, `item-2` is step 1.
+- S6. **Text size.** Body text (anything the audience must read) is at least 20; header, speaker names and similar labels at least 18; nothing below 16. If text does not fit at its minimum, first use the room of the arrangement (more lines, a dropped secondary description), then cut at a word boundary with `…` and record a `truncated` issue. Text within two thirds of the hard caps never needs a cut.
+- S7. **Korean line breaks.** Lines break only at spaces, never inside an eojeol; no last line of a single syllable; a number stays with its unit; no line starts with closing punctuation; a break inside a two-word emphasis is avoided. Among the allowed breaks, the most even one wins, with three preferences that give way when nothing else fits: a dependent noun (것, 수, 때, ...) stays with the word before it, 한, 두 and 세 stay with the counter after them, and the last line is not a short verb alone. Written line breaks are kept where they fit.
+- S8. In `flow` and `timeline`, 2 to 4 units stay free between the painted end of a connector, with its cap or arrow, and the outside of each circle, with its outline. In ruled rows of `steps`, the text from the first cap to the last baseline is centred between the inner edges of the rules. An element with a `container` lies inside that shape. No two text boxes intersect. No text box is covered by a later shape.
 - S9. `layout()` is pure and deterministic: same input, same output, in Node and in the browser.
 
 ### 4.3 Example
 
 ```json
-{"v":1,"n":5,"kind":"equation","tone":"dark","bg":"#12303B","title":"질문 12개","notes":"가정한 숫자입니다.","steps":2,"issues":[],
+{"v":1,"n":5,"kind":"equation","tone":"dark","bg":"#12303B","title":"질문 12개","notes":"가정한 숫자입니다","steps":1,"issues":[],
  "elements":[
   {"id":"head.title","group":"head","container":null,"type":"text","step":0,"x":76,"y":84,"w":820,"h":70,"anim":"rise","opacity":1,
    "align":"left","size":56,"lineHeight":70,"tracking":-0.02,
    "lines":[{"y":138.5,"w":238.42,"runs":[{"text":"질문 ","fill":"#FFFFFF","weight":800},{"text":"12개","fill":"#F2935C","weight":800}]}]},
-  {"id":"item-1.card","group":"item-1","container":null,"type":"rect","step":1,"x":76,"y":330,"w":296,"h":332,"anim":"rise","opacity":1,
+  {"id":"item-1.card","group":"item-1","container":null,"type":"rect","step":0,"x":76,"y":330,"w":296,"h":332,"anim":"rise","opacity":1,
    "rx":76,"ry":330,"rw":296,"rh":332,"radius":12,"fill":"#1D4351","stroke":null,"strokeWidth":0},
-  {"id":"item-1.icon","group":"item-1","container":"item-1.card","type":"icon","step":1,"x":100,"y":354,"w":48,"h":48,"anim":"rise","opacity":1,
+  {"id":"item-1.icon","group":"item-1","container":"item-1.card","type":"icon","step":0,"x":100,"y":354,"w":48,"h":48,"anim":"rise","opacity":1,
    "name":"check","d":"M 20 6 L 9 17 L 4 12","ix":100,"iy":354,"size":48,"stroke":"#FFFFFF","strokeWidth":2},
-  {"id":"item-2.link","group":"item-2","container":null,"type":"line","step":2,"x":380,"y":487,"w":60,"h":18,"anim":"draw","opacity":1,
+  {"id":"item-2.link","group":"item-2","container":null,"type":"line","step":1,"x":380,"y":487,"w":60,"h":18,"anim":"draw","opacity":1,
    "x1":380,"y1":496,"x2":440,"y2":496,"stroke":"#FFFFFF","strokeWidth":6,"dash":false,"arrow":"end"}
  ]}
 ```
@@ -477,7 +498,7 @@ export function createDeckAssembler(options) {}
 /**
  * @typedef {Object} DeckAssembler
  * @property {(line:string, ctx:{source:'outline'|'slide'|'combined', n?:number}) => Change} push
- * @property {(n:number) => {ok:boolean, soft:boolean, reason:string|null}} complete  marks complete. ok=false: 'empty', 'too-few-items', 'equation-mismatch' (soft=false) or 'headline-mismatch' (soft=true: usable, but worth one retry)
+ * @property {(n:number) => {ok:boolean, soft:boolean, reason:string|null}} complete  marks complete. ok=false: 'empty', 'too-few-items', 'equation-mismatch' (soft=false) or, with soft=true, 'unit-mismatch', 'headline-mismatch', 'truncated' or (live streaming only) 'late-art', in this order if several apply: the slide is usable and is not retried. The reason carries no field name; the fields are in warnings
  * @property {(n:number) => void} reset       back to the outline state, for a retry
  * @property {(n:number) => SlideSpec} fallback  usable slide from the outline title: cover and closing keep their kind, others become statement
  * @property {(n:number) => SlideSpec|null} slide  a copy
@@ -487,7 +508,7 @@ export function createDeckAssembler(options) {}
 /** @param {string} text combined NDJSON @param {{theme?:ThemeId, topic?:string}} [options]
  * @returns {{deck:DeckSpec, skipped:Array<{line:number, reason:string}>}} deck.slides is empty when nothing was usable */
 export function parseDeckText(text, options) {}
-/** Combined NDJSON; parseDeckText gives back the same content, kinds and tones. @param {DeckSpec} deck @returns {string} */
+/** Combined NDJSON; parseDeckText gives back the same content, kinds, tones and pictures: `art` is written directly after `head`. @param {DeckSpec} deck @returns {string} */
 export function serializeDeck(deck) {}
 
 // themes.mjs
@@ -523,6 +544,7 @@ export function uncoveredChars(text) {}
  * @param {number} options.minSize
  * @param {number} options.lineHeight   ratio, e.g. 1.25
  * @param {number} [options.tracking]
+ * @param {boolean} [options.phrase]   default false; true shortens a short label to a complete phrase
  * @returns {{size:number, lineHeight:number, height:number, truncated:boolean, lines:Array<{w:number, baseline:number, runs:Run[]}>}} lineHeight in units; baseline is relative to the top
  */
 export function fitText(options) {}
@@ -539,7 +561,7 @@ export function diffScene(previous, next) {}
 /** Remove first, then upsert in ascending index. applyScenePatch(prev.elements, diffScene(prev, next)) equals next.elements.
  * @param {SceneElement[]} elements @param {ScenePatch} patch @returns {SceneElement[]} new array */
 export function applyScenePatch(elements, patch) {}
-/** @param {Scene} scene @returns {string[]} violations of S1, S2, S3, S6 (sizes) and S8; empty = valid */
+/** @param {Scene} scene @returns {string[]} violations of S1, S2, S3, S5 (step of every item group, and scene.steps), S6 (sizes) and S8; empty = valid */
 export function validateScene(scene) {}
 
 // render.mjs
@@ -554,7 +576,7 @@ Renderer rules:
 - One `<text>` per line with one `<tspan>` per run, `xml:space="preserve"`, `text-anchor` by align, `font-size`, `font-weight`, `letter-spacing` as attributes, `font-family="Pretendard Variable, Pretendard, sans-serif"`.
 - Lines and connector paths carry `pathLength="1"` so that `draw` can be animated with CSS.
 - Every string goes through `escapeXml`, every number through a finite check.
-- `renderSceneSvg` puts class `uas-slide` on the svg. Consumers must apply `font-kerning: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; font-synthesis: none` to `.uas-slide text`: the width table holds plain advance widths, so this keeps measured and drawn widths equal.
+- `renderSceneSvg` puts class `uas-slide` on the svg. Consumers must apply `font-kerning: none; font-feature-settings: "kern" 0, "liga" 0, "clig" 0, "calt" 0; font-synthesis: none` to `.uas-slide text`: the width table holds plain advance widths, so this keeps measured and drawn widths equal. `clig` must be off because Pretendard substitutes glyphs through it in strings such as `->` and `3x4`, which made drawn widths differ from measured widths by up to 9.8 percent; with `clig` off the largest measured error is 0.062 units.
 
 Themes: every theme defines all four tones. Starting colours (dark / accent / light / tint), to be adjusted for contrast: harbor #12303B / #E27A3F / #F4F1EA / #F8DFCF; forest #17352A / #1F7A4D / #F2F1E8 / #D6EADC; cobalt #101B3B / #2452D6 / #F1F3F8 / #D8E2FB; clay #3A241C / #B6492B / #F6EFE6 / #F1D9CB; plum #35182F / #A8326E / #F7F0F3 / #F3D6E4; honey #2B2614 / #D9A21B / #F7F3E6 / #F6E6B4; graphite #1D1F21 / #4A5560 / #F3F3F1 / #DDE2E6 with one signal colour for emphasis. Contrast: `ink`/`bg`, `muted`/`bg`, `cardInk`/`card`, `cardMuted`/`card`, `onAccent`/`accent` at least 4.5:1; `accent`/`bg` at least 3:1 (used only for text of 32 or larger and for icons). In the `accent` tone the palette's `accent` is the emphasis colour, so it differs from `bg`.
 
@@ -566,7 +588,7 @@ Themes: every theme defines all four tones. Starting colours (dark / accent / li
 // vendor/pretendard/metrics.mjs
 export const FONT_METRICS = {
   family: 'Pretendard Variable', version: '...',
-  unitsPerEm: 2048, ascent: 0, descent: 0, capHeight: 0,   // real values, font units, descent positive
+  unitsPerEm: 2048, ascent: 1950, descent: 494, capHeight: 1448,   // real values, font units, descent positive
   weights: [500, 700, 800],
   missing: 2048,                 // width used for a code point outside the table
   advances: {                    // sorted, non-overlapping [first, last, width] runs; a code point outside every run is not covered
@@ -582,7 +604,9 @@ export const ICONS = { 'check': 'M 20 6 L 9 17 L 4 12' };   // 24x24, absolute M
 export default class PptxGenJS {}   // single ESM file, JSZip bundled, no other import than node: built-ins
 ```
 
-- `PretendardVariable.woff2`: all modern Hangul (U+AC00-D7A3, including rare syllables such as 뷁 and 똠), Hangul compatibility jamo, Latin, digits, punctuation and `… · ← → ↑ ↓ × ÷ − ≈ % ₩ “ ” ‘ ’`, `wght` axis covering 500-800, at most 2.4 MB. It must cover slides, notes and all player UI text. Advance widths are read from the font at each listed weight without kerning.
+- `PretendardVariable.woff2`: all modern Hangul (U+AC00-D7A3, including rare syllables such as 뷁 and 똠), the modern Hangul compatibility jamo U+3131-3163, Latin, digits, punctuation and `… · ← → ↑ ↓ × ÷ − ≈ % ₩ “ ” ‘ ’`, `wght` axis covering 500-800, at most 2.4 MB. It must cover slides, notes and all player UI text. Advance widths are read from the font at each listed weight without kerning or other font features.
+- Tracking is added after every character, including the last one of a line; measured widths include it.
+- Not covered by the font: Hanja, the old compatibility jamo U+3165-318E (only U+318D is present) and `✔ ✕ ∙ ⋅ ⇄ ∼`. Do not use them in interface text or generated labels; `uncoveredChars` reports them.
 - Icons must include `circle`, `check`, `x`, `arrow-right`, and should cover: arrow-up arrow-down plus minus equal circle-check circle-x circle-alert triangle-alert info star heart thumbs-up thumbs-down smile frown user users user-plus message-circle message-square messages-square phone mail send bell megaphone mic video calendar calendar-check clock timer hourglass history rotate-ccw refresh-cw list list-todo list-checks clipboard-list clipboard-check file-text folder book-open pencil search eye flag trophy medal zap flame key lock shield-check settings wrench hammer laptop monitor smartphone wifi cloud database code cpu bot chart-line chart-pie trending-up trending-down coins credit-card wallet shopping-cart gift package truck car bus plane map-pin map compass globe house building store factory school graduation-cap coffee utensils apple leaf sprout sun moon cloud-rain droplet mountain waves cat dog fish stethoscope pill dumbbell bike bed camera image music palette flask-conical scale percent link download upload trash-2 recycle. A name missing in the chosen Lucide version is left out; `resolveIcon` handles it.
 
 ---
@@ -610,7 +634,7 @@ export async function buildPptx(deck, options) {}
 
 ### 7.1 HTML file
 
-- One document: `<meta charset>`, viewport, the CSP meta below, title, one `<style>` with the font as a `data:font/woff2;base64,` URL and `player.css`, the slides as static inline SVG, one `<script type="application/json" id="uas-deck">` (titles, notes, step counts, options) and one classic `<script>` with `player.client.js`.
+- One document: `<meta charset>`, viewport, the CSP meta below, title, one `<style>` with the font as a `data:font/woff2;base64,` URL and `player.css`, the slides as static inline SVG, one `<script type="application/json" id="uas-deck">` (options, and per slide `title`, `notes`, `steps`, `kind`, for `equation` also `resultGroup`, the group of the last term, for example `item-3`, and for a slide with a picture `artSide`: `left`, `center` or `right`; the player uses `kind`, `resultGroup` and `artSide` for the entrance of each slide kind, and finds the result by its group, not by the number of steps. `artSide` is missing when the art consists only of drawn lines, such as the default picture of `closing`) and one classic `<script>` with `player.client.js`.
 - CSP meta: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'`.
 - JSON in the page escapes `<`, `>`, `&`, U+2028 and U+2029 as `\uXXXX`.
 - Slides are readable with JavaScript off (stacked).
@@ -627,37 +651,44 @@ export async function buildPptx(deck, options) {}
 | Home / End | first / last slide |
 | digits then Enter | jump; digits expire after 2 s; out of range is clamped |
 | O or G | overview grid: arrows and Enter or click to choose, Esc to close |
-| B or `.` | black screen on/off; any navigation key ends it |
+| B or `.` | black screen on/off; any navigation key ends it, and so does leaving fullscreen |
 | F | fullscreen on/off |
-| P | presenter window |
+| F5 | main window: enter fullscreen (some clickers send it); does nothing when already in fullscreen. Presenter window: does nothing, so the notes never go fullscreen. Never reloads |
+| P | presenter window; ignored while the presenter is connected and the main window is in fullscreen, so that the audience view stays |
+| `[` / `]` | presenter window only: scroll the notes up / down |
 | `?` or H | key help |
-| Esc | closes overview, help or black screen |
+| Esc | closes overview, help or black screen; when it ends fullscreen, the black screen ends too |
 
 - Keys with Ctrl, Meta or Alt are never handled. A held key (`event.repeat`) is ignored for next/previous. The first and last slide do not wrap.
 - An input during an animation finishes the animation at once **and** performs its move, so fast presses lose no step.
+- Return click: after P has opened the presenter window, or brought an open one to the front, the first click or tap on the stage of the main window is absorbed; the second one moves. This has no time limit and does not depend on a focus event, because a browser does not guarantee one when the speaker clicks back from another display. Any key in the main window (also Tab), entering fullscreen, or a swipe ends the waiting; the swipe moves at once, and so does the next click after a key or fullscreen. Clicks on controls always work, and a blocked popup starts no waiting.
 - Hash: `#<slide>` or `#<slide>.<step>`, updated with `history.replaceState`, read on load and on `hashchange`. `#print` waits for `document.fonts.ready`, shows all slides and calls `print()`. `#presenter=<nonce>` starts the presenter view.
+- Browser reload: the main window saves position, nonce and timer (7.3) on `beforeunload` too, and then writes no history for 1 s, because a late presenter command could otherwise rewrite the entry that is being reloaded. Input and answers to the presenter go on meanwhile. If the reload is cancelled, the latest position and timer are written when the second is over.
+- The player's own text in the delivered HTML (notices, help, presenter messages) follows the rule of 3.4: no period at the end of a sentence, several sentences on separate lines.
 - Slide number and progress bar; both hidden with the mouse cursor after 3 s of inactivity in fullscreen.
-- Motion: a step takes 200-500 ms. Groups of step 0 appear one after another, 700 ms in total at most. Each `anim` value has its own motion: arrows and lines are drawn in their direction, an equation result grows, bubbles come from their side. Going back shows the state without animation. `prefers-reduced-motion: reduce` removes all movement and shows the end state.
+- Motion: a step takes 200-500 ms. On entry the groups of step 0, the headline and then the first item, appear one after another, 700 ms in total at most. Each `anim` value has its own motion: arrows and lines are drawn in their direction, an equation result grows, bubbles come from their side. Going back shows the state without animation. `prefers-reduced-motion: reduce` removes all movement and shows the end state.
 - Print: `@page { size: 1280px 720px; margin: 0 }`, one slide per page, all steps visible, `print-color-adjust: exact`, no controls, selectable text.
 
 ### 7.3 Presenter protocol
 
-The main window opens its own URL with `#presenter=<nonce>` using `window.open` (without `noopener`), and both sides use `postMessage(message, '*')`, because `file://` origins are opaque. A message is accepted only if `event.source` is the known counterpart, `message.app === 'ultra-ai-slide'` and `message.nonce` matches.
+The main window opens its own URL with `#presenter=<nonce>` using `window.open` (without `noopener`), and both sides use `postMessage(message, '*')`, because `file://` origins are opaque. A message is accepted only if `event.source` is the known counterpart, `message.app === 'ultra-ai-slide'` and `message.nonce` matches. A rejected message is dropped silently: nothing about it is ever shown to the audience.
 
 | From | Message (plus `app`, `nonce`) |
 |---|---|
 | presenter | `{type:'hello'}`, every second until the first `state` arrives, then every 2 s as a sign of life |
 | presenter | `{type:'cmd', cmd:'next'\|'prev'\|'next-slide'\|'prev-slide'\|'goto'\|'black'\|'timer-toggle'\|'timer-reset', slide?:number, step?:number}` |
-| main | `{type:'state', slide, step, steps, count, black, timer:{elapsedMs, running}}` after every change and after each `hello` |
+| main | `{type:'state', slide, step, steps, count, black, full, timer:{elapsedMs, running}}` after every change and after each `hello`. `full` is a required boolean: whether the main window is in fullscreen. A `state` without it is rejected |
 
 - The main window owns position and timer; the presenter only sends commands and shows the last state. Closing and reopening it returns to the current position and time.
+- The talk timer starts by itself at the first move or when the main window enters fullscreen, whichever comes first; `timer-toggle` can start it too.
+- Reload of the main window: it keeps the nonce and the timer in `history.state`. After the reload it has lost its reference to the presenter window, so it adopts the sender of the first valid `hello` or `cmd` whose `app` and nonce equal the kept ones; such a `cmd` is also carried out. This happens once per reload; from then on the `event.source` rule applies again. A running timer goes on across the reload, including the time in between. If that gap is longer than 5 minutes, the timer comes back paused at its last value, without the gap.
 - Presenter view: current slide at its step, next step or slide, notes readable at arm's length, clock, elapsed timer with pause and reset, position. The same navigation keys work in it.
 - Failure cases, each with a short Korean text: `window.open` returns null (popup blocked: how to allow it, the talk goes on); the presenter has no `window.opener`, or no `state` arrives within 3 s (standalone mode: notes, timer and its own navigation work, marked as not connected; it keeps trying); the main window is closed (notes stay readable).
-- `BroadcastChannel`, cookies and storage are not used.
+- `BroadcastChannel`, cookies and storage (`localStorage`, `sessionStorage`, IndexedDB) are not used.
 
 ### 7.4 PPTX
 
-13.333 x 7.5 in; 1 stage unit = 1/96 in; font points = size x 0.75 x fontScale. rect -> rect or roundRect, ellipse -> ellipse, line -> line with native arrow end, path and icon -> custom geometry, text -> one text box per element with explicit line breaks, wrapping and auto-fit off, zero margins, runs with colour and bold for weight >= 700. Background colour and speaker notes are native. Everything stays editable: no pictures.
+13.333 x 7.5 in; 1 stage unit = 1/96 in; font points = size x 0.75 x fontScale. rect -> rect or roundRect, ellipse -> ellipse, line -> line with native arrow end, path and icon -> custom geometry, text -> one text box per element with one paragraph per line, blank lines included, wrapping and auto-fit off, zero margins, runs with colour and bold for weight >= 700. Background colour and speaker notes are native; the notes too have one paragraph per line. Everything stays editable: no pictures.
 
 ---
 
@@ -674,7 +705,7 @@ The main window opens its own URL with `#presenter=<nonce>` using `window.open` 
  * @property {(options:GenerateOptions) => Promise<{text:string}>} generate  resolves with the full text; rejects with EngineError, or AbortError after signal
  * @property {() => Promise<void>} stop   ends all children; idempotent
  */
-/** code: 'not-found'|'not-logged-in'|'start-failed'|'timeout'|'failed'|'unsupported'; message is Korean and safe to display */
+/** code: 'not-found'|'not-logged-in'|'limit'|'start-failed'|'timeout'|'failed'|'unsupported'; 'limit' = usage limit of the account reached; message is Korean and safe to display */
 export class EngineError extends Error {}
 
 // engines/index.mjs
@@ -698,13 +729,13 @@ export async function locateBinary(tool, context) {}
 /** @param {{topic:string, count:number, theme?:ThemeId}} options @returns {{system:string, prompt:string}} */
 export function buildOutlinePrompt(options) {}
 /** The system part is the same for every slide, so that engines can prepare warm threads.
- * @param {{topic:string, deck:DeckSpec, slide:SlideSpec, retryReason?:string}} options @returns {{system:string, prompt:string}} */
+ * @param {{topic:string, deck:DeckSpec, slide:SlideSpec, voice?:string, retryReason?:string}} options @returns {{system:string, prompt:string}} */
 export function buildSlidePrompt(options) {}
 
 // orchestrator.mjs
-/** @param {{engine:Engine, topic:string, count:number, theme?:ThemeId, concurrency?:number, emit:(type:string, data:object)=>void, onSlide?:(deck:DeckSpec)=>void, now?:()=>number}} options @returns {Run} */
+/** @param {{engine:Engine, topic:string, count:number, theme?:ThemeId, concurrency?:number, emit:(type:string, data:object)=>void, onSlide?:(deck:DeckSpec)=>void, canSave?:()=>boolean, dataDir?:string, now?:()=>number}} options @returns {Run} canSave: whether finished slides are being saved; dataDir: absolute data folder, only if it is not the default */
 export function createRun(options) {}
-/** A finished run from a saved deck; emits the normal event sequence without waiting. @param {{deck:DeckSpec, emit:(type:string, data:object)=>void, hostEditable:boolean}} options @returns {Run} */
+/** A finished run from a saved deck; emits the normal event sequence without waiting. @param {{runId:string, deck:DeckSpec, emit:(type:string, data:object)=>void, hostEditable:boolean}} options @returns {Run} with this runId as its id */
 export function restoreRun(options) {}
 /**
  * @typedef {Object} Run
@@ -720,7 +751,7 @@ export function restoreRun(options) {}
 
 // http.mjs
 /** Does not listen. @param {{engine:Engine, notice?:{code:string,message:string}|null, token:string, instanceId:string, getPort:()=>number, skillRoot:string, store?:DeckStore|null, concurrency?:number, frameAncestors?:string, onRunDone?:(deck:DeckSpec)=>void, onShutdown?:()=>void}} options
- * @returns {{handler:(req:object, res:object)=>void, startRun:(options:{topic:string, count:number, theme?:ThemeId})=>Run, restore:(deck:DeckSpec)=>Run, close:()=>Promise<void>}} */
+ * @returns {{handler:(req:object, res:object)=>void, startRun:(options:{topic:string, count:number, theme?:ThemeId})=>Run, restore:(saved:{runId:string, deck:DeckSpec})=>Run, close:()=>Promise<void>}} */
 export function createApp(options) {}
 
 // listen.mjs
@@ -735,19 +766,20 @@ export class ListenError extends Error {}
 export async function listen(options) {}
 
 // state.mjs: address and token of a running server, for `push` and `stop`
-/** @typedef {{url:string, port:number, token:string, instanceId:string, pid:number, startedAt:number}} ServerState */
+/** @typedef {{url:string, port:number, token:string, instanceId:string, pid:number, startedAt:number, dataDir:string|null}} ServerState  dataDir = folder with the saved decks */
 export async function writeState(state, env) {}
 export async function readStates(env) {}          // newest first, only live pids
 export async function removeState(instanceId, env) {}
 
 // store.mjs: saved decks
-/** @typedef {{dir:string, save:(runId:string, deck:DeckSpec)=>Promise<string>, saveHtml:(runId:string, html:string)=>Promise<string>, loadLatest:(maxAgeMs:number)=>Promise<DeckSpec|null>}} DeckStore */
+/** @typedef {{dir:string, restoreDir?:string, save:(runId:string, deck:DeckSpec)=>Promise<string>, saveHtml:(runId:string, html:string)=>Promise<string>, loadLatest:(maxAgeMs:number)=>Promise<{runId:string, deck:DeckSpec}|null>, loadRun:(runId:string)=>Promise<{runId:string, deck:DeckSpec}|null>}} DeckStore  restoreDir = dir, only if it is not the default folder */
 /** @param {{dir?:string, env:Record<string,string|undefined>, home:string}} options @returns {Promise<DeckStore|null>} null when no folder is writable */
 export async function openStore(options) {}
 
 // push-client.mjs, launch-config.mjs, doctor.mjs
 export async function pushLines(options) {}         // -> exit code
 export async function stopServer(options) {}        // in push-client.mjs -> exit code
+export async function downloadRun(options) {}       // in push-client.mjs, for `fetch` -> {html, pptx, slides, fallbacks}
 export async function writeLaunchConfig(options) {} // -> {status:'created'|'merged'|'unchanged'|'manual'|'printed', path:string, snippet:string}
 export async function runDoctor(options) {}         // -> {ok:boolean, checks:Array<{name:string, status:'ok'|'warn'|'fail', message:string}>}
 
@@ -758,50 +790,69 @@ export async function main(argv, io) {}
 
 ### 8.1 Engines
 
-All: spawn with an argument array, never a shell; a fresh empty temporary directory as cwd; no credential is read, copied or printed; stderr is kept to the last 4 KB and never sent to the browser; children end on abort, stop, SIGINT and SIGTERM.
+All: spawn with an argument array, never a shell; a fresh empty temporary directory as cwd; credential files are never read or copied; stderr is kept to the last 4 KB and never sent to the browser; children end on abort, stop, SIGINT, SIGTERM and SIGHUP, and none is left after `stop()`. Children get an allow-list of environment variables: the basic ones (`HOME`, `PATH`, `TMPDIR`, locale, the engine's configuration folder), the proxy variables `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` in both cases, and `NODE_EXTRA_CA_CERTS`. API key variables are **not** passed on by default, because a key could silently move the cost from the user's subscription to the API account. Only when the user sets `UAS_USE_API_KEY=1` does an engine get its own documented API key variables (for claude `ANTHROPIC_API_KEY`), never those of the other engine. Values are never printed or logged. If a key is set but not passed on and the login check fails, the Korean message may mention this option. `doctor` names a set key variable by name only and says whether it is used. `UAS_TOKEN` and session markers of the parent app are not passed on.
 
-**claude**: one process per call:
-`claude -p --model sonnet --effort low --safe-mode --tools "" --strict-mcp-config --no-session-persistence --system-prompt <system> --output-format stream-json --include-partial-messages --verbose <prompt>`
+**claude**: one process per call, with the prompt as one JSON line on stdin, not as an argument:
+`claude -p --model sonnet --effort low --safe-mode --tools "" --strict-mcp-config --no-session-persistence --system-prompt <system> --input-format stream-json --output-format stream-json --include-partial-messages --verbose`
+Because the prompt comes later, processes can be started ahead: the slide processes when the outline starts, and one idle process is kept for the next outline. Unused slide processes end with the run.
 Text deltas: lines with `type === 'stream_event'` and text in `event.delta.text`. Never `--bare`. Binary: `UAS_CLAUDE_BIN`, PATH, then `~/Library/Application Support/Claude/claude-code/<version>/<hash>/claude.app/Contents/MacOS/claude` (newest version by numeric comparison). Model: `UAS_CLAUDE_MODEL`. Preflight in `start()`: `claude auth status --json`, 5 s limit; read **only** the boolean `loggedIn` and the exit code, because the output also holds personal data; never log or forward it. If an older binary does not know this subcommand, continue. A `Not logged in` text during generation also maps to `not-logged-in`.
 
-**codex**: one `codex app-server` process, JSON-RPC as one object per line over stdio: `initialize`, `initialized`, then per call `thread/start {model, ephemeral:true, approvalPolicy:"never", sandbox:"read-only", baseInstructions}` and `turn/start {threadId, effort:"low", input:[{type:"text", text}]}`; notifications `item/agentMessage/delta {threadId, delta}` and `turn/completed {threadId, turn.status}`. Threads for `warm` systems are created in `start()`. Requests from the server to the client are answered with an error so that nothing waits. Never `codex exec`. Binary: `UAS_CODEX_BIN`, PATH, then `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. Model ids differ between installs: use `UAS_CODEX_MODEL`; else the first entry of `UAS_CODEX_MODEL_ORDER` (default `gpt-6-luna,gpt-6.2-sol`) that appears in the app-server's model list; else leave `model` out, so that the server default applies. Effort `UAS_CODEX_EFFORT` (default `low`), extra arguments `UAS_CODEX_ARGS` as a JSON array.
+**codex**: one `codex app-server` process, JSON-RPC as one object per line over stdio: `initialize`, `initialized`, then per call `thread/start {model, ephemeral:true, approvalPolicy:"never", sandbox:"read-only", baseInstructions}` and `turn/start {threadId, effort:"low", input:[{type:"text", text}]}`; notifications `item/agentMessage/delta {threadId, delta}` and `turn/completed {threadId, turn.status}`. It is started with `--disable shell_snapshot --disable plugins --disable apps`; a flag that an older CLI rejects is left out. Threads for `warm` systems are created in `start()`, and the pool is refilled after each run. If the app-server has died, it is started again for the next call. MCP servers of the user are switched off for every thread: their names come from `config/read`, asked once per process next to the login check, and each `thread/start` gets `config.mcp_servers.<name>.enabled = false`. The user's files are not read directly, and no value of the configuration is logged. If the names are not there within 350 ms, or an older CLI rejects the field, the thread starts without it; then a connection to an MCP server cannot be ruled out. All requests from the server to the client, tool calls and approvals included, are always answered with an error, so that nothing waits and nothing runs. Never `codex exec`. Binary: `UAS_CODEX_BIN`, PATH, then `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. Model ids differ between installs: use `UAS_CODEX_MODEL`; else the first entry of `UAS_CODEX_MODEL_ORDER` (default `gpt-6.2-sol,gpt-6-luna`: better text at about the same speed) that appears in the app-server's model list; else leave `model` out, so that the server default applies. Effort `UAS_CODEX_EFFORT` (default `low`), extra arguments `UAS_CODEX_ARGS` as a JSON array.
 
 **host**: content arrives through `Run.push`.
 
 **mock**: canned, deterministic Korean content for every kind and any count 3-20, emitted in small chunks on a timer; `mockSpeed` 0 = no delays, 1 = like a real run (10 slides in about 8 s). `UAS_MOCK_FAIL=3` makes the first attempt of slide 3 fail, `3!` all attempts.
 
-If `start()` fails, the server prints the Korean reason, switches to host mode and reports it in `hello.notice`. `--strict-engine` exits with code 3 instead.
+The server listens first and starts the engine afterwards, so that the page opens at once. Until the engine is ready, `hello` and `/api/health` report `"starting": true`; `engine` is then the engine being started and may still become `host`. When it is over, every connected client gets a second `hello` with `"starting": false` and the final `engine` and `notice`. The `ready` line is printed only then.
+
+If `start()` fails, the server prints the Korean reason and switches to host mode before it reports `ready`: the `ready` line says `"engine":"host"` and carries the reason as `notice`, and `hello.notice` holds the same. A `--topic` given with it starts no run and is only echoed in the `ready` line, so the next `push --outline` is never refused as `busy`. `--strict-engine` exits with code 3 instead.
 
 ### 8.2 Orchestration
 
 - The server forwards everything at once and never delays, groups or paces anything. Pacing is the UI's job (section 11.2).
 - Outline first. While it streams, the unfinished title goes out as `outline.partial` (at most every 80 ms). As soon as a `slide` outline line is accepted, its worker is queued. At most `concurrency` (default 10) slide workers.
+- The accepted `deck` line of the outline carries `voice`, the speaker and the audience, for example `"voice":"강사→수강생"`: at most 48 characters, default `발표자→청중` when it is missing or empty. The server keeps it for this run only and gives the same value to every slide worker and every retry. It is not part of `DeckSpec`, events or the saved deck.
+- The same holds for two notes from the outline to the slide workers. `shared` on the `deck` line holds figures, dates and the rule of calculation that several slides need. It is used only if the topic contains a digit; whole sentences and parts without a digit are removed, at most 80 characters remain, and without a digit in the rest it is dropped. The note for one slide is the first non-empty string of `brief`, `sub`, `subtitle`, `body` and `point` on its `slide` line, at most 80 characters, also without a digit. Both are context only: they are never shown and never copied into a subtitle, notes or a fallback.
 - Every accepted slide line -> `layout(..., {complete:false})` -> `diffScene` -> one `slide.patch`. Completion -> `layout(..., {complete:true})` -> `slide.done` with the full scene.
-- Limits: first text 20 s, slide 45 s, outline 60 s. A failed or unusable slide is reset and retried once, then becomes a fallback. A soft problem is retried only if another slide is still unfinished; if the retry is no better, the slide is accepted.
+- Limits: first text 20 s, slide 45 s, outline 60 s. A failed or unusable slide is reset and retried once, then becomes a fallback. A complete slide that has only soft problems, such as `headline-mismatch`, is accepted without a retry.
 - Outline problems: extra slides are ignored; if it ends with at least 3 but fewer than `count`, the deck gets shorter; with fewer than 3 it is retried once, but only if no slide has been accepted; otherwise the run continues with fallbacks up to 3 slides, or ends with `run.error` code `outline-failed` when there is no slide at all.
+- Usage limit (`limit`) and expired login (`not-logged-in`) are not retried: they end the run at once with `run.error` and that code. The Korean message names the engine and the next step (wait or use the other engine; log in again). For `limit`, if at least one real slide is finished and saving works, the message also says that finished slides are saved and gives the command with the id of this run: `serve --engine host --run <id>`, followed by `--data-dir '<absolute folder>'`, quoted for the shell, when the data folder is not the default.
+- If more than half of the slides became fallbacks because of the same engine error, the run ends with `run.error` and the code of that error, not with `run.done`. Slides that were finished stay in the saved deck.
 - One active run per server.
 
 ### 8.3 Prompt rules
 
-- Never invent figures, names, quotations, customers, sources or memories. Use only what the topic says. An assumed figure is allowed only when the slide itself says that it is an assumption. If the topic needs data the user did not give, the slide says what to fill in.
-- Numbers in the headline, sub, tiles and notes of a slide agree with each other. `equation` is used only when the topic has numbers or a clearly labelled assumption helps.
-- Headlines are claims, not subjects. One idea per slide, one speech level (합니다체) in the whole deck, concrete words, no slogans, no translated style, varied sentence patterns. The clichés in `QUALITY.md` section 3 are named in the prompt as forbidden.
-- The outline chooses kinds by content, theme by topic, and builds an argument. Its lines are short, because the first line decides when the user sees something.
-- Length targets are two thirds of `LIMITS`. Output is NDJSON only, `head` first, `end` last.
+- Figures, names, quotations, customers, sources and memories come only from the topic. Conditions and uncertainty stay as they are. An assumption is written as a condition, and an assumed figure is named as such in `sub`. No quotations of real people: a `dialog` is spoken by roles, such as two colleagues, and its `sub` says that it is an example.
+- Missing data is neither invented nor asked for: the slide shows what to compare or to check instead, and does not put the question to the audience.
+- One thing per slide that the audience can check, try or remember. The most concrete example is on screen, not only in the notes. `sub` adds a fact or a condition that the headline does not have.
+- Figures and dates are calculated once and are the same in the outline, headline, items, equation and notes. `equation` is used only when there are figures.
+- The headline is one sentence that answers with the claim of its outline title, as a result or a reason. The titles of the other slides are given to the worker as not to be repeated.
+- `voice` is background and shows only in the tone. Notes are one or two sentences that the speaker says to the audience, without stage directions or remarks to the speaker. They answer the question behind the headline (compared with what, when does it change, what if not); a sentence that can go without loss is left out. A premise or a limit is stated once in the deck. One speech level: `-습니다`, `-습니까`, `-십시오`; only bubbles may differ, and in a personal greeting the outline can choose a warm `-요` for all notes by ending `voice` with `-요`.
+- No period at the end of a sentence, on screen or in notes; on screen one sentence per field, in notes one sentence per line. The examples in the prompt and the mock content show it; the parser makes sure (3.4).
+- As little ornament as possible: decoration is left out, not replaced; no translated syntax, slogans or metaphors; plain verbs; a contrast only for a real choice. Items K1 to K10 of humanizer-ko (https://github.com/choconyam/humanizer-ko) are the standard. The prompt shows this with a few short before-and-after pairs and contains no list of banned words.
+- The outline chooses kinds by content (at least 8 different kinds for 10 slides, none twice in a row) and the theme by topic, and its titles are different sentences of at most 30 characters that answer with a result or a reason. It sends `deck` and the first `slide` at once, because the first line decides when the user sees something. A deck of thanks has no `dialog` and no `checklist`.
+- Length targets are at most two thirds of `LIMITS`, except `chip`, which may use its full 16 characters as a complete phrase. The prompt offers a short selection of `ICON_NAMES`. Hanja, the symbols missing in the font (section 6), the middle dot and emoji are excluded.
+- Output is NDJSON only, `head` first, `art` directly after it on `cover`, `statement` and `closing`, `end` last. The mock content keeps the same order.
+- The rules above describe variant `c`, the default. `UAS_PROMPT_VARIANT=a` or `b` selects one of the two earlier prompts when the server starts, for comparison only; every other value means `c`. A reused server keeps its own variant.
 
 ### 8.4 Host mode and concurrent writers
 
-- `push --outline` creates a run (replacing a finished one) and sends outline lines. `push --slide 3` sends lines for one slide; the server forces the number. `push` alone sends a combined stream.
-- Several `push` processes may run at the same time, one slide each. Each process has a random writer id. The first request for a slide claims it; another writer gets `slide-busy` (409) until the claim ends by `final`, or after 60 s of silence.
+- `push --outline` starts a new run and sends outline lines. `push --slide 3` sends lines for one slide of the current run; the server forces the number. `push` without `--outline` or `--slide` sends a combined stream and also starts a new run. Starting a run replaces a finished one; while a run is active it fails as `busy` (exit code 6). `push --finish` without lines starts no run.
+- `push --run <id>` (with `--slide` or `--finish`) and `stop --run <id>` name the run that is expected to be the current one. The id is sent with the request, and the server compares it in the same step as the change, so no other run can slip in between. If the current run is another one, or there is none, the server answers `run-mismatch`: nothing is changed or stopped, the client does not retry, and the exit code is 6. Without `--run` nothing is compared.
+- Several `push` processes may run at the same time, one slide each. Each process has a random writer id. The first request for a slide claims it; another writer gets `slide-busy` (409) until the claim ends by `final`, or after 60 s of silence. If the writer of an outline or a combined stream is silent for 60 s before its `final`, the run ends with `run.cancelled`, so that the server is free for the next push.
 - A slide push that arrives before its outline line gets `no-outline` (409); the client retries every 500 ms for up to 30 s (`--wait <s>`).
-- Pushing to a completed slide replaces it, also after `run.done`; this is how the agent corrects a slide. The run then emits `slide.start`, `slide.patch`, `slide.done` and `run.done` again.
+- Pushing with `--slide` to a completed slide replaces it, also after `run.done`; this is how the agent corrects a slide. The run then emits `slide.start`, `slide.patch`, `slide.done` and `run.done` again, and the saved `deck.ndjson`, the saved `deck.html` and the `--out` file, if one was given, are rewritten. While a correction is open, the status of the run is `running`. If its writer is silent for 60 s, or the run is cancelled meanwhile, the last complete version of the slide comes back (`slide.done`), and the run returns to `done` with another `run.done`.
+- A server with an engine refuses lines with `not-host`. To correct a deck written by an engine: `stop`, then `serve --engine host --run <id>`, which reopens exactly that saved deck (8.5), then `push --slide <n>`. This rewrites the same files as above. If that `serve` gets an `--out` file that already exists, it needs `--overwrite` (section 12).
 - The run is done when the outline is final and every slide is complete, or after `push --finish`. A run with only 1 or 2 slides is accepted in host mode.
+- Every run has a `runId`. `push` reports it, and `fetch --run <id>` waits for that run and writes its deck. This is the one reliable way for an agent to get a finished deck from a reused server and in host mode.
 
 ### 8.5 Saved decks and server life
 
-- The desktop app may end the server between turns. After every `slide.done` the store rewrites `<data dir>/<yyyyMMdd-HHmmss>-<runId>/deck.ndjson` (temporary file, then rename); after `run.done` also `deck.html`. The combined NDJSON is valid input for `build`.
+- The desktop app may end the server between turns. After every `slide.done` the store rewrites `<data dir>/<yyyyMMdd-HHmmss>-<runId>/deck.ndjson` (temporary file, then rename); after `run.done` also `deck.html`. The combined NDJSON is valid input for `build`. The newest folder may belong to another run: never pick a finished deck by date, use `fetch` with the `runId`.
 - Data directory: `--data-dir`, then `UAS_DATA_DIR`, then `~/UltraAISlide/`, then `<os.tmpdir()>/ultra-ai-slide-decks/`. A directory with a path segment `.agents`, `.codex` or `.claude`, or inside the skill folder, is refused with exit code 2.
-- `serve` without `--topic` and without `--fresh` reopens the newest saved deck if it is less than 12 hours old, as a finished run with `restored: true`. Slides missing in it become fallbacks.
+- `serve` without `--topic` and without `--fresh` reopens the newest saved deck if it is less than 12 hours old, as a finished run with `restored: true`. Slides missing in it become fallbacks. Reopening, with or without `--run`, writes nothing: the saved files keep their content and date, the `--out` file is not touched, and no `done` line is printed until a correction has been accepted and finished. In host mode its slides can be replaced with `push --slide`.
+- `serve --engine host --run <id>` reopens exactly the saved deck of that run, whatever its age. An id with no usable saved deck in the data directory is a usage error: exit code 2, before anything is started. Without `--run` the 12-hour rule above stays.
+- A reopened run keeps its `runId`, and its corrections are saved in the folder it was opened from, so the same id works again after another restart.
 - `stop` ends a running server. With `--idle-exit` (default 60 minutes) it ends by itself when there is no active run, no SSE client and no request for that time.
 
 ---
@@ -814,18 +865,20 @@ Listens on `127.0.0.1` only. JSON responses are UTF-8. Errors: `{"error":{"code"
 |---|---|---|
 | `GET /` | | `ui/index.html` with `__UAS_TOKEN__` replaced |
 | `GET /ui/*`, `/lib/core/*`, `/vendor/pretendard/PretendardVariable.woff2` | | static, from an allow-list built at start; everything else is 404 |
-| `GET /api/health` | | `{"app":"ultra-ai-slide","version":"0.1.0","instanceId":"...","pid":1,"engine":"claude","run":{"id":"...","status":"running"}}`; `run` may be null |
+| `GET /api/health` | | `{"app":"ultra-ai-slide","version":"0.1.0","instanceId":"...","pid":1,"engine":"claude","starting":false,"run":{"id":"...","status":"running"}}`; `run` may be null; `starting` as in 8.1 |
 | `GET /api/events` | | Server-Sent Events (section 10) |
-| `POST /api/runs` | yes | body `{"topic":"...","count":10,"theme":"cobalt"}`; theme optional -> 202 `{"runId":"..."}`; 409 `busy` while a run is active; in host mode only accepted with header `X-UAS-Client: cli`, else 409 `host-mode` |
-| `POST /api/runs/:id/cancel` | yes | 202 |
-| `POST /api/runs/:id/lines?source=outline\|slide\|combined&n=3&final=1` | yes | NDJSON as `text/plain`, header `X-UAS-Writer`; 200 `{"accepted":4,"skipped":[]}`; 409 `no-outline`, `slide-busy`, `not-host` |
+| `POST /api/runs` | yes | body `{"topic":"...","count":10,"theme":"cobalt"}`; theme optional -> 202 `{"runId":"..."}`; 409 `starting` until the engine is ready; 409 `busy` while a run is active, else a finished run is replaced; in host mode only accepted with header `X-UAS-Client: cli`, else 409 `host-mode` |
+| `POST /api/runs/:id/cancel` | yes | 202; during a correction the run returns to `done` (8.4) |
+| `POST /api/runs/:id/lines?source=outline\|slide\|combined&n=3&final=1` | yes | NDJSON as `text/plain`, header `X-UAS-Writer`; 200 `{"accepted":4,"skipped":[]}`; 409 `no-outline`, `slide-busy`, `not-host`, `run-mismatch` |
 | `POST /api/runs/:id/finish` | yes | 202 |
 | `POST /api/shutdown` | yes | 202, then the server ends |
-| `GET /api/runs/:id/deck.html` | | inline; `?download=1` as attachment; 409 `not-ready` before `run.done` |
+| `GET /api/runs/:id/deck.html` | | inline; `?download=1` as attachment; 409 `not-ready` before `run.done` and while a correction is open; 404 `not-found` for an unknown run |
 | `GET /api/runs/:id/deck.pptx` | | attachment |
 | `GET /api/runs/:id/spec.ndjson` | | attachment; input for `build` |
 
-The last 3 finished runs stay available in memory.
+`POST .../lines`, `POST .../finish` and `POST /api/shutdown` accept the request header `X-UAS-Run` with the expected run id. If it is present and is not the id of the current run, the answer is 409 `run-mismatch`, and nothing is changed. This check comes before all other checks of the run.
+
+The three deck downloads carry the headers `X-UAS-Run` (run id), `X-UAS-Revision` (changes with every correction), `X-UAS-Slides` (number) and `X-UAS-Fallbacks` (slide numbers separated by commas, empty if none). The last 3 finished runs stay available in memory; older ones are unknown to `fetch` too.
 
 ### 9.1 Security rules
 
@@ -837,16 +890,17 @@ The last 3 finished runs stay available in memory.
 6. Model text is data: sanitised by the parser, escaped by the renderer, set with `textContent` in the UI. No model text reaches a file path, a shell, a URL or an attribute unescaped. Download names are built from the title with letters, digits, Hangul, space, `-` and `_` only.
 7. State files: `UAS_STATE_DIR`, default `<os.tmpdir()>/ultra-ai-slide-<uid>/`, directory 0700, files 0600, owner checked, no symlinks. If it cannot be written, the server still runs and says that `push` needs `UAS_TOKEN` and `--url`. `push` and `stop` send the token only after `/api/health` returned the `instanceId` from the state file.
 8. The topic reaches engines as data between delimiters, with tools disabled (claude) or a read-only sandbox (codex).
+9. **Accepted limitation: other accounts on the same computer.** `GET /` gives the token to any local caller, and the read routes need no token. Web pages cannot obtain it: the server listens on 127.0.0.1 only, `Host` is checked on every request, `Origin` and `Sec-Fetch-Site` on the API, no CORS headers are sent, and framing is denied by default. What remains is another user account on a shared computer: while the server is running, it can open the page, read decks, start runs with the owner's Claude or Codex account, and use every other API route, including replacing slides and stopping the server. Therefore **do not run the live server on a computer shared with untrusted accounts; use `build` there**, which opens no port. A launch URL with a nonce and a session cookie was considered and not adopted, because the Claude Desktop preview accepts for localhost only an origin without path or query (O6).
 
 ---
 
 ## 10. Server-Sent Events
 
-`GET /api/events`. On connect: `hello`, then every event of the current run again (or those after `Last-Event-ID`), then live events. Ids have the form `<runId>:<seq>`; `hello` has no id. Comment line `: ping` every 15 s. `data` is one JSON object; all events except `hello` contain `runId` and `t` (ms since the run started). Replayed events keep their original `t`; `hello.run.elapsedMs` lets the client join the timer. Superseded `outline.partial` events are not replayed.
+`GET /api/events`. On connect: `hello`, then every event of the current run again (or those after `Last-Event-ID`), then live events. Ids have the form `<runId>:<seq>`; `hello` has no id. `hello` is sent again when `starting` ends; it updates the state of the page and does not reset the board. Comment line `: ping` every 15 s. `data` is one JSON object; all events except `hello` contain `runId` and `t` (ms since the run started). Replayed events keep their original `t`; `hello.run.elapsedMs` lets the client join the timer. Superseded `outline.partial` events are not replayed.
 
 | Event | Data (besides `runId`, `t`) |
 |---|---|
-| `hello` | `{engine, version, notice:{code,message}\|null, limits:{min:3,max:20,default:10}, run:{id,status,elapsedMs}\|null}` |
+| `hello` | `{engine, starting:boolean, version, notice:{code,message}\|null, limits:{min:3,max:20,default:10}, run:{id,status,elapsedMs}\|null}` |
 | `run.start` | `{topic, count, restored:boolean}` |
 | `deck.meta` | `{title, theme, footer}` |
 | `outline.partial` | `{n, title}`: the title as far as it has been written |
@@ -857,8 +911,8 @@ The last 3 finished runs stay available in memory.
 | `slide.retry` | `{n, reason}`; the client clears the slide |
 | `slide.done` | `{n, fallback, scene: Scene}`; replaces everything drawn so far |
 | `run.done` | `{elapsedMs, count, fallbacks:number[], urls:{html, pptx, spec}}`; may occur again after a host correction |
-| `run.error` | `{code, message}` |
-| `run.cancelled` | `{}` |
+| `run.error` | `{code, message}`; codes `limit`, `not-logged-in`, `timeout`, `failed`, `start-failed`, `outline-failed`; the message is Korean, names the engine and says what to do |
+| `run.cancelled` | `{}`; also when an outline push died (8.4) |
 
 Order: `run.start` < `deck.meta` < first `outline.line`; for each n: `outline.partial`* < `outline.line` < `slide.start` < `slide.patch`* < `slide.done`; `outline.done` may come before or after any `slide.*`; `run.done` is last.
 
@@ -874,6 +928,7 @@ Order: `run.start` < `deck.meta` < first `outline.line`; for each n: `outline.pa
 - The slides are the hero: `chooseGrid` picks the number of columns that gives the largest 16:9 cards. At 1440x900 with 10 slides a card is at least 320 px wide (the reference's cards take one fifth of the width).
 - Buttons when finished, in this order: `HTML로 받기` (primary), `발표하기`, `PPT로 받기`, `PDF로 저장` (opens the deck with `#print`), `새 주제`. Clicking a finished card opens the deck at that slide.
 - Failure is visible: a fallback slide is marked, `run.error` and `hello.notice` show what happened and what to do.
+- While `hello.starting` is true, the start screen is shown and the topic can be typed, `만들기` waits, and `engine` is not yet used to choose between the topic form and the host explanation.
 - Host mode (`hello.engine === 'host'`): the topic form is replaced by an explanation that the agent in the chat drives the build, for example `채팅창에 주제를 말씀해 주십시오. 에이전트가 만드는 과정이 이 화면에 실시간으로 나타납니다.` The board appears by itself on `run.start`.
 - A restored run (`restored: true`) and replayed events are shown at once, without the choreography.
 - UI brand: background #0B0C10, own accent mint #5CF2C0 with ink #06140F, own logo. Not the reference product's name, logo, yellow or cursor design.
@@ -899,27 +954,44 @@ Order: `run.start` < `deck.meta` < first `outline.line`; for each n: `outline.pa
 
 | Command | Options | stdout |
 |---|---|---|
-| `serve` | `--port <p>` `--engine auto\|claude\|codex\|host\|mock` (default auto) `--topic <text>` `--count <3-20>` `--theme <id>` `--out <deck.html>` (written on each `run.done`) `--once` (exit after the first run) `--fresh` `--data-dir <dir>` `--strict-engine` `--concurrency <1-10>` `--idle-exit <minutes>` (default 60, 0 = never) | `UltraAISlide http://127.0.0.1:4210/`; JSON: `{"event":"ready","url","port","engine","reused"}`, later `{"event":"done","url","out"}` |
-| `build <spec.ndjson\|->` | `--out <deck.html>` (required) `--pptx <file>` `--theme <id>` `--topic <text>` `--no-steps` `--transition fade\|push\|none` | path of the HTML; JSON: `{"html","pptx","slides","skipped","issues"}` |
-| `push [file\|-]` | `--outline` or `--slide <n>`; `--topic <text>` `--count <n>` `--finish` `--url <u>` `--port <p>` `--wait <s>` | `accepted 5, skipped 0` |
-| `stop` | `--url <u>` `--port <p>` | `stopped` |
+| `serve` | `--port <p>` `--engine auto\|claude\|codex\|host\|mock` (default auto) `--topic <text>` or `--topic-file <path>` `--count <3-20>` `--theme <id>` `--out <deck.html>` (written on `run.done` as described below) `--overwrite` `--once` (exit after the first run) `--fresh` `--data-dir <dir>` `--strict-engine` `--run <id>` (only with `--engine host`) `--concurrency <1-10>` `--idle-exit <minutes>` (default 60, 0 = never) | `UltraAISlide http://127.0.0.1:4210/`, followed by `  runId <id>` if there is one; JSON: `{"event":"ready","url","port","engine","reused","runId","notice","topic","out","deckDir"}`, later `{"event":"done","runId","url","out","fallbacks"}` |
+| `build <spec.ndjson\|->` | `--out <deck.html>` (required) `--pptx <file>` `--overwrite` `--theme <id>` `--topic <text>` `--no-steps` `--transition fade\|push\|none` | path of the HTML; JSON: `{"html","pptx","slides","skipped","issues","fallbacks"}` |
+| `push [file\|-]` | `--outline` or `--slide <n>`; `--run <id>` (only with `--slide` or `--finish`) `--topic <text>` `--count <n>` `--finish` `--url <u>` `--port <p>` `--wait <s>` | `accepted 5, skipped 0, runId <id>`; JSON: `{"accepted","skipped","issues","runId"}`; the first two are numbers, `issues` is `[{"line","reason"}]` |
+| `fetch` | `--run <id>` (required) `--out <file.html>` (required) `--pptx <file>` `--overwrite` `--wait <seconds>` (default 120, 0 = check once) `--port <n>` | always JSON, also without `--json`: `{"event":"fetched","runId","out","pptx","slides","fallbacks"}` |
+| `stop` | `--run <id>` `--url <u>` `--port <p>` | `stopped` |
 | `launch-config` | `--project <dir>` (required) `--engine <name>` `--print` | path, or the snippet |
 | `doctor` | `--engine <name>` `--deep` (one tiny real generation, opt-in because it uses the account) | one line per check |
 | `--help`, `--version` | | |
 
-Port: `--port`, then `PORT`, then 4210. If it is in use by our own server with the same version and a matching engine setting, reuse it: print its URL, start `--topic` there, exit 0. If the port came from `PORT` (a desktop preview supervises the process), stay in the foreground until the reused server is gone. If it is in use by anything else, take the next free port and say so.
+Port: `--port`, then `PORT`, then 4210. An empty `PORT` counts as not set. If it is in use by our own server with the same version and a matching engine setting, reuse it: print `ready` with `"reused":true`, with the run for `--topic` started there, and exit 0; no `done` line follows. If that server has an active run, the command fails as `busy` with exit code 6 and prints no `ready` line. `--out` is not honoured on a reused server: `out` is null, and the finished deck is collected with `fetch --run <runId>`. One exception to the immediate exit: if the port came from `PORT` (a desktop preview supervises the process), stay in the foreground until the reused server is gone, then exit 0. If the port is in use by anything else, take the next free port and say so.
 
-If listening is denied (EPERM, EACCES: the default Codex Desktop sandbox is expected to do this), exit at once with code 4 and a Korean message that names both ways on: approve this one server command, or use `build`.
+Fields of the `ready` line: `engine` is the one actually in use (`host` after a fallback); `runId` is the run started for the topic, also on a reused server, or the reopened saved deck (with or without `--run`), else null; `notice` is `{code, message}` with the Korean reason, or null; `topic` is the given topic, or null; `out` is the absolute path that will be written, or null; `deckDir` is the folder with the saved decks of all runs (8.5), for information, or null if nothing can be saved. In host mode, however it was reached, `--topic` starts no run.
+
+`serve --run` needs an explicit `--engine host` and cannot be combined with `--topic`, `--topic-file` or `--fresh`; anything else is a usage error (exit code 2). With `--run`, a running server is reused only if its current run is that one; otherwise the next free port is used.
+
+`--topic-file` reads the topic from a UTF-8 file, trims it and treats it exactly like `--topic`, including the length limit. Both options together, an unreadable file or an empty topic are usage errors (exit code 2).
+
+`issues` in the result of `push` tells why lines were skipped, with the reasons of 3.4: at most the first 20, `[]` if there are none. `line` is the 1-based line number in the whole input of that command, and `skipped` stays the full number. (`issues` in the result of `build` are the scene issues of 4.1 as `{n, code, id, detail}`, plus `truncated`, `duplicate-title` and `unit-mismatch` of 3.4 with `id` null; for this `truncated`, `detail` is the field, for example `chip.text`. `late-art` cannot occur here, because `build` and restoring read complete files; no command reports it.)
+
+`fallbacks`, in `build`, `done` and `fetched`, lists the numbers of the slides that were replaced by a fallback or filled in, `[]` if there are none. The exit code stays 0, so the caller must look at it.
+
+`fetch` waits until the run is done, then writes the files; HTML and PPTX come from the same revision. Without `--port` it asks the running servers of this user which one knows the run, never simply the newest. Exit codes: 6 if no server knows the run, if it is not done within `--wait`, or at once if it ended with an error or was cancelled ("not finished yet" has its own Korean message); 4 if the connection is denied; 2 and 7 as below.
+
+`--out` and `--pptx` never overwrite an existing file that this run did not write, unless `--overwrite` is given. If the file already exists when the command starts, the exit code is 2, nothing is written, and `serve` starts no run. `build` and `fetch` are new processes, so writing to the same path again always needs `--overwrite`. For `serve`, the permission of `--overwrite` belongs only to the first run of that process, and to corrections of that same run. After a correction, `serve` may rewrite the file it wrote itself, if nobody else changed it meanwhile. A later run, also one started by a second `serve` that reuses the server, never replaces a file that another run wrote, even with `--overwrite`: the server keeps the file, says so in Korean, reports `out` as null in `done` and goes on serving, so that the page stays usable. That deck is collected with `fetch`.
+
+If listening is denied (EPERM, EACCES: the default Codex Desktop sandbox is expected to do this), exit at once with code 4 and a Korean message that names both ways on: approve this one server command, or use `build`. `push`, `fetch`, `stop` and every other command that talks to the server exit with code 4 in the same way when the sandbox denies the connection (EPERM, EACCES).
+
+`serve` ends in an orderly way on SIGINT, SIGTERM and SIGHUP: running saves are finished, children ended, the state file removed. A client command or a second `serve` that finds our server with `"starting": true` waits for it, within its `--wait`, or 15 s for `serve`.
 
 `launch-config` creates or merges `<dir>/.claude/launch.json`:
 ```json
-{"version":"0.0.1","configurations":[{"name":"ultra-ai-slide","runtimeExecutable":"/abs/node","runtimeArgs":["/abs/skills/ultra-ai-slide/scripts/ultra-ai-slide.mjs","serve"],"port":4210,"autoPort":true}]}
+{"version":"0.0.1","configurations":[{"name":"ultra-ai-slide","runtimeExecutable":"/abs/node","runtimeArgs":["/abs/skills/ultra-ai-slide/scripts/ultra-ai-slide.mjs","serve","--fresh"],"port":4210,"autoPort":true}]}
 ```
-Other entries, unknown keys and their order are kept; an existing `ultra-ai-slide` entry has only these fields updated. The file may contain comments: if strict `JSON.parse` fails, `configurations` is not an array, or the file is a symlink, nothing is written, the snippet is printed and the exit code is 8. Writes go through a temporary file and rename.
+The command contains `--fresh`, so a preview always opens on the start screen; a saved deck is reopened with `serve --engine host --run <id>`. `runtimeExecutable` is the absolute path of the `node` entry found in `PATH`, not the versioned file behind it, so that the entry survives an update of Node; if `PATH` has none, the first of `/opt/homebrew/bin/node` and `/usr/local/bin/node` that leads to the running Node is used, else the path of the running Node itself. Other entries, unknown keys and their order are kept; an existing `ultra-ai-slide` entry has only these fields updated. The file may contain comments: if strict `JSON.parse` fails, `configurations` is not an array, or the file is a symlink, nothing is written, the snippet is printed and the exit code is 8. Writes go through a temporary file and rename.
 
-Exit codes: 0 success; 1 unexpected error; 2 usage; 3 engine missing or not logged in (`--strict-engine`, `doctor`); 4 listening denied by a sandbox or permission; 5 no usable slide in the spec; 6 no running server found, or it refused the request; 7 output file cannot be written; 8 manual merge needed; 9 no free port.
+Exit codes: 0 success; 1 unexpected error; 2 usage, or an output file exists and `--overwrite` is missing; 3 engine missing or not logged in (`--strict-engine`, `doctor`); 4 listening, or connecting to the server, denied by a sandbox or permission; 5 no usable slide in the spec; 6 no running server found, or it refused the request (`busy`, `run-mismatch`, ...), or `fetch` found no finished run; 7 output file cannot be written; 8 manual merge needed; 9 no free port.
 
-Environment: `UAS_ENGINE`, `UAS_ENGINE_ORDER`, `UAS_CLAUDE_BIN`, `UAS_CLAUDE_MODEL`, `UAS_CODEX_BIN`, `UAS_CODEX_MODEL`, `UAS_CODEX_MODEL_ORDER`, `UAS_CODEX_EFFORT`, `UAS_CODEX_ARGS`, `UAS_TOKEN`, `UAS_STATE_DIR`, `UAS_DATA_DIR`, `UAS_FRAME_ANCESTORS`, `UAS_MOCK_FAIL`, `PORT`. `build` reads none of them.
+Environment: `UAS_ENGINE`, `UAS_ENGINE_ORDER`, `UAS_CLAUDE_BIN`, `UAS_CLAUDE_MODEL`, `UAS_CODEX_BIN`, `UAS_CODEX_MODEL`, `UAS_CODEX_MODEL_ORDER`, `UAS_CODEX_EFFORT`, `UAS_CODEX_ARGS`, `UAS_USE_API_KEY` (only the value `1` counts; see 8.1), `UAS_TOKEN`, `UAS_STATE_DIR`, `UAS_DATA_DIR`, `UAS_FRAME_ANCESTORS`, `UAS_MOCK_FAIL`, `UAS_PROMPT_VARIANT` (`a` or `b`, for comparison only; see 8.3), `PORT`. `build` reads none of them.
 
 ---
 
@@ -964,30 +1036,31 @@ Every cross-owner import. Nothing else may cross an owner boundary.
 - `register.mjs` installs a module resolution hook (`registerHooks` from `node:module` when it exists, otherwise `register`) that always replaces the listed sibling files by files in the same `stubs/` folder. Production code contains no stub switch.
 - Every test must pass in both modes, so tests never assert values that exist only in a stub.
 - Tests do not open ports, start real engines, use the network, or write outside a temporary directory.
+- **Exception: `tests/quality/`.** It is a development tool that is run by hand, not part of `node --test`, and it measures the finished product in real browsers. It has its own private `package.json` (`playwright`, `pngjs`) and its own requirements (Node 22 or newer and a few command-line tools, see its `README.md`); its installation needs the network. It opens local ports, starts browsers and starts the server. The default engine is `mock`. A real engine, which uses the account of the user, starts only when `--engine claude` or `--engine codex` is given; `round`, which generates many decks, also needs `--start` and otherwise only prints its plan. Results go to `--out` or a temporary folder. Nothing outside this folder may import from it.
 
 ## 15. Acceptance checks
 
 | Id | Check | Owner |
 |---|---|---|
 | A1 | All examples of section 3.3 parse with no skip and give valid scenes in all themes, tones and variants, with no `truncated` issue | i01 |
-| A2 | Overlong Korean text, missing fields, broken JSON, 0 to max+3 items: no exception, `validateScene` empty | i01 |
-| A3 | Placement stability S4 for each kind, line by line; `diffScene`/`applyScenePatch` round trip | i01 |
+| A2 | Overlong Korean text, missing fields, broken JSON, 0 to max+3 items: no exception, `validateScene` empty; `truncated` and `duplicate-title` reported; `late-art` in live streaming (also with source `combined`), never from `parseDeckText`; calculations with `약`, `천`, `만`, `억` and with mixed units: wrong results with a related unit refused, `unit-mismatch` only for unrelated units with numbers that do not match, once in the issues; the four short labels shortened only when they do not fit; sentence-ending periods removed as in 3.4 before the caps apply, two sentences in one field separated by a line break or, in single-line fields, a space, one sentence per line in notes with blank lines kept, all listed and all doubtful dots kept, a second pass changes nothing, older saved files are cleaned when read | i01 |
+| A3 | Placement stability S4 for each kind, line by line; same arrangement before and after completion, also with fewer items than announced; no element removed or replaced from `head` to completion, with the picture early, late or missing in live streaming; a complete file keeps its picture wherever its `art` line stands, also after saving and reopening twice; `diffScene`/`applyScenePatch` round trip; steps as in S5: the first item is at step 0 for every item kind, highest step = items - 1 (`compare`: 1), none with one item | i01 |
 | A4 | Theme contrast limits; no `style`, `id` or unescaped text in renderer output | i01 |
 | A5 | `verifyDeckHtml` is ok for a built deck and fails for each forbidden construct | i02 |
-| A6 | Player logic: every row of table 7.2, hash round trip, presenter message validation and all failure cases of 7.3 | i02 |
-| A7 | PPTX: every element type is mapped, notes present, no picture used | i02 |
-| A8 | Mock run: event order of section 10, workers start before `outline.done`, retry then fallback | i03 |
+| A6 | Player logic: every row of table 7.2, hash round trip, presenter message validation (also a `state` without `full`) and all failure cases of 7.3, rejected messages show nothing, F5 and P in both windows, black screen ends with fullscreen, the return click (absorbed once without a focus event, ended by a key or fullscreen, not started by a blocked popup), `[` and `]`, automatic timer start, reload with a gap below and above 5 minutes, one save on `beforeunload` and none in the second after it, the latest position saved if the reload is cancelled | i02 |
+| A7 | PPTX: every element type is mapped, one paragraph per line in text boxes and notes with blank lines kept, no picture used | i02 |
+| A8 | Mock run: event order of section 10, workers start before `outline.done`, retry then fallback; no retry for a soft problem; `limit` and expired login end the run at once, `limit` with the restore command only when a finished slide can be saved, with a safely quoted `--data-dir` when the folder is not the default; `voice`, `shared` and the note for the slide reach the worker and its retry, are filtered as in 8.2, stay separate between runs and are not saved; MCP servers off in every thread, tool requests refused; no sentence-ending period in the examples of the prompts and in the mock content; a mostly-fallback deck with one cause is an error; `starting` true, then a second `hello` with false; claude processes and codex threads prepared, refilled, restarted, none left after `stop` (fake children); child environment has only the allowed variables, and an API key only with `UAS_USE_API_KEY=1` and only for its own engine | i03 |
 | A9 | Security rules 1-4 and path traversal, tested against the handler without listening | i03 |
-| A10 | Ten concurrent writers in host mode, one slide each; busy and no-outline cases; correction after `run.done` | i03 |
-| A11 | `build` works with HOME, PATH and the state directory unusable; every exit code; EPERM on listen gives 4 | i03 |
-| A12 | `launch-config`: new file, merge, comments, symlink, repeated call unchanged | i03 |
-| A13 | Saved decks: written after each slide, restored after a restart, incomplete deck, refused directories, `stop`, idle exit | i03 |
+| A10 | Ten concurrent writers in host mode, one slide each; busy and no-outline cases; silent or cancelled correction restores the last complete slide and `done`; a dead outline push frees the server after 60 s; `push --run` and `stop --run` with the right run, another run and no run (`run-mismatch`: exit code 6, nothing changed or stopped); `issues` with correct line numbers and at most 20 entries; combined push with an active and a finished run; correction after `run.done` rewrites the saved files and `--out`; `fetch` gets exactly the run it asks for while other runs and servers exist, waits, times out, reports an unknown run | i03 |
+| A11 | `build` works with HOME, PATH and the state directory unusable; every exit code; EPERM on listen and on connect gives 4; fallback to host mode with `--topic` starts no run; `ready` line of a reused server; `runId` and `fallbacks` in every result line of section 12; existing output files kept without `--overwrite`, and by every later run also with it; `--topic-file` | i03 |
+| A12 | `launch-config`: new file, merge, comments, symlink, repeated call unchanged, `node` path from `PATH` and the two fallback paths; empty `PORT`; SIGHUP | i03 |
+| A13 | Saved decks: written after each slide, restored after a restart without writing anything, engine deck corrected in host mode, `--run` opens exactly the named deck (also one older than 12 hours, and while a newer one exists), unknown id gives 2 and starts nothing, the `runId` and folder stay the same after reopening twice, incomplete deck, refused directories, `stop`, idle exit | i03 |
 | A14 | Reducer and pacing: normal run, replay after reconnect, retry, host mode, restored run | i04 |
 | A15 | `index.html` has no inline script or style and no external URL | i04 |
 | A16 | Full chain with real modules and engines in both desktop apps | claude |
-| A17 | Skill folder limits of section 2, licences present, `SKILL.md` valid | claude |
+| A17 | Skill folder limits of section 2, no reference to `tests/`, licences present, `SKILL.md` valid | claude |
 
-Hard gates of `QUALITY.md`. The owner proves the middle column with `node:test`; the Claude agent then measures the gate itself in real browsers.
+Hard gates of `QUALITY.md`. The owner proves the middle column with `node:test`; the Claude agent then measures the gate itself in real browsers with `tests/quality/`.
 
 | Gate | Owner and files | Proved by the owner without a browser |
 |---|---|---|
@@ -995,10 +1068,10 @@ Hard gates of `QUALITY.md`. The owner proves the middle column with `node:test`;
 | G2 no overflow or overlap | i01 `layout`, `layouts/*` | S1, S2, S8 for all kinds, item counts, variants and text lengths, at every step |
 | G3 no console errors | i02 `player.client.js`, i04 `ui/*` | no unhandled rejection path; missing APIs (fullscreen, popup) are caught |
 | G4 contrast and size | i01 `themes`, `layouts/*`; i02 and i04 for their own interface text | contrast from palette values; minimum sizes S6 |
-| G5 keyboard and clicker | i02 `player.client.js`; i04 start screen | full walk forward and back reaches each step once; 20 fast presses lose none; no wrap |
-| G6 presenter in sync | i02 `player.client.js` | 50 mixed moves over a simulated message channel, close and reopen, null opener |
-| G7 same in Chromium and WebKit | i01 `measure`, `render`; vendor font | measured widths only, kerning off, `uncoveredChars` empty for all interface text |
-| G8 Korean line breaks | i01 `measure` | S7 on a list of difficult strings; notes and card titles use `word-break: keep-all` (i02, i04) |
+| G5 keyboard and clicker | i02 `player.client.js`; i04 start screen | full walk forward and back reaches each step once (S5: no state with a headline alone on slides with items); 20 fast presses lose none; no wrap |
+| G6 presenter in sync | i02 `player.client.js` | 50 mixed moves over a simulated message channel, close and reopen, reload of the main window (same nonce adopted once, by `hello` or `cmd`, another nonce refused), null opener |
+| G7 same in Chromium and WebKit | i01 `measure`, `render`; vendor font | measured widths only, `kern`, `liga`, `clig` and `calt` off, `uncoveredChars` empty for all interface text |
+| G8 Korean line breaks and sentence ends | i01 `measure`, `text`, `spec` | S7 on a list of difficult strings; the period rule of 3.4 on a list of sentences and of dots that must stay; notes and card titles use `word-break: keep-all` (i02, i04) |
 | G9 time budget | i03 `orchestrator`, `engines/*`, `prompts`; i04 `pacing` | server adds no wait; UI lag at most 600 ms in the scheduler test |
 | G10 print | i02 `player.css` | print rules present; all steps visible in the print state |
 
@@ -1009,3 +1082,6 @@ Hard gates of `QUALITY.md`. The owner proves the middle column with `node:test`;
 - O3. PPTX uses `Malgun Gothic`, because Pretendard cannot be embedded there. Check the look on Windows and in Keynote.
 - O4. Presenter sync from `file://` in Chrome, Edge and Safari needs a test in real browsers. The standalone mode is the fallback.
 - O5. The exported file has not been opened on a real Windows machine.
+- O6. Any local account can get the API token from `GET /` (accepted limitation, rule 9 in section 9.1). Reconsider a launch URL with a nonce and a session cookie if the desktop apps accept a full URL.
+- O7. Decided: API key variables are not passed to an engine unless the user sets `UAS_USE_API_KEY=1` (8.1). Reason: with `ANTHROPIC_API_KEY` set, `claude -p` always uses that key instead of the subscription (vendor documentation). Still open: which key variables codex documents, and whether it prefers them to the login.
+- O8. The new model order, the prepared processes and the disabled codex features still need the 5 runs per engine of gate G9.

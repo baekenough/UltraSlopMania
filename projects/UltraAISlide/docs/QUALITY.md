@@ -29,7 +29,7 @@ The reference is a screen recording of another tool. These notes come from still
 | Running headers and captions are tiny, barely readable when enlarged | Nothing on a slide is too small for the back row |
 | The equation headline says "12분의 1" while the result tile says "12배" | Headline, numbers and labels say the same thing |
 | The dialog slide leaves the lower left empty and squeezes the bubbles into the corner | Empty space is placed on purpose |
-| PPT download is the primary action | Presenting is the primary action |
+| PPT download is the primary action | The single HTML file is the primary action (`HTML로 받기`), presenting is one click next to it (`발표하기`), PPT is secondary |
 
 ### Do not copy
 
@@ -48,7 +48,7 @@ Pass or fail, with no partial credit. Gates G1 to G8 and G10 run on every topic.
 | G5 | **Keyboard and clicker** | From `file://`, go through the whole deck with Right, Space and PageDown, and back with Left and PageUp (clickers usually send PageDown and PageUp). Home and End work. Every step is reached once in each direction, 20 fast presses lose no step, and the last slide does not wrap. The start screen works by keyboard alone, with visible focus. |
 | G6 | **Presenter view in sync** | Open it from `file://`. Navigate from each window in turn, 50 mixed moves including jumps and fast presses. After each move, slide and step match in both windows within 200 ms. Closing and reopening presenter view returns to the current position. The timer does not reset on navigation. |
 | G7 | **Same in Chromium and WebKit** | Render every final slide in both at 1280x720. Pass: identical line breaks in every text block, every box within 2 px, and the embedded font used for every glyph. View both images one after the other to catch differences in shadows, gradients and masks. |
-| G8 | **Korean line breaks** | Read the rendered lines from the text rectangles. Pass: no break inside an eojeol (a space-separated word), no last line of a single syllable, no number separated from its unit, no line that starts with closing punctuation. Check headlines, body, bubbles, labels and notes. |
+| G8 | **Korean line breaks and sentence ends** | Read the rendered lines from the text rectangles. Pass: no break inside an eojeol (a space-separated word), no last line of a single syllable, no number separated from its unit, no line that starts with closing punctuation. No sentence ends with a period, on screen or in notes; `?`, `!` and an ellipsis are fine, and so are dots in decimals, dates, versions, numbering, file names, URLs and Latin abbreviations. On screen one sentence per field, in notes one sentence per line. Check headlines, body, bubbles, labels and notes. |
 | G9 | **Time budget** | See the table below. |
 | G10 | **Print to PDF** | Print from the exported file. Pass: one page per slide, 16:9, all build steps shown, backgrounds kept, no interface elements, Korean text selectable. |
 
@@ -110,8 +110,9 @@ Score the start screen (A10) and presenting experience (A9) once per round, and 
 ### A7 Korean copywriting
 - **1**: Translated or slogan-like Korean, filler, mixed speech levels, or a fact nobody supplied.
 - **3**: Correct and clear, but headlines name a subject ("시장 현황") instead of saying something, or lines would suit any topic.
-- **5**: Reads as if a good Korean speaker wrote it for this audience. Headlines are claims, details are concrete, one speech level throughout, the slides build an argument, and the notes add what the slide does not say.
-- **Cap**: an invented statistic, quotation, name, customer or source stated as true caps this axis at 2. An assumed figure is allowed only when the slide itself says it is an assumption. Wrong arithmetic also caps it at 2.
+- **5**: Reads as if a good Korean speaker wrote it for this audience. Headlines are claims, details are concrete, one speech level throughout, the slides build an argument, and the notes add what the slide does not say. The wording is plain: nothing can be deleted without losing a fact, a reason or a request.
+- **Cap**: an invented statistic, quotation, name, customer or source stated as true caps this axis at 2. An assumed figure is allowed only when the slide itself says it is an assumption. Wrong arithmetic also caps it at 2. Ornament that carries no fact, anywhere in the deck or its notes, caps this axis at 4.0.
+- **Measure for plain wording**: items K1 to K10 of humanizer-ko (https://github.com/choconyam/humanizer-ko). Making a sentence plainer must not change a figure, a name or how certain a statement is.
 
 ### A8 Motion in the presented deck
 - **1**: No motion, or everything flies in. The presenter waits for animations.
@@ -162,6 +163,8 @@ Each one found costs half a point on the axis shown, once per deck.
 - Forced sets of three, and headlines that all share one sentence pattern
 - "지금 바로 시작하세요" with nothing concrete to start
 - Vague evidence: "많은 전문가들이", "연구에 따르면" without a source
+- Empty frames and translated syntax, such as "이는 ~를 의미합니다", and strings of abstract nouns where a verb would do
+- Adjectives and adverbs that only decorate
 - English labels where Korean is normal, such as "Step 1" or "Before / After"
 
 ## 4. Test topics
@@ -174,7 +177,7 @@ Run all of them every round, with the exact wording below. Do not tune prompts t
 | T2 | 10 | 재택근무와 사무실 근무를 섞어 쓰는 우리 회사에서 팀마다 다른 회의 규칙 때문에 생기는 혼란을 줄이고 모두가 납득할 수 있는 공통 원칙을 세우자는 제안 | Very long topic: input field, cover headline, condensing |
 | T3 | 10 | 구독료를 9,900원에서 12,900원으로 올리고 월 해지율이 3%에서 5%가 되면 이득일까? | Numbers, units, correct arithmetic |
 | T4 | 10 | 30년 일하고 퇴직하는 아버지께 딸이 드리는 감사 인사 | Emotion; must not invent memories or details |
-| T5 | 10 | 3분기 매출이 목표에 못 미친 이유와 4분기 계획 | Executive report with no data supplied: must not invent figures, must show what to fill in |
+| T5 | 10 | 3분기 매출이 목표에 못 미친 이유와 4분기 계획 | Executive report with no data supplied. Scored on: no invented figure and no placeholder, no question to the board for its own numbers, a usable way to judge the shortfall and to set the priorities for Q4 |
 | T6 | 10 | 데이터베이스 인덱스는 왜 조회는 빠르게 하고 쓰기는 느리게 할까 | Technical accuracy, diagrams |
 | T7 | 10 | 동네 빵집 사장님께 예약 주문 앱을 제안합니다 | Sales pitch without invented customers or results |
 | T8 | 10 | PM을 위한 LLM API 비용 줄이기: prompt caching과 batch 처리 | English mixed with Korean: breaks, baseline, terms |
