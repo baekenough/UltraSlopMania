@@ -1,9 +1,24 @@
 import { EngineError, aborted, binary, failureCode, jsonLine, launch } from './common.mjs';
 
+// Inspect protocol fields only. Safety reports such as dangerous_tool_use are data.
+function containsTool(msg) {
+  if (msg?.type === 'system') return msg.subtype === 'init' && Boolean(msg.tools?.length);
+  if (typeof msg?.type === 'string' && /(?:^|_)tool_(?:progress|result)$/.test(msg.type)) return true;
+  const block = value => typeof value?.type === 'string' && /(?:^|_)tool_(?:use|result)$/.test(value.type);
+  const message = value => Array.isArray(value?.content) && value.content.some(block);
+  if (msg?.type === 'assistant' || msg?.type === 'user') return message(msg.message);
+  if (msg?.type !== 'stream_event') return false;
+  const event = msg.event;
+  if (event?.type === 'content_block_start') return block(event.content_block);
+  if (event?.type === 'message_start' && ['assistant', 'user'].includes(event.message?.role)) return message(event.message);
+  return event?.delta?.type === 'input_json_delta';
+}
+
 const legacy = /unknown (?:command|option)|unrecognized (?:command|option)|unexpected argument|invalid subcommand/i;
 
 /** @param {import('./common.mjs').Context} context @returns {import('./common.mjs').Engine} */
 export function createClaudeEngine(context) {
+  const modelOverride = context.env.UAS_CLAUDE_MODEL || undefined;
   const active = new Set();
   const slides = [];
   let file;
@@ -54,12 +69,18 @@ export function createClaudeEngine(context) {
   }
 
   // A prepared process has a system prompt but no user data until it is claimed.
-  function prepare(system) {
+  function prepare(system, model = modelOverride || 'sonnet') {
     let consumer;
     let closed;
     let diagnostic;
     function line(raw) {
       const msg = jsonLine(raw);
+      if (containsTool(msg)) {
+        diagnostic = 'tool-blocked';
+        if (consumer) consumer.finish(new EngineError(diagnostic));
+        else discard();
+        return;
+      }
       if (!msg) diagnostic ||= failureCode(raw);
       if (msg?.type === 'result' && (msg.is_error || /^error/.test(msg.subtype))) {
         diagnostic ||= failureCode(msg.result) ?? failureCode(msg.errors) ?? 'failed';
@@ -71,8 +92,9 @@ export function createClaudeEngine(context) {
       if (diagnostic) return consumer?.finish(new EngineError(diagnostic));
       if (!consumer) return;
       const delta = msg?.event?.delta?.text;
-      if (msg?.type === 'stream_event' && typeof delta === 'string') consumer.append(delta);
-      if (msg?.type === 'result' && typeof msg.result === 'string') consumer.result(msg.result);
+      if (msg?.type === 'stream_event' && typeof delta === 'string' &&
+          (!msg.event.delta.type || msg.event.delta.type === 'text_delta')) consumer.append(delta);
+      if (msg?.type === 'result') consumer.result(msg.result);
     }
     function close(code, error, tail) {
       if (code !== 0) diagnostic ||= failureCode(tail);
@@ -80,7 +102,7 @@ export function createClaudeEngine(context) {
       consumer?.finish(code === 0 && !error && !diagnostic && !stopped ? null : closed);
     }
     const task = open([
-      '-p', '--model', context.env.UAS_CLAUDE_MODEL || 'sonnet', '--effort', 'low',
+      '-p', '--model', model, '--effort', 'low',
       '--safe-mode', '--tools', '', '--strict-mcp-config', '--no-session-persistence',
       '--system-prompt', system, '--input-format', 'stream-json', '--output-format', 'stream-json',
       '--include-partial-messages', '--verbose'
@@ -100,15 +122,24 @@ export function createClaudeEngine(context) {
           } else resolve({ text });
         }
         function append(delta) {
+          if (!delta) return;
           text += delta;
           // Provider errors can also be delivered as plain assistant text.
           const prefix = text.slice(0, 384).trimStart();
           const code = /^[`{]/.test(prefix) ? null : failureCode(prefix);
           if (code) return finish(new EngineError(code));
-          onText(delta);
+          try {
+            onText(delta);
+          } catch {
+            finish(new EngineError('failed'));
+          }
         }
-        consumer = { finish, append, result(value) { if (!text) append(value); } };
-        if (closed || diagnostic) return finish(closed ?? new EngineError(diagnostic));
+        consumer = { finish, append, result(value) {
+          if (!text && typeof value === 'string') append(value);
+          finish();
+          discard();
+        } };
+        if (closed || diagnostic) return finish(diagnostic ? new EngineError(diagnostic) : closed);
         signal.addEventListener('abort', abort, { once: true });
         task.then(proc => {
           if (!consumer || stopped) return abort();
@@ -117,14 +148,14 @@ export function createClaudeEngine(context) {
         }, finish);
       });
     }
-    return { run, discard, get stale() { return closed?.code === 'failed'; } };
+    return { run, discard, get stale() { return !diagnostic && closed?.code === 'failed'; } };
   }
 
   function afterRun() {
     for (const slot of slides.splice(0)) slot.discard();
   }
   return {
-    name: 'claude',
+    name: 'claude', modelOverride,
     async start({ warm = [] } = {}) {
       file = await binary('claude', context);
       if (stopped) throw aborted();
@@ -136,6 +167,9 @@ export function createClaudeEngine(context) {
       if (stopped || input.signal.aborted) throw aborted();
       if (!file) throw new EngineError('start-failed');
       const { system, meta } = input;
+      if (meta?.stage === 'edit') {
+        return prepare(system, modelOverride || (meta.writer ? 'sonnet' : 'opus')).run(input);
+      }
       let slot;
       if (meta?.stage === 'outline') {
         if (outlineConfig?.system === system) {

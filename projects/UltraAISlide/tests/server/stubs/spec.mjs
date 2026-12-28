@@ -44,7 +44,7 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     if (t === 'slide') {
       if (n > state.count || find(n)) return skip('too-many');
       const kind = n === 1 ? 'cover' : row.kind || 'statement';
-      slides.push({ n, kind, outlineTitle:plainText(row.title), tone:row.tone || KIND_INFO[kind].tone });
+      slides.push({ n, kind, outlineTitle:plainText(row.title), brief:row.brief||'', tone:row.tone || KIND_INFO[kind].tone });
       last = n;
       reset(n);
       return { type:'outline', n };
@@ -52,7 +52,7 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     const s = find(n);
     if (!s) return skip('unknown-slide');
     if (t === 'end') return { type:'end', n };
-    if (t === 'head') Object.assign(s,{ hasHead:true, title:row.title, sub:row.sub });
+    if (t === 'head') Object.assign(s,{ hasHead:true, title:row.title, sub:row.sub, plannedItems:row.items ?? 0 });
     else if (t === 'notes') s.notes = row.text;
     else if (t === 'art') {
       if (mode === 'live' && (s.items.length || s.notes || s.complete)) {
@@ -103,9 +103,24 @@ export function parseDeckText(text, options) {
 export function serializeDeck(deck) {
   const lines = [{ t:'deck', title:deck.title, count:deck.count, theme:deck.theme }];
   for (const s of deck.slides) {
-    lines.push({ t:'slide', n:s.n, title:s.outlineTitle, kind:s.kind });
+    lines.push({ t:'slide', n:s.n, title:s.outlineTitle, kind:s.kind, brief:s.brief || undefined });
     if (s.hasHead && !s.fallback) lines.push({ t:'head', title:s.title }, ...s.items, { t:'notes', text:s.notes });
     lines.push({ t:'end' });
   }
   return lines.map(v => JSON.stringify(v)).join('\n') + '\n';
+}
+
+// Minimal replacement for server tests. Detailed validation belongs to A18.
+export function reviseSlide(deck,n,lines) {
+  const prior=deck.slides.find(s=>s.n===n);
+  if (!prior || prior.fallback) return {ok:false};
+  try {
+    const rows=lines.map(line=>JSON.parse(line));
+    const head=rows.find(r=>r.t==='head'),notes=rows.find(r=>r.t==='notes')?.text;
+    const items=rows.filter(r=>!['head','art','notes'].includes(r.t));
+    if (!head?.title || !notes || notes===head.title || items.length!==prior.items.length ||
+        deck.slides.some(s=>s.n!==n && s.title===head.title) ||
+        (prior.title===head.title && prior.notes===notes && !head.sub)) return {ok:false};
+    return {ok:true,slide:{...prior,items,notes,brief:'',title:head.title,sub:head.sub||'',outlineTitle:plainText(head.title)}};
+  } catch { return {ok:false}; }
 }

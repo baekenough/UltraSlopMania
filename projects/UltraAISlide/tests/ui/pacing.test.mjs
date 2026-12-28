@@ -150,6 +150,7 @@ test('A14 | host correction reopens only the edited slide after the first finish
   const done = through(records.slice(correction + 1), Infinity, reopened);
   for (let i = 0; i < 10; i++) if (i !== 2) assert.equal(done.slides[i], previous.slides[i]);
   assert.equal(done.slides[2].scene.title, sampleScene(3, true).title);
+  assert.equal(done.slides[2].draft.title, sampleScene(3, true).title);
   assert.equal(frameAt(done, 13000).finished, true);
 });
 
@@ -398,4 +399,141 @@ test('A14 | a delayed continuation keeps the visible prefix while the cursor com
   assert.equal(frameAt(state, arrival).slides[0].text, line.event.title.slice(0, partial.event.title.length + 1));
   assert.equal(frameAt(state, now, true).slides[0].text, line.event.title);
   assert.equal(frameAt(state, arrival + 720).slides[0].text, line.event.title);
+});
+
+test('A20 | one atomic revision preserves the finished clock, addresses and untouched slides', () => {
+  const records = fixture('edit');
+  const [start, done] = records.slice(-2);
+  const finished = reduce(through(records.slice(0, -2)), { type: 'painted' }, 9020);
+  const active = reduce(finished, start.event, 9021);
+  assert.equal(active.editing, true);
+  assert.equal(active.status, 'finished');
+  assert.equal(active.slides, finished.slides);
+  assert.equal(active.result, finished.result);
+  const used = reduce(active, { type: 'result.used' }, 9150);
+  const edited = reduce(used, done.event, 11021);
+  assert.equal(edited.resultUsed, true);
+  assert.equal(edited.editing, false);
+  assert.equal(edited.editedCount, 2);
+  assert.equal(edited.frozen, finished.frozen);
+  assert.equal(edited.result, finished.result);
+  assert.equal(edited.replay, finished.replay);
+  assert.equal(edited.status, 'finished');
+  const view = frameAt(edited, 11021);
+  assert.equal(view.status, '10장 완성');
+  assert.equal(view.timer, frameAt(finished, 9020).timer);
+  assert.deepEqual(cursorPlan(edited, view, boxes, [], 11021, false), []);
+  for (const slide of view.slides) {
+    const i = slide.n - 1;
+    const replacement = done.event.slides.find(s => s.n === slide.n);
+    if (!replacement) {
+      assert.equal(edited.slides[i], finished.slides[i]);
+      continue;
+    }
+    assert.equal(slide.final, replacement.scene);
+    assert.equal(slide.draft.title, replacement.title);
+    assert.equal(slide.animate, false);
+    assert.equal(slide.highlight, true);
+    assert.deepEqual(slide.slots, []);
+    assert.equal(finished.slides[i].scene.title, sampleScene(slide.n).title);
+  }
+  assert.equal(reduce(edited, done.event, 12000), edited);
+  assert.equal(reduce(edited, start.event, 13000), edited);
+});
+
+test('A20 | a result received before the last element waits without accelerating the reveal', () => {
+  const records = fixture('burst');
+  const base = through(records);
+  const now = records.at(-1).at;
+  const changes = fixture('edit').at(-1).event.slides;
+  const pending = reduce(reduce(base, { type: 'edit.start', runId: base.id, t: now }, now),
+    { type: 'edit.done', runId: base.id, t: now + 1, slides: changes }, now + 1);
+  assert.equal(pending.slides, base.slides);
+  assert.equal(pending.frozen, null);
+  const last = Math.max(...base.slides.map(s => s.checkAt));
+  assert.ok(last > now + 1);
+  assert.equal(frameAt(pending, last - 1).finished, false);
+  assert.equal(frameAt(pending, last).finished, true);
+  const shown = reduce(pending, { type: 'painted' }, last);
+  assert.equal(shown.pendingEdit, null);
+  assert.equal(shown.frozen, last - base.start);
+  assert.equal(shown.editedCount, 2);
+  for (const { n, scene } of changes) assert.equal(frameAt(shown, last).slides[n - 1].final, scene);
+});
+
+test('A20 | replay uses sequence even when the edit is later than the frozen time or has the same timestamp', () => {
+  const records = fixture('edit', 3);
+  const [finish, start, done] = records.slice(-3).map(r => r.event);
+  const join = seq => ({ ...records[0].event, run: { id: finish.runId, status: 'done', elapsedMs: finish.elapsedMs, seq } });
+  function replayTo(seq) {
+    return through([{ at: 10, event: join(seq) }, ...records.slice(1, seq + 1).map(r => ({ ...r, at: 10 }))]);
+  }
+  const after = replayTo(done.seq);
+  assert.equal(after.editedCount, 2);
+  assert.equal(after.frozen, finish.elapsedMs);
+  assert.ok(after.slides.every(s => !s.highlight && !s.animate));
+  const during = replayTo(start.seq);
+  assert.equal(during.editing, true);
+  assert.ok(during.slides.every(s => !s.highlight && !s.animate));
+  const live = reduce(during, { ...done, t: finish.elapsedMs }, 11);
+  assert.equal(live.editedCount, 2);
+  assert.equal(live.slides[0].highlight, true);
+  assert.equal(live.replay, true, 'the build must never celebrate again');
+  const reconnected = reduce(reduce(during, { type: 'reconnecting' }, 12), join(done.seq), 3010);
+  const caughtUp = reduce(reconnected, done, 3011);
+  assert.equal(caughtUp.editedCount, 2);
+  assert.equal(caughtUp.slides[0].highlight, false);
+  assert.equal(caughtUp.frozen, finish.elapsedMs);
+});
+
+test('A20 | an empty result at the 40 second limit leaves no revision or error', () => {
+  const records = fixture('edit', 3);
+  const now = records.at(-2).at;
+  const active = reduce(through(records.slice(0, -1)), { type: 'painted' }, now);
+  const done = reduce(active, { ...records.at(-1).event, t: now + 40000, slides: [] }, now + 40000);
+  assert.equal(done.editing, false);
+  assert.equal(done.editedCount, 0);
+  assert.equal(done.slides, active.slides);
+  assert.equal(done.result, active.result);
+  assert.equal(done.frozen, active.frozen);
+  assert.equal(done.error, '');
+  assert.equal(done.status, 'finished');
+});
+
+test('A20 | shorter history drops a pending edit, equal or longer history keeps it until paint', () => {
+  const records = fixture('burst', 3);
+  const base = through(records);
+  const [start, done] = fixture('edit', 3).slice(-2).map(r => r.event);
+  const waiting = reduce(reduce(base, start, 301), done, 302);
+  assert.ok(waiting.pendingEdit && waiting.editing && waiting.result);
+  const dropped = reduce(waiting, { type: 'reconnecting' }, 303);
+  const rejoin = seq => reduce(dropped, { ...records[0].event,
+    run: { id: waiting.id, seq, status: 'done', elapsedMs: 300 } }, 800);
+  for (const seq of [waiting.seq, waiting.seq + 1, undefined]) {
+    const connected = rejoin(seq);
+    assert.equal(connected.seq, waiting.seq);
+    assert.equal(connected.pendingEdit, waiting.pendingEdit);
+    assert.equal(reduce(connected, { type: 'painted' }, 801).editedCount, 2);
+  }
+  const restored = rejoin(10);
+  assert.equal(restored.seq, 10);
+  assert.equal(restored.pendingEdit, null);
+  assert.equal(restored.editing, false);
+  assert.equal(restored.slides, base.slides);
+  assert.equal(restored.result, base.result);
+  assert.equal(reduce(restored, { type: 'painted' }, 801).editedCount, 0);
+});
+
+test('A20 | using a revised result clears the offer and repeated use never brings it back', () => {
+  const records = fixture('edit', 3);
+  const active = reduce(through(records.slice(0, -1)), { type: 'painted' }, 6000);
+  const original = reduce(active, { type: 'result.used' }, 6100);
+  const edited = reduce(original, records.at(-1).event, 7900);
+  assert.equal(edited.resultUsed, true);
+  const acknowledged = reduce(edited, { type: 'result.used' }, 7950);
+  assert.equal(acknowledged.resultUsed, false);
+  assert.equal(acknowledged.editedCount, 2);
+  assert.equal(acknowledged.result, active.result);
+  assert.equal(acknowledged.frozen, active.frozen);
+  assert.equal(reduce(acknowledged, { type: 'result.used' }, 8000), acknowledged);
 });

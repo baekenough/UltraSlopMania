@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { createLineSplitter, createDeckAssembler, peekOutlineTitle } from '../core/spec.mjs';
+import { createLineSplitter, createDeckAssembler, peekOutlineTitle, reviseSlide } from '../core/spec.mjs';
 import { getTheme } from '../core/themes.mjs';
 import { layout } from '../core/layout.mjs';
 import { diffScene } from '../core/scene.mjs';
 import { KIND_INFO, LIMITS, MAX_SLIDES, MIN_SLIDES, WORKER_COLORS } from '../core/constants.mjs';
 import { plainText, sanitizeText } from '../core/text.mjs';
-import { buildOutlinePrompt, buildSlidePrompt, modelTheme, promptVariantFor } from './prompts.mjs';
+import { buildOutlinePrompt, buildSlidePrompt, buildEditPrompt, EDIT_REASONS, modelTheme, promptVariantFor } from './prompts.mjs';
 import { engineMessage } from './engines/common.mjs';
 
 const fatal = code => code === 'not-logged-in' || code === 'limit';
@@ -22,6 +22,7 @@ const leaseMs = 60000;
  * @property {(scope:{source:'outline'|'slide'|'combined',n?:number,writer:string},text:string,final:boolean)=>PushResult} push
  * @property {()=>void} finish
  * @property {()=>void} cancel
+ * @property {boolean} editing
  * @property {()=>DeckSpec} deck
  */
 
@@ -35,8 +36,10 @@ function stream(engine, input, signal, consume, partial) {
     const splitter = createLineSplitter(line => {
       if (!closed && consume(line)) settle(null);
     });
-    const deadline = setTimeout(() => settle('timeout'), input.meta.stage === 'outline' ? 60000 : 45000);
-    const first = setTimeout(() => settle('timeout'), 20000);
+    const stage = input.meta.stage;
+    const limit = stage === 'slide' ? 45000 : 60000;
+    const deadline = setTimeout(() => settle('timeout'), limit);
+    const first = stage === 'edit' ? null : setTimeout(() => settle('timeout'), 20000);
     const cancel = () => settle('cancelled');
     function settle(reason) {
       if (closed) return;
@@ -68,7 +71,8 @@ function stream(engine, input, signal, consume, partial) {
         settle(null);
       } catch (error) {
         const code = error?.code;
-        settle(fatal(code) || ['timeout', 'start-failed'].includes(code) ? code : 'failed');
+        if (stage === 'edit' && (error?.name === 'AbortError' || code === 'cancelled')) return cancel();
+        settle(fatal(code) || ['timeout', 'start-failed', 'tool-blocked'].includes(code) ? code : 'failed');
       }
     }
     void generate();
@@ -84,7 +88,77 @@ function descriptor(line) {
   }
 }
 
-function session({ runId, engine, topic, count, theme, concurrency = 10, emit, onSlide, canSave = () => true,
+// Only complete blocks count toward the four-block boundary. A new fix
+// abandons any unterminated block. No partial response mutates the run.
+async function revisions(engine, input, signal, draft) {
+  const seen = new Set();
+  const blocks = [];
+  let block;
+  let ended = 0;
+  const override = engine.modelOverride;
+  const claude = engine.name === 'claude';
+  let figures = !claude || !override || /^(?:opus|claude-(?:[\d.]+-)?opus(?:-.+)?)$/i.test(override);
+  // Both model calls share one timeout and abort signal. Only a refusal before
+  // the first text of the default Opus call permits using the writer instead.
+  const reviewer = {
+    async generate(options) {
+      if (!claude || override) return engine.generate(options);
+      let received = false;
+      try {
+        return await engine.generate({ ...options, onText(delta) {
+          if (delta) received = true;
+          options.onText(delta);
+        } });
+      } catch (error) {
+        if (received || options.signal.aborted || error?.name === 'AbortError' ||
+            ['not-logged-in', 'tool-blocked', 'timeout', 'cancelled'].includes(error?.code)) throw error;
+        figures = false;
+        return engine.generate({ ...options, meta: { ...options.meta, writer: true } });
+      }
+    }
+  };
+  let independent = true;
+  let pending = '';
+  function consume(line) {
+    let row = descriptor(line);
+    // A truncated fix header can veto a partial edit but can never authorize a change.
+    if (!row && /"t"\s*:\s*"(?:fix"|f(?:ix?)?$)/.test(line.trimEnd())) {
+      row = { t:'fix', why:/"why"\s*:\s*"([^"]*)"/.exec(line)?.[1] };
+    }
+    if (row?.t === 'done') {
+      block = null;
+      return true;
+    }
+    if (row?.t === 'fix') {
+      const { n, why } = row;
+      // Count even invalid, duplicate, abandoned and model-filtered blocks.
+      if (!['unclear', 'filler', 'tone'].includes(why)) independent = false;
+      const valid = Number.isInteger(n) && n >= 1 && n <= draft.count && !seen.has(n) && EDIT_REASONS.includes(why);
+      seen.add(n);
+      block = { n, why, valid, lines: [] };
+    } else if (block && row?.t === 'end') {
+      if (block.valid && (figures || block.why !== 'figure')) blocks.push(block);
+      block = null;
+      return ++ended === 4;
+    } else if (block?.valid && row?.t !== 'art') block.lines.push(line);
+    return false;
+  }
+  const error = await stream(reviewer, input, signal, consume, line => { pending = line; });
+  if (signal.aborted || error === 'cancelled' || error === 'tool-blocked') return [];
+  // Normal EOF flushes the line splitter. An error can leave an end or a fix without a newline.
+  if (error && pending) consume(pending);
+  if ((error || block) && !independent) return [];
+  const accepted = [];
+  for (const { n, why, lines } of blocks) {
+    const result = reviseSlide(draft, n, lines);
+    if (!result.ok) continue;
+    draft.slides[n - 1] = result.slide;
+    accepted.push({ n, why, slide: result.slide });
+  }
+  return accepted.sort((a, b) => a.n - b.n);
+}
+
+function session({ runId, engine, topic, count, theme, concurrency = 10, emit, onSlide, edit = true, canSave = () => true,
   dataDir, promptVariant = process.env.UAS_PROMPT_VARIANT, now = Date.now }, saved, host) {
   const variant = promptVariantFor(promptVariant);
   const hints = new Map();
@@ -101,6 +175,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
   const rollback = new Map();
   const failures = new Map();
   const queue = [];
+  let editor;
   let outlineTimer;
   let voice = '발표자→청중';
   let selected = theme ?? (host || saved ? undefined : modelTheme(topic));
@@ -123,6 +198,38 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
     copy.slides = copy.slides.map(s => completed.has(s.n) ? structuredClone(completed.get(s.n)) : s);
     return copy;
   }
+  function finishEdit(changes) {
+    if (!editor) return;
+    const slides = changes.map(({ n, why, slide }) => ({
+      n, why, title: slide.outlineTitle, scene: render(slide, true)
+    }));
+    for (const { n, slide } of changes) {
+      // Keep the assembler's deck-level findings in sync with the published replacements.
+      assembler.reset(n);
+      const rows = [{ t:'head', title:slide.title, sub:slide.sub, items:slide.plannedItems },
+        ...slide.items, { t:'notes', text:slide.notes }];
+      for (const row of rows) assembler.push(JSON.stringify(row), { source: 'slide', n });
+      assembler.complete(n);
+      completed.set(n, slide);
+    }
+    editor = null;
+    send('edit.done', { slides });
+  }
+  async function startEdit() {
+    editor = new AbortController();
+    const { signal } = editor;
+    send('edit.start');
+    try {
+      const draft = deck();
+      const prompt = buildEditPrompt({ topic, voice, shared, deck: draft });
+      const meta = { stage: 'edit', topic, count: finalCount };
+      const changes = await revisions(engine, { ...prompt, meta }, signal, draft);
+      if (!signal.aborted) finishEdit(changes);
+    } catch {
+      // Editing is optional. The already finished deck remains available on every failure.
+      finishEdit([]);
+    }
+  }
   function end(result, event, data) {
     clearTimeout(outlineTimer);
     for (const claim of claims.values()) clearTimeout(claim.timer);
@@ -132,7 +239,10 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
     send(event, data);
     resolveDone({ status });
     if (result !== 'done') controller.abort();
-    if (!saved && !host) engine.afterRun?.();
+    if (!saved && !host) {
+      engine.afterRun?.();
+      if (result === 'done' && edit && ['claude', 'codex', 'mock'].includes(engine.name)) void startEdit();
+    }
   }
   function fail(code = 'outline-failed') {
     if (!running()) return;
@@ -144,6 +254,10 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
     end('error', 'run.error', { code, message });
   }
   function cancel() {
+    if (editor) {
+      editor.abort();
+      return finishEdit([]);
+    }
     if (!running()) return;
     if (!rollback.size) return end('cancelled', 'run.cancelled');
     for (const [n, slide] of rollback) publish(n, slide);
@@ -213,7 +327,12 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
     if (!attempts.has(n)) begin(n);
     const result = assembler.complete(n);
     // Invalid replacement input must not destroy a previously finished slide.
-    const slide = result.ok || result.soft ? assembler.slide(n) : rollback.get(n) ?? assembler.fallback(n);
+    const accepted = result.ok || result.soft;
+    const slide = accepted ? assembler.slide(n) : rollback.get(n) ?? assembler.fallback(n);
+    if (accepted && rollback.has(n)) {
+      slide.outlineTitle = plainText(slide.title);
+      slide.brief = '';
+    }
     publish(n, slide);
   }
   function seal(minimum = 1) {
@@ -294,7 +413,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
           // Editorial context stays out of deck files and arrives before the first worker.
           if (typeof row?.voice === 'string') voice = sanitizeText(row.voice, 48) || voice;
           if (variant === 'b' && typeof row?.shared === 'string') shared = sanitizeText(row.shared, LIMITS.lineBytes) || undefined;
-          if (variant === 'c') shared = row?.shared;
+          if (variant !== 'b') shared = row?.shared;
         }
         if (change.type === 'outline') {
           if (variant === 'b') {
@@ -427,12 +546,13 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
   else if (host) watchOutline();
   else void outline().catch(() => fail('failed'));
   return {
-    id, get status() { return status; }, get done() { return done; }, push, finish, deck,
+    id, get status() { return status; }, get done() { return done; }, get editing() { return Boolean(editor); },
+    push, finish, deck,
     cancel
   };
 }
 
-/** @param {{engine:Engine,topic:string,count:number,theme?:import('../core/types.mjs').ThemeId,concurrency?:number,emit:(type:string,data:object)=>void,onSlide?:(deck:DeckSpec)=>void,canSave?:()=>boolean,dataDir?:string,promptVariant?:string,now?:()=>number}} options
+/** @param {{engine:Engine,topic:string,count:number,theme?:import('../core/types.mjs').ThemeId,concurrency?:number,emit:(type:string,data:object)=>void,onSlide?:(deck:DeckSpec)=>void,canSave?:()=>boolean,dataDir?:string,edit?:boolean,promptVariant?:string,now?:()=>number}} options
  * @returns {Run} */
 export function createRun(options) {
   const topic = sanitizeText(options.topic, LIMITS.topic);

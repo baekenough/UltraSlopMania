@@ -466,7 +466,7 @@ test('A8 A13 · the default C and selected variants use the warm systems and a l
           const text=calls.length===1 ? outline(3)
             .replace('"count":3','"count":3,"shared":"4월 3일"')
             .replace('"n":1','"n":1,"point":"젖은 우산을 펼칩니다"') : head('첫 장을 저장합니다');
-          const row=calls.length<3 ? {type:'stream_event',event:{delta:{text}}}
+          const row=calls.length<3 ? {type:'result',result:text}
             : {type:'rate_limit_event',rate_limit_info:{status:'rejected'}};
           setImmediate(()=>proc.chunks(JSON.stringify(row)+'\n'));
         });
@@ -485,7 +485,7 @@ test('A8 A13 · the default C and selected variants use the warm systems and a l
     assert.ok(systems.every(system=>system.includes('shared')));
     if(variant==='b') assert.match(calls[1].prompt,/"point":"젖은 우산을 펼칩니다","shared":"4월 3일"/);
     else {
-      assert.match(calls[0].system,/장별 수치와 가정은 brief/);
+      assert.match(calls[0].system,/수치나 가정이 있는 장만 brief/);
       assert.match(calls[1].prompt,/"brief":"젖은 우산을 펼칩니다","shared":"4월 3일"/);
     }
     const [{runId,deckDir}]=lines(ctx);

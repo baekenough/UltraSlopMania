@@ -44,7 +44,7 @@
  * @property {string} lang           'ko' by default
  * @property {number} count          number of slides expected
  * @property {SlideSpec[]} slides    ascending n
- * @property {Array<{code:'duplicate-title'|'unit-mismatch', n:number, detail:string}>} issues  soft issues of the whole deck; not written by serializeDeck
+ * @property {Array<{code:'duplicate-title'|'unit-mismatch'|'non-numeric-result', n:number, detail:string}>} issues  soft issues of the whole deck; not written by serializeDeck
  */
 
 /** @typedef {{type:'deck'}|{type:'outline', n:number}|{type:'slide', n:number, part:'head'|'item'|'art'|'notes'}|{type:'end', n:number|null}|{type:'skip', reason:string, n?:number}} Change */

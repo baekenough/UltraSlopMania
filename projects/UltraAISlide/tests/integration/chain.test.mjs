@@ -14,7 +14,7 @@ import { createApp } from '../../skills/ultra-ai-slide/lib/server/http.mjs';
 import { createRun } from '../../skills/ultra-ai-slide/lib/server/orchestrator.mjs';
 import { frameAt } from '../../skills/ultra-ai-slide/ui/pacing.mjs';
 import { initialState, reduce } from '../../skills/ultra-ai-slide/ui/state.mjs';
-import { cliIo, deckData, mockRun, request, skillRoot, tempDir, TOPIC, unzip, waitFor } from './helpers.mjs';
+import { cliIo, deckData, mockRun, request, serveIo, skillRoot, tempDir, TOPIC, unzip, waitFor } from './helpers.mjs';
 
 const ndjson = rows => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
 
@@ -50,21 +50,49 @@ function assertDeckData(slides, scenes) {
   });
 }
 
+/** Rules of the editing step (contract 8.6 and 10) for the replacements and the deck that contains them. */
+function assertEdit(edits, first, deck) {
+  const [before, after] = [first, deck].map(d => layoutDeck(d).scenes);
+  assert.ok(edits.length >= 1 && edits.length <= 4);
+  assert.deepEqual(edits.map(e => e.n), [...new Set(edits.map(e => e.n))].sort((a, b) => a - b));
+  const groups = scene => [...new Set(scene.elements.map(el => el.group))];
+  const picture = scene => scene.elements.filter(el => el.group === 'art').map(el => [el.id, el.type, el.d ?? null, el.fill ?? null]);
+  for (const { n, why, title, scene } of edits) {
+    const [old, slide] = [first, deck].map(d => d.slides[n - 1]);
+    assert.ok(['figure', 'assumption', 'contact', 'term', 'unclear', 'filler', 'tone'].includes(why), why);
+    assert.deepEqual(validateScene(scene), [], `edited slide ${n}`);
+    assert.deepEqual(scene.issues, [], `edited slide ${n}`);
+    assert.deepEqual(scene, after[n - 1], `edited slide ${n}: screen and file show the same`);
+    assert.deepEqual([title, slide.outlineTitle, slide.brief], [scene.title, scene.title, ''], `edited slide ${n}: outline title and headline`);
+    assert.notDeepEqual(scene, before[n - 1], `edited slide ${n}: something changed`);
+    assert.deepEqual([scene.n, scene.kind, scene.tone, scene.steps, slide.variant, slide.items.length, slide.art],
+      [n, before[n - 1].kind, before[n - 1].tone, before[n - 1].steps, old.variant, old.items.length, old.art], `edited slide ${n}`);
+    assert.deepEqual(groups(scene), groups(before[n - 1]), `edited slide ${n}`);
+    assert.deepEqual(picture(scene).map(x => x[0]), picture(before[n - 1]).map(x => x[0]), `edited slide ${n}: same picture`);
+  }
+  const changed = new Set(edits.map(e => e.n));
+  for (const scene of after) if (!changed.has(scene.n)) assert.deepEqual(scene, before[scene.n - 1], `slide ${scene.n} was not edited`);
+}
+
 for (const count of [3, 10, 20]) {
   test(`mock run with ${count} slides: ordered events, valid scenes, nothing cut`, async () => {
-    const { run, events, status, of } = await mockRun({ count });
+    const { run, first, events, status, of } = await mockRun({ count });
     assert.equal(status, 'done');
-    assert.deepEqual([events[0].type, events.at(-1).type], ['run.start', 'run.done']);
+    assert.equal(events[0].type, 'run.start');
+    // The build ends with run.done. The editing step follows it once, as a pair.
+    assert.deepEqual(events.slice(-3).map(e => e.type), ['run.done', 'edit.start', 'edit.done']);
+    for (const type of ['run.done', 'edit.start', 'edit.done']) assert.equal(of(type).length, 1, type);
+    const end = events.findIndex(e => e.type === 'run.done');
     const at = (type, n) => events.findIndex(e => e.type === type && e.n === n);
     assert.ok(events.findIndex(e => e.type === 'deck.meta') < events.findIndex(e => e.type === 'outline.line'));
     for (let n = 1; n <= count; n++) {
       const patches = events.flatMap((e, i) => e.type === 'slide.patch' && e.n === n ? [i] : []);
       assert.ok(patches.length > 1, `slide ${n} arrives in pieces`);
       assert.ok(at('outline.line', n) < at('slide.start', n) && at('slide.start', n) < patches[0]);
-      assert.ok(patches.at(-1) < at('slide.done', n) && at('slide.done', n) < events.length - 1);
+      assert.ok(patches.at(-1) < at('slide.done', n) && at('slide.done', n) < end);
     }
     assert.deepEqual(of('run.done')[0].fallbacks, []);
-    const { scenes } = layoutDeck(run.deck());
+    const { scenes } = layoutDeck(first);
     assert.equal(scenes.length, count);
     for (const scene of scenes) {
       assert.deepEqual(validateScene(scene), [], `slide ${scene.n}`);
@@ -74,18 +102,68 @@ for (const count of [3, 10, 20]) {
     }
     scenes.slice(1).forEach((s, i) => assert.notEqual(s.kind, scenes[i].kind, `slides ${i + 1} and ${i + 2}`));
     if (count === 10) assert.ok(new Set(scenes.map(s => s.kind)).size >= 8);
+    assertEdit(of('edit.done')[0].slides, first, run.deck());
   });
 }
 
-test('the UI reducer reaches the finished state from the same events', async () => {
-  const { events, run } = await mockRun();
+test('without the editing step run.done is the last event and the deck stays as it is', async () => {
+  const { run, first, events } = await mockRun({ edit: false });
+  assert.equal(events.at(-1).type, 'run.done');
+  assert.equal(events.some(e => e.type.startsWith('edit.')), false);
+  assert.deepEqual(run.deck(), first);
+});
+
+test('an editing step that fails changes nothing and says nothing', async () => {
+  const { run, first, events, of } = await mockRun({ env: { UAS_MOCK_FAIL: 'edit' } });
+  assert.deepEqual(events.slice(-3).map(e => e.type), ['run.done', 'edit.start', 'edit.done']);
+  assert.deepEqual(of('edit.done')[0].slides, []);
+  assert.equal(events.some(e => e.type === 'run.error'), false);
+  assert.equal(run.status, 'done');
+  assert.deepEqual(run.deck(), first);
+});
+
+test('serve announces the edited file, and with --no-edit the first one is final', async t => {
+  for (const edit of [true, false]) {
+    const dir = await tempDir(t);
+    const io = serveIo(dir);
+    const flags = ['serve', '--engine', 'mock', '--topic', TOPIC, '--count', '4', '--out', 'deck.html', '--once', '--fresh', '--json'];
+    assert.equal(await main(edit ? flags : [...flags, '--no-edit'], io), 0, io.stderr.text);
+    const lines = io.stdout.text.trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(lines.map(l => l.event), edit ? ['ready', 'done', 'edited'] : ['ready', 'done']);
+    assert.equal(lines[1].editing, edit);
+    if (edit) assert.deepEqual(lines[2].changed, [1]);
+    const title = deckData(await readFile(join(dir, 'deck.html'), 'utf8')).slides[0].title;
+    const { first, run } = await mockRun({ count: 4 });
+    assert.equal(title, layoutDeck(edit ? run.deck() : first).scenes[0].title);
+  }
+});
+
+test('the UI reducer reaches the finished state from the same events, and the editing step keeps it', async () => {
+  const { events, run, first } = await mockRun();
+  const end = events.findIndex(e => e.type === 'run.done') + 1;
   let state = initialState();
   let now = 1000;
-  events.forEach((event, i) => { state = reduce(state, { ...event, seq: i + 1 }, now += 5); });
-  const frame = frameAt(state, now + 2000);
-  assert.equal(frame.finished, true);
-  assert.equal(frame.status, '10장 완성');
-  assert.deepEqual(frame.slides.map(s => s.final), layoutDeck(run.deck()).scenes);
+  const feed = list => { for (const event of list) state = reduce(state, { ...event, seq: events.indexOf(event) + 1 }, now += 5); };
+  const look = () => frameAt(state, now += 1000);
+  feed(events.slice(0, end));
+  now += 2000;
+  assert.equal(frameAt(state, now).finished, true);
+  state = reduce(state, { type: 'painted' }, now);
+  const before = look();
+  assert.deepEqual([before.finished, before.status], [true, '10장 완성']);
+  assert.deepEqual(before.slides.map(s => s.final), layoutDeck(first).scenes);
+  const { result } = state;
+  feed(events.slice(end, end + 1));
+  assert.equal(state.editing, true);
+  const during = look();
+  assert.deepEqual([during.finished, during.status, during.timer], [true, before.status, before.timer]);
+  assert.deepEqual(during.slides.map(s => s.final), layoutDeck(first).scenes);
+  feed(events.slice(end + 1));
+  const after = look();
+  assert.deepEqual([after.finished, after.status, after.timer], [true, before.status, before.timer]);
+  assert.deepEqual(after.slides.map(s => s.final), layoutDeck(run.deck()).scenes);
+  assert.notDeepEqual(after.slides.map(s => s.final), before.slides.map(s => s.final));
+  assert.deepEqual([state.editing, state.editedCount, state.result], [false, events.at(-1).slides.length, result]);
   // A lost completion must not look finished.
   let broken = initialState();
   events.filter(e => !(e.type === 'slide.done' && e.n === 4)).forEach((event, i) => { broken = reduce(broken, { ...event, seq: i + 1 }, 1000 + i); });
@@ -215,10 +293,11 @@ test('web request to finished download, without opening a port', async t => {
   assert.equal(started.status, 202);
   const { runId } = JSON.parse(started.text);
   const base = `/api/runs/${runId}/`;
-  await waitFor(() => stream.text.includes('event: run.done'));
+  await waitFor(() => stream.text.includes('event: edit.done'));
   const seen = [...stream.text.matchAll(/^event: (.+)$/gm)].map(m => m[1]);
   assert.equal(seen[0], 'hello');
   assert.equal(seen.filter(x => x === 'slide.done').length, 5);
+  assert.deepEqual(seen.slice(-3), ['run.done', 'edit.start', 'edit.done']);
   const html = await waitFor(async () => { const r = await request(app.handler, base + 'deck.html'); return r.status === 200 && r.text; });
   const spec = (await request(app.handler, base + 'spec.ndjson')).text;
   assert.equal(html, await buildDeckHtml(layoutDeck(parseDeckText(spec).deck)));

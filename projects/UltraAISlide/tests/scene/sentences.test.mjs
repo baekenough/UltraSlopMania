@@ -179,3 +179,72 @@ test('G8 — notes retain hard line breaks through measurement, scenes and file 
     assert.deepEqual(validateScene(layout(slide,getTheme())),[]);
   }
 });
+
+test('A2 G8 — literal dots do not end a sentence or consume closing marks',()=>{
+  for (const [left,right] of ['()','[]','{}','（）','「」','【】','“”','‘’','""',"''",'«»']) {
+    for (const dot of ['.','·','ㆍ']) {
+      const literal=left+dot+right;
+      checkNote('점'+literal+' 파일까지 확인합니다. 다음입니다.', '점'+literal+' 파일까지 확인합니다\n다음입니다');
+      checkNote(literal+'으로 시작합니다.',literal+'으로 시작합니다');
+      checkNote(literal,literal);
+    }
+  }
+  checkNote('점( . ) 파일과 “(.)” 파일입니다.','점( . ) 파일과 “(.)” 파일입니다');
+  checkNote('점(.)을 씁니다. (완료했습니다.) “다음입니다.”','점(.)을 씁니다\n(완료했습니다)\n“다음입니다”');
+  const a=createDeckAssembler();
+  send(a,start);
+  send(a,{...head,title:'*점(.) 파일*까지',sub:'“.” 파일을 찾습니다.'});
+  assert.equal(a.slide(1).title,'*점(.) 파일*까지');
+  assert.equal(a.slide(1).sub,'“.” 파일을 찾습니다');
+});
+
+test('A2 G8 — replace separators once, preserving numbers and compound units',()=>{
+  for (const dot of ['·','ㆍ']) {
+    for (const space of ['', ' ', '   ', '\t']) {
+      checkNote(dot+' 조회'+space+dot+space+'쓰기 '+dot+'\n\n'+dot+' 기록'+dot+'공유'+dot,'조회, 쓰기\n\n기록, 공유');
+    }
+    for (const input of ['3·1 운동','12·34','1·2·3', 'N·m','12N·m입니다', 'kg·m/s²', 'kW·h', 'Pa·s',
+      'N · m 단위', 'm·s', '5인·월', '인·시간', '“·” 기호', '( · )']) {
+      const value=input.replaceAll('·',dot);
+      checkNote(value,value);
+    }
+  }
+  checkNote('읽기·쓰기·검색. · 저장ㆍ확인.','읽기, 쓰기, 검색\n저장, 확인');
+  checkNote('AI·ML, 서버·DB와 기획 ㆍ개발을 잇습니다.','AI, ML, 서버, DB와 기획, 개발을 잇습니다');
+  checkNote('단위 N·m·수량 3·1','단위 N·m, 수량 3·1');
+});
+
+test('A2 G8 — deck, outline and item text normalize before caps, in streaming and restored files',()=>{
+  const lines=[
+    {t:'deck',title:'· 설계·검토 ㆍ',topic:'일정·목표',footer:'기획 ·\nㆍ 개발'},
+    {...start,title:'확인·공유',brief:'준비·발표'},
+    {...head,title:'*점(.) 파일*과 조회ㆍ쓰기',sub:'·'+'한'.repeat(90)+'·'},
+    {t:'notes',text:'점(.) 파일까지 확인합니다.'},{t:'end'},
+    {t:'slide',n:2,kind:'equation',title:'곱셈'},
+    {t:'head',title:'회전력의 합',items:3},
+    {t:'term',value:'2',unit:'N·m',label:'기본·추가'},
+    {t:'term',op:'+',value:'1',unit:'N·m',label:'보정'},
+    {t:'term',op:'=',value:'3',unit:'N·m',label:'합계'},
+    {t:'notes',text:'토크의 단위는 N·m입니다.'},{t:'end'}
+  ];
+  const a=createDeckAssembler();
+  for (const line of lines) assert.notEqual(send(a,line).type,'skip');
+  assert.deepEqual(peekOutlineTitle('{"t":"slide","n":1,"title":"확인·공유"'),{n:1,title:'확인, 공유'});
+  assert.equal(a.deck().title,'설계, 검토');
+  assert.equal(a.deck().topic,'일정, 목표');
+  assert.equal(a.deck().footer,'기획 개발');
+  assert.equal(a.slide(1).outlineTitle,'확인, 공유');
+  assert.equal(a.slide(1).brief,'준비, 발표');
+  assert.equal(a.slide(1).title,'*점(.) 파일*과 조회, 쓰기');
+  assert.equal(a.slide(1).sub,'한'.repeat(90));
+  assert.deepEqual(a.slide(1).warnings,[]);
+  assert.equal(a.slide(2).items[0].label,'기본, 추가');
+  assert.ok(a.slide(2).items.every(item=>item.unit==='N·m'));
+  assert.ok(a.complete(2).ok);
+  const {deck,skipped}=parseDeckText(asFile(lines));
+  assert.deepEqual(skipped,[]);
+  assert.deepEqual(deck,a.finish());
+  const saved=serializeDeck(deck);
+  assert.deepEqual(parseDeckText(saved).deck,deck);
+  assert.equal(serializeDeck(parseDeckText(saved).deck),saved);
+});

@@ -5,15 +5,16 @@ import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { locateBinary } from './locate.mjs';
 
-/** @typedef {{stage:'outline'|'slide', topic:string, count:number, n?:number, kind?:import('../../core/types.mjs').Kind}} GenerateMeta */
+/** @typedef {{stage:'outline'|'slide'|'edit', topic:string, count:number, n?:number, writer?:boolean, kind?:import('../../core/types.mjs').Kind}} GenerateMeta */
 /** @typedef {{system:string,prompt:string,onText:(delta:string)=>void,signal:AbortSignal,meta?:GenerateMeta}} GenerateOptions */
-/** @typedef {{name:'claude'|'codex'|'host'|'mock',afterRun?:()=>void,start:(options?:{warm?:Array<{system:string,count:number}>})=>Promise<void>,generate:(options:GenerateOptions)=>Promise<{text:string}>,stop:()=>Promise<void>}} Engine */
-/** @typedef {{env:Record<string,string|undefined>,spawn?:Function,mockSpeed?:number}} Context */
+/** @typedef {{name:'claude'|'codex'|'host'|'mock',modelOverride?:string,afterRun?:()=>void,start:(options?:{warm?:Array<{system:string,count:number}>})=>Promise<void>,generate:(options:GenerateOptions)=>Promise<{text:string}>,stop:()=>Promise<void>}} Engine */
+/** @typedef {{env:Record<string,string|undefined>,spawn?:Function,mockSpeed?:number,securityCheck?:(name:string,status:'ok'|'warn',message:string)=>void}} Context */
 const messages = {
   'not-found': '실행 파일을 찾지 못했습니다. 설치 경로를 확인하십시오.',
   'not-logged-in': '로그인되어 있지 않습니다. 앱에서 로그인한 뒤 다시 실행하십시오.',
   'start-failed': '엔진을 시작하지 못했습니다. 설치와 실행 권한을 확인하십시오.',
   limit: '사용량 한도에 도달했습니다. 한도가 갱신될 때까지 기다리거나 다른 엔진으로 실행하십시오.',
+  'tool-blocked': '도구 사용을 감지해 생성을 중단하고 이후 출력을 폐기했습니다. 도구 없이 작성하거나 호스트 모드를 사용하십시오.',
   timeout: '엔진이 응답하지 않습니다. 잠시 후 다시 시도하십시오.',
   failed: '내용을 생성하지 못했습니다. 로그인과 연결을 확인하십시오.',
   unsupported: '채팅창에서 주제를 말씀해 주십시오.'

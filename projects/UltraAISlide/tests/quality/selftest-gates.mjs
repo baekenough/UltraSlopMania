@@ -4,14 +4,14 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OUT, QA } from './lib/common.mjs';
-import { runTogether, sentencePeriods } from './lib/korean.mjs';
-import { PERIODS, TOGETHER } from './fixtures/periods.mjs';
+import { middleDots, runTogether, sentencePeriods } from './lib/korean.mjs';
+import { MIDDLE_DOTS, PERIODS, TOGETHER } from './fixtures/periods.mjs';
 import { DEFECTS, makeDeck, makeSpec } from './fixtures/make-deck.mjs';
 
 const dir = join(OUT, 'selftest', 'gates');
 mkdirSync(dir, { recursive: true });
 // The rule for periods first, as a table of strings.
-const wrong = [...PERIODS.filter(([text, n]) => sentencePeriods(text).length !== n), ...TOGETHER.filter(([text, yes]) => !!runTogether(text) !== yes)].map(x => x[0]);
+const wrong = [...MIDDLE_DOTS.filter(([text, n]) => middleDots(text).length !== n), ...PERIODS.filter(([text, n]) => sentencePeriods(text).length !== n), ...TOGETHER.filter(([text, yes]) => !!runTogether(text) !== yes)].map(x => x[0]);
 if (wrong.length) { console.log(JSON.stringify({ tool: 'selftest-gates', ok: false, periodRuleWrongFor: wrong })); process.exit(1); }
 const pick = process.argv.slice(2);
 const jobs = [['', null], ['', 'nospec'], ['good-dots', null], ...Object.entries(DEFECTS)].filter(([d]) => !pick.length || pick.includes(d || 'good'));
@@ -23,7 +23,7 @@ function gates(defect, gate) {
   writeFileSync(deck, makeDeck(defect));
   writeFileSync(spec, makeSpec(defect));
   const only = gate === 'nospec' ? ['--only', 'G8'] : gate ? ['--only', gate, '--browsers', 'chromium'] : [];   // the good deck runs in both engines
-  const child = spawn(process.execPath, [join(QA, 'gates.mjs'), deck, ...(gate === 'nospec' ? [] : ['--spec', spec]), '--out', join(dir, name), ...only]);
+  const child = spawn(process.execPath, [join(QA, 'gates.mjs'), deck, ...(gate === 'nospec' ? [] : ['--spec', spec, '--edited', '2']), '--out', join(dir, name), ...only]);
   let text = '';
   child.stdout.on('data', c => text += c);
   return new Promise(done => child.on('close', code => {
@@ -34,8 +34,8 @@ function gates(defect, gate) {
   }));
 }
 const results = [];
-await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { const r = await gates(...j); results.push(r); console.error(`${r.ok ? 'ok  ' : 'BAD '} ${r.fixture} exit=${r.exit} ${r.found}`); } }));
+await Promise.all(Array.from({ length: Number(process.env.UAS_QA_LANES || 3) }, async () => { for (let j; (j = jobs.shift());) { const r = await gates(...j); results.push(r); console.error(`${r.ok ? 'ok  ' : 'BAD '} ${r.fixture} exit=${r.exit} ${r.found}`); } }));
 const ok = results.every(r => r.ok);
 writeFileSync(join(dir, 'summary.json'), JSON.stringify({ ok, results }, null, 2));
-console.log(JSON.stringify({ tool: 'selftest-gates', ok, total: results.length, periodStrings: PERIODS.length + TOGETHER.length, bad: results.filter(r => !r.ok).map(r => r.fixture) }));
+console.log(JSON.stringify({ tool: 'selftest-gates', ok, total: results.length, textRules: PERIODS.length + TOGETHER.length + MIDDLE_DOTS.length, bad: results.filter(r => !r.ok).map(r => r.fixture) }));
 process.exitCode = ok ? 0 : 1;

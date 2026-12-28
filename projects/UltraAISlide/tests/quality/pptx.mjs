@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix, relative, resolve } from 'node:path';
 import { args, outDir, run, stripWs, tool } from './lib/common.mjs';
-import { sentencePeriods, twoSentences, specStrings } from './lib/korean.mjs';
+import { middleDots, sentencePeriods, twoSentences, specStrings } from './lib/korean.mjs';
 
 const usage = `node pptx.mjs <deck.pptx> [--html deck.html] [--slides N] [--spec deck.ndjson] [--out dir] [--render]
 --html    slide count, titles and notes must equal the HTML deck.
@@ -80,6 +80,8 @@ await tool('pptx', usage, async () => {
     const noteLines = note && files.includes(follow(rels, note.target)) ? linesOf(read(follow(rels, note.target))) : [];
     const notes = noteLines.join('\n');
     for (const s of shapes) for (const text of sentencePeriods(linesOf(s).join(' '))) fail('sentence-ends-with-period', { slide: n, where: 'slide', text });
+    for (const s of shapes) for (const text of middleDots(linesOf(s).join(' '))) fail('middle-dot', { slide: n, where: 'slide', text });
+    for (const text of middleDots(notes)) fail('middle-dot', { slide: n, where: 'notes', text });
     for (const text of sentencePeriods(notes)) fail('sentence-ends-with-period', { slide: n, where: 'notes', text });
     for (const line of noteLines) if (twoSentences(line)) fail('sentences-run-together', { slide: n, where: 'notes', text: twoSentences(line) });
     if (!notes) fail('no-notes', { slide: n });

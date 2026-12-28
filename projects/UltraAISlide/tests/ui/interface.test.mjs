@@ -61,7 +61,7 @@ test('G4 | text, focus and worker contrast, sizes and font settings', t => {
   for (const bg of ['base', 'panel', 'control', 'border']) {
     for (const fg of ['paper', 'muted', 'warn', 'mint']) ratios.push(ratio(palette[fg], palette[bg]));
   }
-  ratios.push(ratio(palette.quiet, palette.panel), ratio(palette.ink, palette.mint));
+  ratios.push(ratio(palette.quiet, palette.panel), ratio(palette.quiet, palette.base), ratio(palette.ink, palette.mint));
   for (const [, contents] of html.matchAll(/<svg viewBox="0 0 320 180"[^>]*>([\s\S]+?)<\/svg>/g)) {
     const background = contents.match(/<rect[^>]* fill="(#[A-F\d]+)"/)[1];
     for (const [, color] of contents.matchAll(/<(?:text|tspan|g class="sample-title"|g font-size)[^>]* fill="(#[A-F\d]+)"/g)) {
@@ -925,5 +925,511 @@ for (const mode of ['normal', 'reduced', 'restored']) {
     assert.equal(title.options.duration, 160);
     assert.equal(title.options.fill, 'backwards');
     assert.equal(controls.title.textContent, records[1].event.topic);
+  });
+}
+
+function sendEvent(event) {
+  const { type, seq, ...data } = event;
+  Stream.current.send(type, JSON.stringify(data), seq ? data.runId + ':' + seq : '');
+}
+
+// Count assignments, even when the assigned strings would be equal.
+function watchWrites(node, property) {
+  const writes = [];
+  let value = node[property];
+  Object.defineProperty(node, property, {
+    get() { return value; },
+    set(next) { value = next; writes.push(value); },
+    configurable: true,
+  });
+  return writes;
+}
+
+function editPage(t, browser) {
+  const page = mockPage(t, browser);
+  const records = fixture('edit', 3);
+  const [finish, start, done] = records.slice(-3).map(r => r.event);
+  for (const { at, event } of records.slice(0, -2)) {
+    page.setNow(at);
+    sendEvent(event);
+  }
+  page.tick();
+  page.setNow(finish.t + 700);
+  page.tick();
+  const { controls } = page;
+  assert.equal(controls.actions.hidden, false);
+  assert.equal(controls.status.textContent, '3장 완성');
+  const cards = controls.cards.children.slice();
+  const pictures = cards.map(card => card.querySelector('.picture'));
+  const announcements = watchWrites(controls.edit, 'textContent');
+  function step(event, at) {
+    page.setNow(at);
+    sendEvent(event);
+    page.tick();
+  }
+  return { ...page, cards, pictures, announcements, finish, start, done,
+    begin: () => step(start, finish.t + 701),
+    end: (event = done) => step(event, event.t),
+  };
+}
+
+test('A20 | two polite announcements, one SVG write per changed card, no focus, check or link churn', t => {
+  const { controls, cards, pictures, begin, end, done, announcements, tick } = editPage(t);
+  const { timer, status, download, present, pptx, print, actions, pointers } = controls;
+  assert.match(html, /<header>[\s\S]*id="edit" role="status" aria-live="polite" aria-atomic="true"><\/p>\s*<p id="status"/);
+  assert.match(css, /\.picture\.edited::after\s*{[^}]*pointer-events: none;[^}]*animation: edited 520ms/);
+  assert.match(css, /@keyframes edited { 25% { opacity: 1; } }/);
+  const writes = pictures.map(picture => watchWrites(picture, 'innerHTML'));
+  const links = [...cards, download, present, pptx, print];
+  const hrefs = links.map(link => watchWrites(link, 'href'));
+  const unchanged = [watchWrites(timer, 'textContent'), watchWrites(status, 'textContent'), watchWrites(actions, 'hidden')];
+  const elapsed = timer.textContent;
+  const title = document.title;
+  cards[2].focus();
+  begin();
+  assert.equal(document.activeElement, cards[2]);
+  assert.equal(controls.edit.textContent, '문장을 다듬고 있습니다');
+  assert.equal(actions.hidden, false);
+  assert.match(download.href, /deck\.html\?download=1$/);
+  assert.deepEqual(writes.map(a => a.length), [0, 0, 0]);
+  tick();
+  end();
+  end(); // Duplicate delivery cannot retrigger a presentation or announcement.
+  tick();
+  assert.deepEqual(announcements, ['문장을 다듬고 있습니다', '2장을 다듬었습니다']);
+  assert.deepEqual(writes.map(a => a.length), [1, 0, 1]);
+  assert.deepEqual(pictures.map(p => p.classes.has('edited')), [true, false, true]);
+  for (const { n, title } of done.slides) {
+    const card = controls.cards.children[n - 1];
+    assert.equal(card, cards[n - 1]);
+    assert.equal(card.querySelector('.picture'), pictures[n - 1]);
+    assert.ok(pictures[n - 1].innerHTML.includes(title));
+    assert.equal(card.querySelector('.caption').textContent, n + '장 ' + title);
+    assert.ok(card.querySelector('.check').hidden);
+    assert.equal(card.classes.has('active'), false);
+  }
+  assert.ok(pointers.children.every(node => node.hidden));
+  assert.equal(document.activeElement, cards[2]);
+  assert.equal(document.title, title);
+  assert.equal(timer.textContent, elapsed);
+  assert.equal(status.textContent, '3장 완성');
+  assert.ok([...hrefs, ...unchanged].every(a => a.length === 0));
+  download.dispatchEvent(new Event('click'));
+  tick();
+  assert.equal(announcements.length, 2);
+  assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+});
+
+for (const id of ['download', 'present', 'pptx', 'print', 'card', 'middle-click']) {
+  test('A20 | using ' + id + ' before edit.done offers the revised version without opening another window', t => {
+    const { controls, cards, begin, end, announcements, requests } = editPage(t, {
+      open() { assert.fail('unexpected popup'); },
+      location: { reload() { assert.fail('unexpected reload'); } },
+    });
+    const link = id === 'card' || id === 'middle-click' ? cards[1] : controls[id];
+    link.focus();
+    if (id !== 'download') begin();
+    const click = id === 'middle-click' ? Object.assign(new Event('auxclick', { cancelable: true }), { button: 1 })
+      : new Event('click', { cancelable: true });
+    assert.equal(link.dispatchEvent(click), true);
+    if (id === 'download') begin(); // Even a click just before edit.start counts.
+    if (id !== 'middle-click') assert.equal(link.dispatchEvent(new Event('click', { cancelable: true })), true);
+    end();
+    assert.deepEqual(announcements, ['문장을 다듬고 있습니다', '다듬은 버전으로 다시 받을 수 있습니다']);
+    assert.equal(controls.edit['aria-live'], 'polite');
+    assert.equal(link.dispatchEvent(click), true);
+    assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+    assert.equal(controls.edit['aria-live'], 'off');
+    assert.equal(link.dispatchEvent(click), true);
+    assert.equal(announcements.length, 3, 'the revised version cannot be offered again');
+    assert.equal(controls.actions.hidden, false);
+    assert.equal(document.activeElement, link);
+    assert.deepEqual(requests, []);
+  });
+}
+
+test('A20 | a secondary click alone does not count as a result activation', t => {
+  const { cards, begin, end, announcements } = editPage(t);
+  begin();
+  cards[2].dispatchEvent(Object.assign(new Event('auxclick'), { button: 2 }));
+  end();
+  assert.equal(announcements.at(-1), '2장을 다듬었습니다');
+});
+
+test('A20 | no accepted changes silently clear the live region even after a download', t => {
+  const { controls, pictures, begin, end, done, announcements } = editPage(t);
+  const writes = pictures.map(p => watchWrites(p, 'innerHTML'));
+  const timer = controls.timer.textContent;
+  begin();
+  controls.download.dispatchEvent(new Event('click'));
+  end({ ...done, t: done.t + 38000, slides: [] });
+  assert.deepEqual(announcements, ['문장을 다듬고 있습니다', '']);
+  assert.ok(writes.every(a => !a.length));
+  assert.equal(controls.timer.textContent, timer);
+  assert.equal(controls.error.textContent, '');
+  assert.equal(controls.actions.hidden, false);
+  assert.equal(document.activeElement, controls.download);
+});
+
+for (const mode of ['reduced', 'hidden']) {
+  test('A20 | ' + mode + ' applies final SVG immediately with no visible highlight', t => {
+    const { controls, pictures, begin, done, setNow, tick } = editPage(t, {
+      matchMedia: () => ({ matches: mode === 'reduced' }),
+    });
+    const timer = controls.timer.textContent;
+    begin();
+    document.hidden = mode === 'hidden';
+    setNow(done.t);
+    sendEvent(done);
+    if (!document.hidden) tick();
+    assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+    assert.ok(pictures[0].innerHTML.includes(done.slides[0].title));
+    document.hidden = false;
+    tick();
+    assert.ok(pictures.every(p => !p.classes.has('edited')));
+    assert.equal(controls.timer.textContent, timer);
+  });
+}
+
+for (const during of [true, false]) {
+  test('A20 | reload ' + (during ? 'during' : 'after') + ' editing distinguishes replay from live changes', t => {
+    const { controls, setNow, tick, hello } = mockPage(t);
+    const records = fixture('edit', 3);
+    const [finish, start, done] = records.slice(-3).map(r => r.event);
+    const seq = during ? start.seq : done.seq;
+    const run = { id: finish.runId, status: 'done', elapsedMs: finish.elapsedMs, seq };
+    hello({ run });
+    const announcements = watchWrites(controls.edit, 'textContent');
+    for (const { event } of records.slice(1, seq + 1)) {
+      sendEvent(event);
+      if (event.seq >= finish.seq) tick();
+    }
+    const cards = controls.cards.children;
+    const primary = controls.download;
+    assert.ok(!controls.actions.hidden && !primary.focused);
+    assert.ok(!controls.workspace.classes.has('celebrate'));
+    assert.ok(cards.every(card => !card.querySelector('.picture').classes.has('edited')));
+    assert.equal(controls.timer.textContent, '0:05.9');
+    if (during) {
+      assert.equal(controls.edit.textContent, '문장을 다듬고 있습니다');
+      primary.focus();
+      setNow(1000);
+      hello({ run: { ...run, seq: done.seq } });
+      sendEvent(done);
+      tick();
+      assert.equal(document.activeElement, primary);
+    }
+    assert.ok(cards[0].querySelector('.picture').innerHTML.includes(done.slides[0].title));
+    assert.ok(cards.every(card => !card.querySelector('.picture').classes.has('edited')));
+    assert.equal(controls.timer.textContent, '0:05.9');
+    assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+    assert.deepEqual(announcements.filter(Boolean), during
+      ? ['문장을 다듬고 있습니다', '2장을 다듬었습니다'] : ['2장을 다듬었습니다']);
+  });
+}
+
+test('A20 | early edit.done is drawn once on the final build frame and keeps the original action schedule', t => {
+  const { controls, setNow, tick } = mockPage(t);
+  const records = fixture('burst');
+  const base = records.reduce((s, { at, event }) => reduce(s, event, at), initialState());
+  const last = Math.max(...base.slides.map(s => s.checkAt));
+  for (const { at, event } of records) {
+    setNow(at);
+    sendEvent(event);
+  }
+  const [start, done] = fixture('edit').slice(-2).map(r => r.event);
+  setNow(301);
+  sendEvent({ ...start, t: 301 });
+  tick();
+  const pictures = controls.cards.children.map(c => c.querySelector('.picture'));
+  setNow(302);
+  sendEvent({ ...done, t: 302 });
+  setNow(last - 1);
+  tick();
+  assert.equal(controls.edit.textContent, '');
+  for (const { n, title } of done.slides) assert.ok(!pictures[n - 1].innerHTML?.includes(title));
+  const writes = pictures.map(p => watchWrites(p, 'innerHTML'));
+  setNow(last);
+  tick();
+  assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+  assert.equal(controls.status.textContent, '10장 완성');
+  assert.equal(controls.actions.hidden, true);
+  const timer = controls.timer.textContent;
+  setNow(last + 540);
+  tick();
+  assert.equal(controls.timer.textContent, timer);
+  assert.equal(controls.actions.hidden, false);
+  for (const { n, title } of done.slides) {
+    assert.equal(writes[n - 1].length, 1);
+    assert.ok(writes[n - 1][0].includes(title));
+  }
+});
+
+for (const reset of ['new topic', 'new run']) {
+  test('A20 | ' + reset + ' discards edit state and ignores the earlier run', t => {
+    const { controls, begin, done, setNow, tick } = editPage(t);
+    begin();
+    controls.print.dispatchEvent(new Event('click'));
+    if (reset === 'new topic') {
+      controls.new.dispatchEvent(new Event('click'));
+      sendEvent(done);
+      tick();
+      assert.equal(controls.edit.textContent, '');
+      assert.equal(controls.workspace.hidden, true);
+      assert.equal(document.activeElement, controls.topic);
+    }
+    const next = fixture('edit', 3).slice(1).map(({ event }) => ({ ...event, runId: 'next' }));
+    const sendNext = event => {
+      setNow(10000 + event.t);
+      sendEvent(event);
+    };
+    sendNext(next[0]);
+    sendEvent(done);
+    tick();
+    assert.equal(controls.edit.textContent, '');
+    assert.equal(controls.actions.hidden, true);
+    assert.equal(controls.status.textContent, '목차 짜는 중');
+    next.slice(1, -1).forEach(sendNext);
+    tick();
+    assert.equal(controls.edit.textContent, '문장을 다듬고 있습니다');
+    sendNext(next.at(-1));
+    tick();
+    assert.equal(controls.edit.textContent, '2장을 다듬었습니다');
+  });
+}
+
+test('A20 | the revised-copy hint shortens below 840px and resets silently on use', t => {
+  let resize;
+  const { controls, cards, begin, end, tick, announcements } = editPage(t, {
+    innerWidth: 700,
+    addEventListener(type, fn) { if (type === 'resize') resize = fn; },
+  });
+  begin();
+  controls.present.dispatchEvent(new Event('click'));
+  cards[2].focus();
+  end();
+  const short = '새 버전을 받을 수 있습니다';
+  const long = '다듬은 버전으로 다시 받을 수 있습니다';
+  assert.equal(controls.edit.textContent, short);
+  assert.equal(controls.edit['aria-live'], 'polite');
+  const title = controls.title.textContent;
+  const timer = controls.timer.textContent;
+  function at(width, expected) {
+    window.innerWidth = width;
+    resize();
+    tick();
+    assert.equal(controls.edit.textContent, expected);
+    assert.equal(controls.edit['aria-live'], 'off');
+    assert.equal(controls.title.textContent, title);
+    assert.equal(controls.timer.textContent, timer);
+    assert.equal(document.activeElement, cards[2]);
+  }
+  at(840, long);
+  at(839, short);
+  cards[2].dispatchEvent(new Event('click'));
+  at(1440, '2장을 다듬었습니다');
+  at(480, '2장을 다듬었습니다');
+  assert.deepEqual(announcements, ['문장을 다듬고 있습니다', short, long, short, '2장을 다듬었습니다']);
+  controls.new.dispatchEvent(new Event('click'));
+  assert.equal(controls.edit['aria-live'], 'polite');
+});
+
+test('finish | narrow screens keep both rows of actions reserved even in a short window', () => {
+  const compact = css.slice(css.indexOf('@media (max-width: 840px)'));
+  const row = Number(/nav a, nav button \{ min-height: (\d+)px/.exec(compact)[1]);
+  const gap = Number(/nav \{ gap: (\d+)px/.exec(compact)[1]);
+  const padding = Number(/footer \{[^}]*padding-block: (\d+)px/.exec(css)[1]);
+  const reserved = row * 2 + gap + padding * 2;
+  assert.equal(reserved, 118);
+  const rules = Array.from(css.matchAll(/@media \(max-(width|height): (\d+)px\) \{([\s\S]*?)\n\}/g));
+  function footerHeight(width, height) {
+    let value = Number(/footer \{[^}]*min-height: (\d+)px/.exec(css)[1]);
+    for (const [, dimension, maximum, body] of rules) {
+      const min = /footer \{ min-height: (\d+)px/.exec(body);
+      if (min && { width, height }[dimension] <= Number(maximum)) value = Number(min[1]);
+    }
+    return value;
+  }
+  for (const w of [375, 480, 599, 600]) {
+    for (const h of [560, 720, 760, 900]) assert.equal(footerHeight(w, h), reserved);
+  }
+  assert.equal(footerHeight(601, 720), 72);
+  assert.equal(footerHeight(1440, 900), 86);
+});
+
+test('A14 A20 | same-ID restore leaves a complete board in place and accepts lower-numbered host corrections', t => {
+  const { controls, cards, pictures, begin, hello, tick, setNow, start } = editPage(t);
+  begin();
+  assert.equal(controls.edit.textContent, '문장을 다듬고 있습니다');
+  const writes = pictures.map(picture => watchWrites(picture, 'innerHTML'));
+  const timer = controls.timer.textContent;
+  cards[0].focus();
+  const source = Stream.current;
+  source.onerror();
+  const run = { id: start.runId, status: 'done', elapsedMs: 0, seq: 12 };
+  setNow(12000);
+  hello({ run, engine: 'host' });
+  sendEvent(fixture('restored', 3)[1].event);
+  tick();
+  assert.equal(Stream.current, source);
+  assert.equal(controls.edit.textContent, '');
+  assert.equal(controls.timer.hidden, true);
+  assert.equal(controls.timer.textContent, timer);
+  assert.equal(controls.actions.hidden, false);
+  assert.equal(document.activeElement, cards[0]);
+  assert.ok(writes.every(a => !a.length));
+  const host = fixture('host', 3);
+  const correction = host.slice(host.findIndex(r => r.event.attempt === 2));
+  assert.ok(run.seq + correction.length < start.seq);
+  for (const [i, { event }] of correction.entries()) {
+    setNow(12000 + event.t);
+    sendEvent({ ...event, seq: run.seq + i + 1 });
+    tick();
+    if (i === 0) {
+      assert.equal(controls.status.textContent, '2 / 3장');
+      assert.ok(controls.actions.hidden);
+    }
+  }
+  setNow(22000);
+  tick();
+  assert.deepEqual(writes.map(a => a.length), [0, 0, 1]);
+  assert.ok(pictures[2].innerHTML.includes(sampleScene(3, true).title));
+  assert.equal(controls.status.textContent, '3장 완성');
+  assert.equal(controls.timer.hidden, true);
+  assert.equal(controls.actions.hidden, false);
+  assert.equal(controls.edit.textContent, '');
+});
+
+test('A14 | a lower sequence mid-build gets a complete snapshot even if the native resume only sent hello', t => {
+  const { controls, setNow, tick, hello } = mockPage(t);
+  const normal = fixture('normal', 3);
+  for (const { at, event } of normal.slice(0, -2)) {
+    setNow(at);
+    sendEvent(event);
+  }
+  tick();
+  assert.ok(controls.actions.hidden);
+  const source = Stream.current;
+  let closed = 0;
+  source.close = () => closed++;
+  source.onerror();
+  const snapshot = fixture('restored', 3).slice(1).filter(({ event }) =>
+    !['outline.partial', 'slide.patch'].includes(event.type));
+  const run = { id: normal[1].event.runId, seq: snapshot.length, elapsedMs: 0, status: 'done' };
+  assert.ok(run.seq < normal.at(-3).event.seq);
+  hello({ run, engine: 'host' });
+  const fresh = Stream.current;
+  assert.notEqual(fresh, source);
+  assert.equal(closed, 1);
+  hello({ run, engine: 'host' });
+  assert.equal(Stream.current, fresh, 'the clean subscription must not loop');
+  source.send('run.error', JSON.stringify({ runId: run.id, t: 0 }), run.id + ':999');
+  for (const [i, { event }] of snapshot.entries()) {
+    sendEvent({ ...event, seq: i + 1, elapsedMs: 0, t: 0 });
+  }
+  tick();
+  assert.equal(controls.status.textContent, '3장 완성');
+  assert.equal(controls.timer.hidden, true);
+  assert.equal(controls.actions.hidden, false);
+  assert.ok(!controls.workspace.classes.has('celebrate'));
+  assert.ok(controls.cards.children[2].querySelector('.picture').innerHTML.includes(sampleScene(3).title));
+});
+
+test('A14 A20 | a plain connection drop retains the stream, active edit, clock and original link use', t => {
+  const { controls, hello, tick, begin, end, start, finish } = editPage(t);
+  begin();
+  const timer = controls.timer.textContent;
+  controls.pptx.focus();
+  controls.pptx.dispatchEvent(new Event('click'));
+  const source = Stream.current;
+  source.onerror();
+  hello({ run: { id: start.runId, seq: start.seq, elapsedMs: finish.elapsedMs, status: 'done' } });
+  tick();
+  assert.equal(Stream.current, source);
+  assert.equal(controls.edit.textContent, '문장을 다듬고 있습니다');
+  assert.equal(controls.timer.textContent, timer);
+  end();
+  assert.equal(controls.edit.textContent, '다듬은 버전으로 다시 받을 수 있습니다');
+  assert.equal(controls.timer.textContent, timer);
+  assert.equal(document.activeElement, controls.pptx);
+});
+
+test('A14 | a normal retry mid-build continues from the missing events without replacing the stream or cards', t => {
+  const { controls, setNow, tick, hello } = mockPage(t);
+  const records = fixture('normal', 3);
+  const split = records.findIndex(({ event }) => event.type === 'slide.done');
+  for (const { at, event } of records.slice(0, split)) {
+    setNow(at);
+    sendEvent(event);
+  }
+  tick();
+  const card = controls.cards.children[0];
+  const source = Stream.current;
+  source.onerror();
+  const missed = records[split].event;
+  setNow(missed.t);
+  hello({ run: { id: missed.runId, status: 'running', elapsedMs: missed.t, seq: missed.seq } });
+  sendEvent(records[split - 1].event);
+  sendEvent(missed);
+  tick();
+  assert.equal(Stream.current, source);
+  assert.equal(controls.cards.children[0], card);
+  assert.equal(controls.status.textContent, '1 / 3장');
+  for (const { at, event } of records.slice(split + 1)) {
+    setNow(at);
+    sendEvent(event);
+  }
+  tick();
+  setNow(records.at(-1).at + 700);
+  tick();
+  assert.equal(controls.status.textContent, '3장 완성');
+  assert.equal(controls.actions.hidden, false);
+  assert.equal(controls.cards.children[0], card);
+});
+
+for (const engine of ['mock', 'host']) {
+  test('A14 | restored ' + engine + ' deck hides the timer and a new live run shows it again', t => {
+    const { controls, setNow, tick } = mockPage(t);
+    for (const { event } of fixture('restored', 6)) {
+      if (event.type === 'hello') event.engine = engine;
+      sendEvent(event);
+      if (event.type === 'run.start') {
+        tick();
+        assert.equal(controls.timer.hidden, true);
+      }
+    }
+    tick();
+    assert.equal(controls.timer.hidden, true);
+    assert.equal(controls.status.textContent, '6장 완성');
+    assert.equal(controls.cards.children.length, 6);
+    assert.equal(controls.actions.hidden, false);
+    sendEvent({ ...fixture('normal', 6)[1].event, runId: 'new-live' });
+    setNow(100);
+    tick();
+    assert.equal(controls.timer.hidden, false);
+    assert.equal(controls.timer.textContent, '0:00.1');
+  });
+}
+
+for (const status of ['running', 'done']) {
+  test('A14 | page reload keeps the timer for a ' + status + ' run of the same server', t => {
+    const { controls, hello, setNow, tick } = mockPage(t);
+    const events = fixture('normal', 6).slice(1).filter(r => status === 'done' || r.at <= 3000);
+    const { runId: id, seq, t: elapsedMs } = events.at(-1).event;
+    hello({ run: { id, seq, status, elapsedMs } });
+    for (const { event } of events) sendEvent(event);
+    tick();
+    assert.equal(controls.timer.hidden, false);
+    const before = controls.timer.textContent;
+    setNow(1000);
+    tick();
+    assert.equal(controls.timer.hidden, false);
+    if (status === 'done') {
+      assert.equal(controls.status.textContent, '6장 완성');
+      assert.equal(controls.timer.textContent, before);
+      assert.equal(before, '0:07.3');
+    } else {
+      assert.notEqual(controls.timer.textContent, before);
+    }
   });
 }

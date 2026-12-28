@@ -39,7 +39,7 @@ function rect(id, x, y, w, h, fill, radius = 12) {
 export function sampleScene(n, correction = false) {
   const i = (n - 1) % 10;
   const [tone, bg, ink, accent] = palettes[i % 4];
-  const title = correction ? '정류장에서 만난 풍경입니다' : titles[i];
+  const title = !correction ? titles[i] : n === 1 ? '빈 점포에 동네 사진을 겁니다' : '정류장에서 만난 풍경입니다';
   const elements = [
     text('header.page', String(n).padStart(2, '0') + '    마을 사진전', 72, 52, 640, 30, accent),
     text('head.title', title, 72, 134, 1136, 72, ink),
@@ -105,6 +105,14 @@ export function fixture(mode, count = 10) {
   }
   push(1510 + 285 * (count - 1), 'outline.done', { count });
   push(end + 48, 'run.done', { count, urls, fallbacks: retry ? [2] : [], elapsedMs: end + 48 });
+  if (mode === 'edit') {
+    push(end + 49, 'edit.start');
+    const slides = [1, 3].map(n => {
+      const scene = sampleScene(n, true);
+      return { n, why: 'unclear', title: scene.title, scene };
+    });
+    push(end + 2049, 'edit.done', { slides });
+  }
   if (host) {
     const scene = sampleScene(3, true);
     push(end + 1400, 'slide.start', { n: 3, attempt: 2 });
@@ -118,12 +126,13 @@ export function fixture(mode, count = 10) {
     if (event.type === 'run.done') event.elapsedMs = t;
     return { at: restored ? 0 : t, event: { ...event, t, seq: i + 1 } };
   });
-  if (restored) hello.run = { id: runId, status: 'done', elapsedMs: end + 48 };
+  if (restored) hello.run = { id: runId, status: 'done', elapsedMs: end + 48, seq: records.at(-1).event.seq };
   if (mode === 'reconnect') {
     const index = records.findIndex(r => r.at > 3200);
     for (const r of records.slice(index)) r.at = Math.max(6200, r.at);
     records.splice(index, 0, { at: 3200, event: { type: 'reconnecting' } },
-      { at: 6200, event: { ...hello, run: { id: runId, status: 'running', elapsedMs: 6200 } } });
+      { at: 6200, event: { ...hello, run: { id: runId, status: 'running', elapsedMs: 6200,
+        seq: records.filter(r => r.event.t <= 6200).at(-1).event.seq } } });
   }
   return [{ at: 0, event: hello }, ...records];
 }

@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 export const DEFECTS = { 'not-a-zip': 'not-a-valid-zip', 'broken-xml': 'invalid-xml', picture: 'picture-on-slide', 'missing-slide': 'slide-count', 'no-notes': 'no-notes', 'broken-link': 'broken-relationship', 'external-link': 'external-link', 'off-slide': 'shape-off-slide', 'text-as-shapes': 'no-editable-text', 'wrong-size': 'wrong-slide-size', 'other-title': 'title-differs-from-html',
-  'period-on-slide': 'sentence-ends-with-period', 'period-in-notes': 'sentence-ends-with-period', 'notes-on-one-line': 'note-line-not-separate' };
+  'period-on-slide': 'sentence-ends-with-period', 'period-in-notes': 'sentence-ends-with-period', 'middle-dot': 'middle-dot', 'notes-on-one-line': 'note-line-not-separate' };
 const NOTES = ['1. 물 주기는 2024. 5. 1.부터입니다', '흙을 보고 정합니다'];
 export const TITLES = ['창가에 두 걸음', '물은 마른 뒤에'];
 export const HTML = `<script type="application/json" id="uas-deck">${JSON.stringify({ slides: TITLES.map(title => ({ title, notes: NOTES.join('\n') })) })}</script>`;
@@ -19,7 +19,7 @@ export function makePptx(target, d = '') {
   put('ppt/presentation.xml', `<p:presentation ${ns}><p:sldIdLst>${n.map(i => `<p:sldId id="${255 + i}" r:id="rId${i}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${d === 'wrong-size' ? 9144000 : 12192000}" cy="6858000"/></p:presentation>`);
   put('ppt/_rels/presentation.xml.rels', rels(...n.map(i => ['slide', `slides/slide${i}.xml`])));
   for (const i of n) {
-    const title = d === 'other-title' && i === 2 ? '다른 제목' : TITLES[i - 1] + (d === 'period-on-slide' && i === 2 ? ' 줍니다.' : '');
+    const title = d === 'other-title' && i === 2 ? '다른 제목' : TITLES[i - 1] + (d === 'period-on-slide' && i === 2 ? ' 줍니다.' : d === 'middle-dot' && i === 2 ? ' 흙·물' : '');
     put(`ppt/slides/slide${i}.xml`, `<p:sld ${ns}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="12303B"/></a:solidFill></p:bgPr></p:bg><p:spTree>${sp(2, 900000, 3000000)}${d === 'text-as-shapes' ? '' : sp(3, d === 'off-slide' ? 10000000 : 900000, 6000000, title)}${d === 'picture' ? '<p:pic/>' : ''}</p:spTree></p:cSld>${d === 'broken-xml' ? '' : '</p:sld>'}`);
     put(`ppt/slides/_rels/slide${i}.xml.rels`, rels(...(d === 'no-notes' ? [] : [['notesSlide', `../notesSlides/notesSlide${d === 'broken-link' ? 9 : i}.xml`]]), ...(d === 'external-link' ? [['hyperlink', 'https://example.invalid', 1]] : [])));
     if (d !== 'broken-link') put(`ppt/notesSlides/notesSlide${i}.xml`, `<p:notes ${ns}><p:cSld><p:spTree>${sp(2, 0, 100, d === 'notes-on-one-line' ? NOTES.join('\n') : d === 'period-in-notes' ? NOTES.map(x => x + '.') : NOTES)}</p:spTree></p:cSld></p:notes>`);

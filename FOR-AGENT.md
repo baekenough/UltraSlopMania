@@ -49,7 +49,7 @@ What exists in this repository:
 
 Not verified or not available:
 
-- It is still being tested, and it has not been tried inside Claude Desktop or Codex Desktop.
+- It is still being tested: the copy quality of generated decks and the time to the first text do not reach the project's own bar in `docs/QUALITY.md` yet, and the desktop apps, Windows and PowerPoint have not been tested by hand.
 - There is no release and no license.
 - The project README lists further limits. Pass on the ones that matter to your user.
 

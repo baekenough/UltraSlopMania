@@ -2,7 +2,7 @@
 export function instrument(sel) {
   const qa = window.__qa = { t0: null, topic: '', events: [], firstVisible: null, firstModel: null, done: {}, firstElement: {}, finish: null, timerAtFinish: '', labels: [], labelPairs: 0, labelSeen: 0, farthest: null, content: [], card: null };
   const model = {}, scenes = {};
-  const names = ['hello', 'run.start', 'deck.meta', 'outline.partial', 'outline.line', 'outline.done', 'slide.start', 'slide.patch', 'slide.retry', 'slide.done', 'run.done', 'run.error', 'run.cancelled'];
+  const names = ['hello', 'run.start', 'deck.meta', 'outline.partial', 'outline.line', 'outline.done', 'slide.start', 'slide.patch', 'slide.retry', 'slide.done', 'run.done', 'run.error', 'run.cancelled', 'edit.start', 'edit.done'];
   const Native = window.EventSource;
   window.EventSource = class extends Native {
     constructor(...a) {
@@ -15,6 +15,7 @@ export function instrument(sel) {
         if (type === 'slide.done') { row.fallback = d.fallback; scenes[d.n] = { els: d.scene.elements.length, chars: d.scene.elements.flatMap(x => x.lines ?? []).flatMap(l => l.runs).reduce((s, r) => s + r.text.length, 0) }; }
         if (type === 'run.start') row.count = d.count;
         if (type === 'run.done') Object.assign(row, { count: d.count, fallbacks: d.fallbacks, urls: d.urls, elapsedMs: d.elapsedMs });
+        if (type === 'edit.done') row.slides = d.slides.map(({ n, why, title }) => ({ n, why, title }));
         if (type === 'run.error') Object.assign(row, { code: d.code, message: d.message });
         if (type === 'hello') Object.assign(row, { engine: d.engine, notice: d.notice });
         qa.events.push(row);

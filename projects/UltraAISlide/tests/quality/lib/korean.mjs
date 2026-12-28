@@ -60,6 +60,7 @@ export function sentencePeriods(text) {
     let number = 0;
     for (const { index: i } of line.matchAll(/[.。．]/gu)) {
       if (fine.has(i)) continue;
+      if (alone(line, i)) continue;
       const before = line.slice(0, i), after = line.slice(i + 1), token = /[^\s("'“‘「『\[]*$/u.exec(before)[0];
       const add = () => found.push(line.slice(Math.max(0, i - 40), i + 1).trim());
       if (/^[^\s)"'”’」』\].,!?…·。．]/u.test(after)) {
@@ -74,6 +75,20 @@ export function sentencePeriods(text) {
       if (ABBREVIATION.test(token) || INITIALS.test(token)) continue;
       add();
     }
+  }
+  return found;
+}
+
+/** A character that the text talks about: '.' or (·). */
+const alone = (line, i) => /["'“‘「『(\[]/u.test(line[i - 1] ?? '') && /["'”’」』)\]]/u.test(line[i + 1] ?? '');
+
+/** Middle dots that should be a comma. They stay inside a number or a unit: 3·1, N·m. @param {string} text @returns {string[]} */
+export function middleDots(text) {
+  const found = [];
+  for (const line of String(text).normalize('NFC').split(/\r?\n/u)) for (const { index: i } of line.matchAll(/[·ㆍ・]/gu)) {
+    const a = line[i - 1] ?? '', b = line[i + 1] ?? '';
+    if ((/\d/.test(a) && /\d/.test(b)) || (/[A-Za-zΩμ°²³]/u.test(a) && /[A-Za-zΩμ°]/u.test(b)) || alone(line, i)) continue;
+    found.push(line.slice(Math.max(0, i - 20), i + 20).trim());
   }
   return found;
 }

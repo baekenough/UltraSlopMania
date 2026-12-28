@@ -148,7 +148,7 @@ function subscribe(res, clients) {
 }
 
 /** Does not listen.
- * @param {{engine:import('./engines/common.mjs').Engine,notice?:{code:string,message:string}|null,token:string,instanceId:string,getPort:()=>number,skillRoot:string,store?:import('./store.mjs').DeckStore|null,concurrency?:number,promptVariant?:string,frameAncestors?:string,onRunDone?:(deck:DeckSpec)=>void,onShutdown?:()=>void}} options
+ * @param {{engine:import('./engines/common.mjs').Engine,notice?:{code:string,message:string}|null,token:string,instanceId:string,getPort:()=>number,skillRoot:string,store?:import('./store.mjs').DeckStore|null,concurrency?:number,promptVariant?:string,frameAncestors?:string,edit?:boolean,onRunDone?:(deck:DeckSpec)=>void,onEdited?:(deck:DeckSpec,runId:string,changed:number[])=>void,onShutdown?:()=>void}} options
  * @returns {{handler:(req:object,res:object)=>void,startRun:(options:{topic:string,count:number,theme?:import('../core/types.mjs').ThemeId})=>Run,restore:(saved:{runId:string,deck:DeckSpec})=>Run,close:()=>Promise<void>}} */
 export function createApp(options) {
   const { token, instanceId, getPort, concurrency } = options;
@@ -170,7 +170,8 @@ export function createApp(options) {
   }
   function open(input, saved) {
     if (closed || current?.run.status === 'running') throw new Error(messages.busy);
-    const entry = { start: Date.now(), entries: [], seq: 0, elapsedMs: 0, modified: false };
+    if (current?.run.editing) current.run.cancel();
+    const entry = { start: Date.now(), entries: [], seq: 0, revision: 0, elapsedMs: 0, modified: false, willEdit: false };
     current = entry;
     const lastComplete = new Map(saved?.deck.slides.map(s => [s.n, s]));
     function snapshot(n) {
@@ -180,15 +181,11 @@ export function createApp(options) {
       // Its replay must not touch a restored deck or produce another CLI result.
       if (lastComplete.has(n) && JSON.stringify(lastComplete.get(n)) === JSON.stringify(slide)) return;
       entry.modified = true;
-      if (!store) {
-        lastComplete.set(n, slide);
-        return;
-      }
+      // Another worker may already have parsed end but not yet passed its own checks.
+      lastComplete.set(n, slide);
+      if (!store) return;
       entry.savedCount = deck.count;
-      deck.slides = deck.slides.map(slide => {
-        if (slide.complete) lastComplete.set(slide.n, slide);
-        return lastComplete.get(slide.n) ?? slide;
-      });
+      deck.slides = deck.slides.map(s => lastComplete.get(s.n) ?? { ...s, complete: false });
       save(async () => {
         try {
           await store.save(entry.run.id, deck);
@@ -200,7 +197,8 @@ export function createApp(options) {
       });
     }
     function emit(type, data) {
-      entry.elapsedMs = data.t;
+      if (closed && type === 'edit.done') return;
+      if (!type.startsWith('edit.')) entry.elapsedMs = data.elapsedMs ?? data.t;
       const seq = ++entry.seq;
       const message = frame(type, data, data.runId + ':' + seq);
       if (type === 'outline.line' || type === 'outline.partial') {
@@ -211,7 +209,17 @@ export function createApp(options) {
       if (type === 'slide.start') entry.html = null;
       if (type === 'run.start') options.onRunStart?.(data.runId);
       if (type === 'slide.done' && entry.run) snapshot(data.n);
+      if (type === 'edit.start') entry.willEdit = true;
+      if (type === 'edit.done') {
+        const changed = data.slides.map(s => s.n);
+        if (changed.length) {
+          entry.revision = seq;
+          entry.html = null;
+        }
+        commit(entry, changed);
+      }
       if (type === 'run.done') {
+        entry.revision = seq;
         finished.set(data.runId, entry);
         if (finished.size > 3) finished.delete(finished.keys().next().value);
         // Restore emits synchronously before the run object is returned.
@@ -223,32 +231,36 @@ export function createApp(options) {
     entry.run = saved
       ? restoreRun({ ...saved, emit, hostEditable: engine.name === 'host' })
       : createRun({ ...input, theme: input.theme ?? options.theme, engine, concurrency, emit, canSave,
-        dataDir: store?.restoreDir, promptVariant: options.promptVariant });
+        dataDir: store?.restoreDir, edit: options.edit, promptVariant: options.promptVariant });
     options.idle?.run(entry.run);
     return entry.run;
   }
-  function commit(entry) {
+  function commit(entry, changed) {
     entry.modified = false;
-    const { run } = entry;
+    const { run, revision } = entry;
+    // Capture this version now, even if the edit ends before the first file is written.
     const deck = run.deck();
-    const revision = entry.seq;
-    if (store) {
-      const resize = entry.savedCount !== deck.count;
+    if (store && (!changed || changed.length)) {
+      const rewrite = Boolean(changed) || entry.savedCount !== deck.count;
       save(async () => {
-        if (resize) await store.save(run.id, deck);
-        const html = entry.seq === revision ? (entry.html ??= buildDeckHtml(layoutDeck(deck))) : buildDeckHtml(layoutDeck(deck));
+        if (rewrite) await store.save(run.id, deck);
+        const html = entry.revision === revision ? (entry.html ??= buildDeckHtml(layoutDeck(deck))) : buildDeckHtml(layoutDeck(deck));
         await store.saveHtml(run.id, await html);
       });
     }
-    if (options.onRunDone) save(() => options.onRunDone(deck));
-    if (options.onResult) save(() => options.onResult(deck, run.id));
+    if (changed) {
+      if (options.onEdited) save(() => options.onEdited(deck, run.id, changed));
+    } else {
+      if (options.onRunDone) save(() => options.onRunDone(deck));
+      if (options.onResult) save(() => options.onResult(deck, run.id, entry.willEdit));
+    }
   }
   function hello() {
     const run = current?.run;
     return frame('hello', {
       engine: engine.name, starting, version: VERSION, notice,
       limits: { min: MIN_SLIDES, max: MAX_SLIDES, default: DEFAULT_SLIDES },
-      run: run ? { id: run.id, status: run.status, elapsedMs: run.status === 'running'
+      run: run ? { id: run.id, status: run.status, seq: current.seq, elapsedMs: run.status === 'running'
         ? Date.now() - current.start : current.elapsedMs } : null
     });
   }
@@ -260,13 +272,16 @@ export function createApp(options) {
     client.write(hello());
     if (!run) return;
     const [id, seq] = (req.headers['last-event-id'] || '').split(':');
-    const after = id === run.id && /^\d+$/.test(seq) ? Number(seq) : 0;
+    // Restoring the same run ID can produce a shorter event history after a restart.
+    const last = id === run.id && /^\d+$/.test(seq) ? Number(seq) : 0;
+    const after = last > current.seq ? 0 : last;
     for (const item of current.entries) if (item.seq > after) client.write(item.message);
   }
   async function download(res, entry, name, query) {
     if (entry.run.status !== 'done') return error(res, 409, 'not-ready');
     const deck = entry.run.deck();
-    const revision = entry.seq;
+    const { revision } = entry;
+    const editing = entry.run.editing;
     const ext = extname(name);
     const base = deck.title.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || '발표';
     const disposition = ext === '.html' && query.get('download') !== '1' ? 'inline' : 'attachment';
@@ -277,6 +292,7 @@ export function createApp(options) {
       'Content-Type': types[ext],
       'X-UAS-Run': entry.run.id,
       'X-UAS-Revision': String(revision),
+      ...(editing ? { 'X-UAS-Editing': '1' } : {}),
       'X-UAS-Slides': String(deck.slides.length),
       'X-UAS-Fallbacks': deck.slides.filter(s => s.fallback).map(s => s.n).join(','),
       'Content-Disposition': disposition + "; filename*=UTF-8''" + encodeURIComponent(base + ext)
@@ -345,6 +361,7 @@ export function createApp(options) {
     }
     if (path === '/api/shutdown') {
       closed = true;
+      if (run?.editing) run.cancel();
       json(res, 202, {});
       setImmediate(() => options.onShutdown?.());
       return;

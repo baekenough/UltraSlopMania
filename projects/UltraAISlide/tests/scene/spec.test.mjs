@@ -263,7 +263,7 @@ test('equation operators, percentages, order of operations, tolerance, bad resul
   assert.ok(run([['',100],['≈',105]]).ok);
   assert.ok(run([['',100],['=',99]]).ok);
   assert.ok(run([['',100],['→',123]]).ok);
-  assert.ok(run([['','가정'],['=',123]]).ok);
+  assert.equal(run([['','가정'],['=',123]]).reason,'non-numeric-result');
   for (const terms of [[['',100],['≈',106]],[['',100],['=',102]],[['',1],['/',0],['=',1]]]) {
     const bad = run(terms);
     assert.equal(bad.reason,'equation-mismatch');
@@ -327,7 +327,7 @@ function calculation(title, terms) {
   const a=createDeckAssembler();
   send(a,{t:'slide',n:2,title,kind:'equation'});
   send(a,{t:'head',title,items:terms.length});
-  for (const [op,value,unit] of terms) send(a,{t:'term',op,value,unit});
+  for (const [op,value,unit,label] of terms) send(a,{t:'term',op,value,unit,label});
   return a.complete(2);
 }
 
@@ -740,4 +740,105 @@ test('A2 — changing the receipt example from 60 to 80 minutes replaces the wro
   assert.deepEqual(deck.slides.filter(s=>s.fallback).map(s=>s.n),[3]);
   assert.deepEqual(deck.issues,[]);
   assert.deepEqual(deck.slides[2].items,[]);
+});
+
+test('A2 — conceptual equations stay clean, mixed numbers and words give a single persistent diagnostic', () => {
+  const cases=[
+    [['','조회 이득'],['−','쓰기 비용'],['=','판단']],
+    [['','수량'],['×','가격'],['=','매출']],
+    [['',20,'장'],['×',3,'분'],['=',60,'분']],
+    [['','30년'],['×',12,'개월/년'],['=',360,'개월']]
+  ];
+  for (const terms of cases) assert.ok(calculation('판단 기준',terms).ok);
+  for (const terms of [
+    [['',20,'장'],['×',3,'분'],['=','한 시간']],
+    [['','조회 이득'],['−','쓰기 비용'],['=',10,'원']],
+    [['',200,'원'],['−','쓰기 비용'],['≈','판단']],
+    [['','수량'],['×',30,'원'],['=',90,'원']],
+    [['','3.5천'],['→','확인']],
+    [['','가정'],['≈',123]],
+    [['','요금'],['→','약 3.9%']]
+  ]) {
+    const a=createDeckAssembler();
+    send(a,{t:'slide',n:1,kind:'cover',title:'표지'});
+    send(a,{t:'head',title:'첫 장'});
+    send(a,{t:'slide',n:2,kind:'equation',title:'계산'});
+    send(a,{t:'head',title:'결과를 확인합니다',items:terms.length});
+    for (const [op,value,unit] of terms) send(a,{t:'term',op,value,unit});
+    send(a,{t:'end'});
+    for (let i=0;i<2;i++) {
+      assert.deepEqual(a.complete(2),{ok:false,soft:true,reason:'non-numeric-result'});
+      assert.deepEqual(a.slide(2).warnings,['non-numeric-result']);
+    }
+    const deck=a.finish(),slide=deck.slides[1];
+    assert.equal(slide.kind,'equation');
+    assert.equal(slide.fallback,false);
+    assert.equal(slide.notes,'결과를 확인합니다');
+    assert.equal(slide.items.length,terms.length);
+    assert.deepEqual(deck.issues.map(i=>[i.code,i.n]),[['non-numeric-result',2]]);
+    assert.match(deck.issues[0].detail,/숫자/);
+    assert.deepEqual(a.deck().issues,deck.issues);
+    const wire=serializeDeck(deck);
+    assert.ok(!wire.includes('non-numeric-result'));
+    assert.deepEqual(parseDeckText(wire).deck,deck);
+    a.reset(2);
+    assert.deepEqual(a.slide(2).warnings,[]);
+    assert.deepEqual(a.deck().issues,[]);
+  }
+  for (const terms of [
+    [['',2],['+',3],['=',7],['→','결과']],
+    [['',25,'원'],['÷',0],['=','금액']]
+  ]) assert.deepEqual(calculation('계산 결과',terms),{ok:false,soft:false,reason:'equation-mismatch'});
+});
+
+test('A2 — percent changes use the earlier amount in a common family, including labelled after-minus-before', () => {
+  const up=[['',990,'만 원'],['→','1,290','만 원']];
+  const down=[['',33,'만원'],['−',25.8,'만 원'],['=',7.2,'만원']];
+  const labelledUp=[['','1,290','만 원','인상 후 매출'],['−',990,'만 원','인상 전 매출'],['=',300,'만 원','증가액']];
+  const labelledDown=[['',25.8,'만 원','인상 후'],['−',33,'만 원','인상 전'],['=','−7.2','만 원','차액']];
+  for (const [headline,terms] of [
+    ['첫 달 매출은 *약 30%* 늘어납니다',up],
+    ['첫 달 매출은 *약 30%* 늘어납니다',labelledUp],
+    ['첫 달 매출은 약 30.3퍼센트 증가합니다',up],
+    ['단가가 약 +30.30% 오릅니다',up],
+    ['1인당 매출은 약 22% 줄어듭니다',down],
+    ['가입자당 장기 매출은 *21.8%* 줄어듭니다',labelledDown],
+    ['단가는 약 −21.82%입니다',down],
+    ['1명당 *약 22％* 감소합니다',down],
+    ['무게는 25% 줄어듭니다',[['',2,'kg'],['→',1500,'g']]],
+    ['수요가 약 33% 늘어납니다',[['',30,'건'],['→',40,'건']]],
+    ['거리가 50% 늘어납니다',[['',2,'km'],['+',1000,'m'],['=',3,'km']]],
+    ['추가 소요 시간은 50%입니다',[['',1,'시간'],['→',90,'분']]],
+    ['개선 폭은 25%입니다',[['',80],['→',100]]]
+  ]) assert.deepEqual(calculation(headline,terms),{ok:true,soft:false,reason:null},headline);
+  for (const [headline,terms] of [
+    ['매출은 약 31% 늘어납니다',up],
+    ['매출은 약 30.0% 늘어납니다',up],
+    ['매출은 약 23% 줄어듭니다',up],
+    ['매출은 약 30% 감소합니다',up],
+    ['매출은 약 −30%입니다',up],
+    ['매출은 약 22% 늘어납니다',down],
+    ['단가는 +22%입니다',down],
+    ['매출은 약 28% 증가합니다',labelledDown],
+    ['감소 폭은 약 21.9%입니다',down],
+    ['증가율은 약 30%입니다',[['',990,'명'],['→',1290,'원']]],
+    ['변화는 100%입니다',[['',0,'kg'],['→',5,'kg']]],
+    ['약 30% 증가하고 777원 더 듭니다',up],
+    ['1명당 약 30% 늘어납니다',[['',1000,'명'],['×',12900,'원'],['=',1290,'만원']]]
+  ]) assert.deepEqual(calculation(headline,terms),{ok:false,soft:true,reason:'headline-mismatch'},headline);
+  assert.deepEqual(calculation('약 22% 줄어듭니다',[...down.slice(0,2),['=',9,'만원']]),
+    {ok:false,soft:false,reason:'equation-mismatch'});
+});
+
+test('A2 — ignore a per-unit 1 while retaining real quantities and all other figures', () => {
+  const terms=[['','33만','원'],['−','25.8만','원'],['=','7.2만','원']];
+  for (const basis of ['1인당','1명당','1개월','1개월간','1 개월 기준','1명 당','1건당','1회당','1개당',
+    '1장당','1시간당','1년 기준','1일마다','1kg당','1개씩']) {
+    const headline=basis+' 매출은 *72,000원* 줄어듭니다';
+    assert.ok(calculation(headline,terms).ok,headline);
+  }
+  for (const headline of ['1인당 71,000원','1개월간 55,000원','2명당 72,000원','11인당 72,000원',
+    '2개월간 72,000원','1원 차이','1달러 차이','1만 원 차이','1% 변동','1명 추가','1건 처리','수량은 1입니다']) {
+    assert.equal(calculation(headline,terms).reason,'headline-mismatch',headline);
+  }
 });

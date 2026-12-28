@@ -17,7 +17,8 @@ const DOT_NOTES = ['1. 자료는 https://example.com/a.html 에 있습니다', '
 export const makeSpec = (d = '') => {
   const dots = d === 'good-dots', end = d === 'period-in-spec' ? '.' : '';
   const rows = [{ t: 'deck', title: '화분 돌보기' }];
-  TITLES.forEach((t, i) => rows.push({ t: 'slide', n: i + 1, title: (dots && i === 1 ? DOT_TITLE : t).join(' ') }, { t: 'x', text: (dots ? DOT_WORDS : WORDS)[i] ?? '' }, { t: 'notes', text: (dots ? DOT_NOTES : NOTES) + (i === 2 ? end : '') }));
+  TITLES.forEach((t, i) => rows.push({ t: 'slide', n: i + 1, title: d === 'edited-title-old' && i === 1 ? '예전 제목입니다' : (dots && i === 1 ? DOT_TITLE : t).join(' '), ...(d === 'edited-brief-old' && i === 1 ? { brief: '9,900원' } : {}) },
+    { t: 'head', title: (dots && i === 1 ? DOT_TITLE : t).join(' ') }, { t: 'x', text: (dots ? DOT_WORDS : WORDS)[i] ?? '' }, { t: 'notes', text: (dots ? DOT_NOTES : NOTES) + (i === 2 ? end : '') }));
   return rows.map(r => JSON.stringify(r)).join('\n');
 };
 export const SPEC = makeSpec();
@@ -34,7 +35,7 @@ export const DEFECTS = {
   'timer-starts-early': 'G6', 'return-click-moves': 'G6', 'every-click-after-p-lost': 'G6', 'foreign-message-obeyed': 'G6', 'black-not-shared': 'G6', 'presenter-f5-fullscreen': 'G6', 'p-leaves-fullscreen': 'G6',
   'reload-disconnects': 'G6', 'reload-resets-timer': 'G6', 'reload-counts-long-gap': 'G6', 'reload-ignores-first-command': 'G6',
   'webkit-wider': 'G7', 'css-shadow-lost-in-webkit': 'G7', 'system-font': 'G7', 'webkit-shape-moved': 'G7',
-  'break-in-word': 'G8', 'one-syllable': 'G8', 'number-unit': 'G8', 'comma-first': 'G8', 'notes-break-all': 'G8', 'period-on-slide': 'G8', 'period-in-notes': 'G8', 'period-in-spec': 'G8', 'notes-on-one-line': 'G8', 'notes-run-together': 'G8', 'notes-question-inline': 'G8', 'note-breaks-dropped': 'G8',
+  'break-in-word': 'G8', 'one-syllable': 'G8', 'number-unit': 'G8', 'comma-first': 'G8', 'notes-break-all': 'G8', 'period-on-slide': 'G8', 'period-in-notes': 'G8', 'period-in-spec': 'G8', 'notes-on-one-line': 'G8', 'notes-run-together': 'G8', 'notes-question-inline': 'G8', 'note-breaks-dropped': 'G8', 'middle-dot-on-slide': 'G8', 'middle-dot-in-notes': 'G8', 'edited-title-old': 'G8', 'edited-brief-old': 'G8',
   'print-one-page': 'G10', 'print-hides-steps': 'G10', 'print-shows-controls': 'G10', 'print-loses-background': 'G10',
 };
 
@@ -47,6 +48,7 @@ export function makeDeck(d = '') {
     const dark = i % 2 === 0, ink = dark ? '#FFFFFF' : '#12303B', hit = i === 1;
     let title = d === 'good-dots' && hit ? DOT_TITLE : TITLES[i];
     if (hit && d === 'period-on-slide') title = [TITLES[i][0], TITLES[i][1] + '.'];
+    if (hit && d === 'middle-dot-on-slide') title = ['창가 · 베란다에서', TITLES[i][1]];
     if (hit && d === 'break-in-word') title = ['창가에서 두 걸', '음 떨어진 자리가 좋습니다'];
     if (hit && d === 'one-syllable') title = ['창가에서 두 걸음 떨어진 자리가 더', '참'];
     if (hit && d === 'number-unit') title = ['물은 창가에서 3', '일마다 줍니다'];
@@ -67,7 +69,7 @@ export function makeDeck(d = '') {
     return `<article class="page"><svg xmlns="http://www.w3.org/2000/svg" class="uas-slide" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="${dark ? '#12303B' : '#F4F1EA'}"/>${out}</svg></article>`;
   }).join('');
   const data = { app: 'fixture', clickSteps: true, slides: TITLES.map((t, i) => ({ title: (d === 'good-dots' && i === 1 ? DOT_TITLE : t).join(' '), steps: STEPS[i],
-    notes: d === 'good-dots' ? DOT_NOTES : i !== 2 ? NOTES : d === 'period-in-notes' ? NOTES + '.' : d === 'notes-run-together' ? NOTES.replace('\n', ' ') : d === 'notes-question-inline' ? '자리를 정하셨습니까? ' + NOTES : d === 'note-breaks-dropped' ? NOTES.replace('\n', ' — ') : NOTES })) };
+    notes: d === 'good-dots' ? DOT_NOTES : i !== 2 ? NOTES : d === 'period-in-notes' ? NOTES + '.' : d === 'middle-dot-in-notes' ? NOTES.replace('창가에서', '창가·베란다에서') : d === 'notes-run-together' ? NOTES.replace('\n', ' ') : d === 'notes-question-inline' ? '자리를 정하셨습니까? ' + NOTES : d === 'note-breaks-dropped' ? NOTES.replace('\n', ' — ') : NOTES })) };
   if (d === 'number-unit') data.slides[1].title = '물은 창가에서 3 일마다 줍니다';
   if (d === 'one-syllable') data.slides[1].title = '창가에서 두 걸음 떨어진 자리가 더 참';
   const csp = d === 'external-image' || d === 'late-fetch' ? '' : `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">`;

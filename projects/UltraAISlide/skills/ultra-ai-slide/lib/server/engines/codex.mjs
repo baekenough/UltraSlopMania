@@ -1,5 +1,9 @@
 import { EngineError, aborted, binary, failureCode, jsonLine, launch } from './common.mjs';
 
+const textItem = item => ['userMessage', 'agentMessage', 'reasoning'].includes(item?.type);
+const hasTool = turn => Array.isArray(turn?.items) && turn.items.some(item => !textItem(item));
+const mcpWarning = 'Codex의 MCP 비활성화를 확인하지 못했습니다. 도구 사용을 감지하면 이후 출력을 폐기하지만 연결은 생길 수 있습니다. 격리가 필요하면 호스트 모드를 사용하십시오.';
+
 function extraArgs(env) {
   const args = jsonLine(env.UAS_CODEX_ARGS || '[]');
   if (!Array.isArray(args) || !args.every(arg => typeof arg === 'string' && !arg.includes('\0'))) {
@@ -21,9 +25,13 @@ export function createCodexEngine(context) {
   let starting;
   let warm = [];
   let mcpConfig;
-  let disable = ['shell_snapshot', 'plugins', 'apps'];
+  let disable = ['shell_snapshot', 'plugins', 'apps', 'shell_tool', 'unified_exec'];
+  let disableSearch = true;
   let model = env.UAS_CODEX_MODEL || undefined;
 
+  function securityCheck(name, status, message) {
+    context.securityCheck?.(name, status, message);
+  }
   function close(error = new EngineError('failed')) {
     ended = true;
     mcpConfig = undefined;
@@ -47,7 +55,18 @@ export function createCodexEngine(context) {
         clean();
         reject(error);
       }
-      requests.set(id, { method, fail, accept(result) { clean(); resolve(result); } });
+      requests.set(id, { method, fail, accept(result) {
+        clean();
+        // A completion may follow this response in the very same stdout chunk.
+        if (method === 'turn/start') {
+          const turn = turns.get(params.threadId);
+          if (turn) {
+            turn.id ??= result?.turn?.id;
+            if (hasTool(result?.turn)) turn.block();
+          }
+        }
+        resolve(result);
+      } });
       try {
         write({ id, method, params });
       } catch {
@@ -60,7 +79,12 @@ export function createCodexEngine(context) {
     if (!msg || ended) return;
     if (msg.id != null) {
       if (msg.method) {
-        // No server-initiated call is supported, including tool calls and all approvals.
+        // Reject every server request. A tool request can precede its item notification.
+        const requestTurn = turns.get(msg.params?.threadId);
+        if (requestTurn && (!requestTurn.id || !msg.params.turnId || msg.params.turnId === requestTurn.id)) {
+          requestTurn.id ??= msg.params.turnId;
+          requestTurn.block();
+        }
         try {
           write({ id: msg.id, error: { code: -32601, message: '지원하지 않는 요청입니다.' } });
         } catch {
@@ -75,7 +99,7 @@ export function createCodexEngine(context) {
         // Project to names here so neither config values nor diagnostics enter the RPC result.
         const servers = msg.result?.config?.mcp_servers;
         pending.accept(!msg.error && servers && typeof servers === 'object' && !Array.isArray(servers)
-          ? Object.keys(servers) : []);
+          ? Object.keys(servers) : null);
       } else if (msg.error) {
         const code = failureCode(msg.error);
         const incompatible = pending.method === 'thread/start' && (msg.error.code === -32602 ||
@@ -90,6 +114,10 @@ export function createCodexEngine(context) {
     const id = p.turnId ?? p.turn?.id;
     if (id && turn.id && turn.id !== id) return;
     if (id) turn.id = id;
+    if ((msg.method === 'item/started' || msg.method === 'item/completed') && !textItem(p.item)) {
+      return turn.block();
+    }
+    if ((msg.method === 'turn/started' || msg.method === 'turn/completed') && hasTool(p.turn)) return turn.block();
     if (msg.method === 'item/agentMessage/delta' && typeof p.delta === 'string') {
       turn.append(p.itemId, p.delta);
     } else if (msg.method === 'item/completed' && p.item?.type === 'agentMessage') {
@@ -118,6 +146,18 @@ export function createCodexEngine(context) {
     }
     return order.find(id => list.has(id));
   }
+  async function discoverServers() {
+    for (const limit of [350, 2000]) {
+      if (ended || stopped) break;
+      try {
+        const names = await rpc('config/read', { includeLayers: false }, limit);
+        if (names !== null) return names;
+      } catch {
+        // A slow or unsupported lookup is distinct from a verified empty configuration.
+      }
+    }
+    return null;
+  }
   async function thread(system) {
     const params = { model, ephemeral: true, approvalPolicy: 'never', sandbox: 'read-only', baseInstructions: system };
     const config = mcpConfig;
@@ -128,6 +168,7 @@ export function createCodexEngine(context) {
     } catch (error) {
       if (!config || error.code !== 'unsupported' || stopped || ended || owner !== proc) throw error;
       // Only an incompatible CLI gets the legacy parameters, once per rejected request.
+      if (mcpConfig) securityCheck('codex-mcp', 'warn', mcpWarning);
       mcpConfig = undefined;
       result = await rpc('thread/start', params);
     }
@@ -165,11 +206,13 @@ export function createCodexEngine(context) {
       let rejected;
       ended = false;
       const flags = disable.flatMap(name => ['--disable', name]);
-      proc = await launch(context, 'codex', file, ['app-server', ...flags, ...extra], receive,
+      if (disableSearch) flags.push('-c', 'web_search="disabled"');
+      proc = await launch(context, 'codex', file, ['app-server', ...extra, ...flags], receive,
         (status, error, tail) => {
           if (status !== 0 && /unknown|unexpected|unrecognized|invalid (?:feature|option|flag)/i.test(tail)) {
             const feature = disable.find(name => tail.includes(name));
-            if (feature || tail.includes('--disable')) rejected = feature ?? 'all';
+            if (disableSearch && tail.includes('web_search')) rejected = 'web_search';
+            else if (disable.length && (feature || tail.includes('--disable'))) rejected = feature ?? 'all';
           }
           close(error ?? new EngineError(failureCode(tail) ?? 'failed'));
         });
@@ -180,8 +223,9 @@ export function createCodexEngine(context) {
         return;
       } catch (error) {
         await proc.kill();
-        if (stopped || !disable.length || !rejected) throw error;
-        disable = rejected === 'all' ? [] : disable.filter(name => name !== rejected);
+        if (stopped || !rejected) throw error;
+        if (rejected === 'web_search') disableSearch = false;
+        else disable = rejected === 'all' ? [] : disable.filter(name => name !== rejected);
       }
     }
   }
@@ -191,7 +235,10 @@ export function createCodexEngine(context) {
       await initialize(file);
       // Discover local names once per process, concurrently with the normal preflight.
       // Listing tools instead could connect to the very servers we want to avoid.
-      const discovery = rpc('config/read', { includeLayers: false }, 350).catch(() => []);
+      if (!disableSearch || !disable.includes('shell_tool') || !disable.includes('unified_exec')) {
+        securityCheck('codex-tools', 'warn', 'Codex가 일부 명령 또는 검색 제한을 지원하지 않습니다. 도구 감지 시 중단합니다. CLI를 업데이트하거나 호스트 모드를 사용하십시오.');
+      }
+      const discovery = discoverServers();
       const account = await rpc('account/read', { refreshToken: false }, 5000);
       if (account?.requiresOpenaiAuth && !account.account) throw new EngineError('not-logged-in');
       if (!model) {
@@ -204,9 +251,13 @@ export function createCodexEngine(context) {
       }
       const names = await discovery;
       if (ended || stopped) throw new EngineError('start-failed');
-      mcpConfig = names.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
+      mcpConfig = names?.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
+      if (!names) securityCheck('codex-mcp', 'warn', mcpWarning);
       await refill();
       if (ended) throw new EngineError('start-failed');
+      if (names && (!names.length || mcpConfig && warm.length)) {
+        securityCheck('codex-mcp', 'ok', names.length ? 'Codex가 MCP 비활성화 설정을 수락했습니다.' : '설정된 MCP 서버가 없습니다.');
+      }
     } catch (error) {
       close();
       await proc?.kill();
@@ -229,7 +280,7 @@ export function createCodexEngine(context) {
     refill().catch(() => {});
   }
 
-  function generate({ system, prompt, onText, signal }) {
+  function generate({ system, prompt, onText, signal, meta }) {
     return new Promise((resolve, reject) => {
       if (signal.aborted) return reject(aborted());
       let threadId;
@@ -237,24 +288,38 @@ export function createCodexEngine(context) {
       let text = '';
       let settled = false;
       let interrupted = false;
+      let interruptPending = false;
       const turn = {
         items: new Map(),
         append(itemId, delta) {
           if (settled || !delta) return;
           turn.items.set(itemId, (turn.items.get(itemId) || '') + delta);
           text += delta;
-          onText(delta);
+          try {
+            onText(delta);
+          } catch {
+            turn.finish(new EngineError('failed'));
+            interrupt();
+          }
+        },
+        block() {
+          if (settled) return;
+          turn.finish(new EngineError('tool-blocked'));
+          interrupt();
         },
         finish(error) {
           if (settled) return;
           settled = true;
           signal.removeEventListener('abort', abort);
           turns.delete(threadId);
-          if (error || !text) reject(error || new EngineError('failed'));
+          turn.items.clear();
+          if (error || !text) reject(error ?? new EngineError('failed'));
           else resolve({ text });
         }
       };
       function interrupt() {
+        // A tool notification or cancellation can precede the turn/start reply.
+        interruptPending = !turn.id;
         if (turn.id && !interrupted && !ended && owner === proc) {
           interrupted = true;
           // A completion can overtake the interruption.
@@ -264,15 +329,16 @@ export function createCodexEngine(context) {
         }
       }
       function abort() {
-        interrupt();
         turn.finish(aborted());
+        interrupt();
       }
       signal.addEventListener('abort', abort, { once: true });
       async function submit() {
         if (ended || starting) await start();
         if (settled) return;
         owner = proc;
-        threadId = await (pool.get(system)?.shift() ?? thread(system));
+        const prepared = meta?.stage === 'edit' ? undefined : pool.get(system)?.shift();
+        threadId = await (prepared ?? thread(system));
         if (settled) return;
         if (ended || owner !== proc) throw new EngineError('failed');
         turns.set(threadId, turn);
@@ -281,7 +347,7 @@ export function createCodexEngine(context) {
         });
         turn.id ??= result?.turn?.id;
         if (result?.turn?.status === 'failed') turn.finish(new EngineError(failureCode(result.turn.error) ?? 'failed'));
-        if (signal.aborted) interrupt();
+        if (interruptPending) interrupt();
       }
       submit().catch(error => turn.finish(error));
     });

@@ -74,7 +74,7 @@ The server starts the user's own Claude or Codex command-line tool, and up to 10
    node "<skill>/scripts/ultra-ai-slide.mjs" serve --topic-file "<folder>/topic.txt" --count <count> --json
    ```
 
-   Optional: `--theme <id>` (ids are in [references/spec-format.md](references/spec-format.md)), `--engine claude|codex`, `--port <p>`.
+   Optional: `--theme <id>` (ids are in [references/spec-format.md](references/spec-format.md)), `--engine claude|codex`, `--port <p>`, `--no-edit` (without the final reading described in step 4).
 3. Read the first stdout line before anything else: `{"event":"ready","url","port","engine","reused","runId","notice","topic","out","deckDir"}`. **Note `port`, `runId` and `deckDir`**; the port can differ from the one you asked for. Open `url` in the in-app browser. If you cannot, give the user the link. Then:
    - `engine` is `host`: the topic was not started. `notice` holds the reason if an engine could not start. Tell the user briefly and continue with section 3, beginning at "Whose server is it".
    - Otherwise the slides are being written. Get the deck with `fetch`.
@@ -85,6 +85,8 @@ The server starts the user's own Claude or Codex command-line tool, and up to 10
    ```sh
    node "<skill>/scripts/ultra-ai-slide.mjs" fetch --run <runId> --port <port> --out "<folder>/deck.html"
    ```
+
+   In live mode the server then reads the finished deck once more and may correct up to 4 slides. `fetch` waits for that too, so the file is the final version.
 
    It prints `{"event":"fetched","runId","out","pptx","slides","fallbacks"}`. It waits up to 120 seconds; `--wait <seconds>` changes that. Add `--pptx "<folder>/deck.pptx"` if the user wants PowerPoint.
 5. Check `fallbacks` (section 5), then go to section 7.
@@ -134,7 +136,8 @@ You and your subagents write the slides, and the page shows them as they arrive.
    - **With subagents** (preferred): one slide per subagent, as many at the same time as the app allows, the rest in a queue. Never two writers for the same slide.
    - **Without subagents**: write and push slide 1, then slide 2, and so on. Push each slide as soon as it is written, so that the user sees progress.
 5. Read each result. If lines were skipped, correct them and push that complete slide again.
-6. When every slide is pushed, get the deck with `fetch` (section 2, step 4) and check `fallbacks` (section 5). Use `push --finish --run <runId> --port <port>` only to give up on missing slides.
+6. When every slide is pushed, read the whole deck once as the audience, before you `fetch`. Correct at most 4 slides, and only for one of these reasons: a wrong figure, a contradiction in assumptions, contacts or terms between slides, a cell that does not say what to do, empty words, mixed speech level. Keep the claim, the kind, the picture and the number of items, and add no facts. Push each corrected slide completely with `--slide <n> --run <runId>`. If nothing is wrong, change nothing.
+7. Get the deck with `fetch` (section 2, step 4) and check `fallbacks` (section 5). Use `push --finish --run <runId> --port <port>` only to give up on missing slides.
 
 Give each subagent exactly this:
 
@@ -149,7 +152,7 @@ Give each subagent exactly this:
 Works with nothing but Node: no server, no port, no account.
 
 1. Read [references/spec-format.md](references/spec-format.md) completely.
-2. Write the whole deck to `<folder>/deck.ndjson`.
+2. Write the whole deck to `<folder>/deck.ndjson`. Before the final `build`, read it once as the audience and correct it by the rules of section 3, step 6.
 3. Build it:
 
    ```sh
@@ -160,7 +163,7 @@ Works with nothing but Node: no server, no port, no account.
 4. Read the JSON `{"html","pptx","slides","skipped","issues","fallbacks"}`. Exit code 0 alone does not mean that the deck is good:
    - `slides` is the number you wrote.
    - `skipped`: correct these lines.
-   - `issues`: shorten a text marked `truncated`, replace characters marked `uncovered`, reword the headline of a slide marked `duplicate-title`, and check figures and units of a calculation marked `unit-mismatch`.
+   - `issues`: shorten a text marked `truncated`, replace characters marked `uncovered`, reword the headline of a slide marked `duplicate-title`, check figures and units of a calculation marked `unit-mismatch`, and use either figures or words for all terms of one marked `non-numeric-result`.
    - `fallbacks`: see section 5.
 
    Build again with `--overwrite` until all three lists are empty.

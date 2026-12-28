@@ -9,7 +9,7 @@ const mock = fail => createEngine('mock', { env:{ UAS_MOCK_FAIL:fail }, mockSpee
 const host = createEngine('host', { env:{} });
 function start(engine, count=10, extra={}) {
   const events = [];
-  const run = createRun({ engine, count, topic:'우산을 말립니다', emit:(type,data) => events.push({type,...data}), ...extra });
+  const run = createRun({ engine, count, edit:false, topic:'우산을 말립니다', emit:(type,data) => events.push({type,...data}), ...extra });
   return { run, events };
 }
 
@@ -45,6 +45,23 @@ test('A8 G9 · 20 slides use every kind, stream progressively and finish within 
     if (s.n > 1) assert.notEqual(s.kind,slides[s.n-2].kind);
   }
 });
+test('A8 · every layout renders an omitted subtitle without a retry or a scene issue',async()=>{
+  const engine=mock();
+  const {run,events}=start({...engine,async generate(options){
+    const {text}=await engine.generate({...options,onText(){}});
+    const rows=examples(text);
+    for(const row of rows) if(row.t==='head') delete row.sub;
+    options.onText(ndjson(...rows));
+  }},20);
+  await run.done;
+  const scenes=events.filter(e=>e.type==='slide.done').map(e=>e.scene);
+  assert.equal(scenes.length,20);
+  assert.equal(new Set(run.deck().slides.map(s=>s.kind)).size,10);
+  assert.ok(run.deck().slides.every(s=>!s.sub && !s.fallback));
+  assert.deepEqual(scenes.flatMap(s=>s.issues),[]);
+  assert.ok(!events.some(e=>e.type==='slide.retry'));
+});
+
 test('A8 · 3–20 slides, retry once on failure, expose fallback', async () => {
   for (let count=3;count<=20;count++) {
     const { run,events } = start(mock(count%2 ? '3!' : '3'),count,{ concurrency:2 });
@@ -211,7 +228,11 @@ test('A8 · raw mock and all prompt variants use one sentence per field and note
     assert.equal(Boolean(outlineRows[0].shared),variant==='b');
     const briefs=outlineRows.filter(row=>row.brief);
     assert.equal(briefs.length,variant==='c'?1:0);
-    if(variant==='c') assert.match(briefs[0].brief,/2개.*3장.*가정/);
+    if(variant==='c') {
+      assert.match(briefs[0].brief,/2개.*3장.*가정/);
+      assert.equal(briefs[0].kind,'equation');
+      assert.ok(outlineRows.filter(r=>r.t==='slide' && !/\d/.test(r.title)).every(r=>!Object.hasOwn(r,'brief')));
+    }
     for(const row of outlineRows.filter(r=>r.t==='slide')) {
       if(variant==='b') assert.ok(row.point.length>0 && row.point.length<=40);
       else assert.equal(row.point,undefined);
@@ -231,6 +252,8 @@ test('A8 · raw mock and all prompt variants use one sentence per field and note
       assert.equal(lines.at(-1).t,'end');
       const {kind,n}=deck.slides[i];
       checked.add(kind);
+      assert.equal(lines[0].sub?.includes('예시 상황')??false,kind==='dialog');
+      assert.doesNotMatch(lines[0].title,/하면.*할 수 있습니다/);
       if(variant==='c') {
         if(kind==='steps') assert.ok(lines.some(r=>r.desc?.includes('선이 천 밖에 나가면 큰 조각')));
         if(kind==='dialog') assert.ok(lines.some(r=>r.text?.includes('솔기까지 닿을까요?')));
@@ -292,8 +315,9 @@ test('A8 · claims, spoken notes, roles, figures, complete chips and NDJSON star
     for (const body of [outline,system]) {
       assert.match(body,/^수치, 이름, 인용문, 고객, 출처, 추억.*주제.*조건과 불확실성.*가정.*조건문.*부제/);
       if(variant==='c') {
-        assert.match(body,/즉시 NDJSON 한 줄 한 객체/);
-        assert.match(body,/한 장에 확인.*기억할 한 가지.*자료가 없으면 묻지 말고 비교/);
+        assert.match(body,/미리 생각하거나 계획하거나 글자 수를 세지 말고 첫 글자부터 바로 NDJSON을 쓰십시오\. 한 줄에 객체 하나, 도구 금지/);
+        assert.match(body,/한 장에 청중이 기억할 한 가지.*자료가 없으면 묻지 말고 비교/);
+        assert.doesNotMatch(body,/확인, 시도, 기억/);
         assert.match(body,/용어 통일.*voice는 말투에만.*대사 외 -습니다, -습니까, -십시오.*개인 인사.*voice 끝에 -요.*노트 전체.*따뜻한 -요/);
         assert.match(body,/화면 칸마다.*notes 줄마다 한 문장.*JSON.*\\n.*끝 마침표.*\? !.*소수, 날짜, 버전, 약어/);
         assert.match(body,/꾸밈말 삭제.*구호.*비유.*실제 선택.*→.*→/);
@@ -311,27 +335,29 @@ test('A8 · claims, spoken notes, roles, figures, complete chips and NDJSON star
       assert.match(body,/한자와 ✔ ✕ ∙ ⋅ ⇄ ∼.*가운뎃점.*이모지/);
     }
     assert.match(outline,/10장.*8종 이상/);
-    assert.match(outline,variant==='c'?/표지.*결과나 이유.*답/:/표지.*주장/);
+    assert.match(outline,/표지.*제목은 사실 그대로.*30자.*한 문장.*조건형은 답이 달라질 때만 최대 3개/);
     assert.match(outline,/감사 인사.*dialog, checklist 없이.*약속, 제안, 바람/);
     assert.match(outline,/voice.*화자→청중/);
     assert.match(system,/구체적인 예는 화면/);
-    if(variant!=='c') assert.match(system,/부제.*제목에 없는.*notes.*청중/);
+    assert.match(system,/부제는 앞에 없던 내용만, 없으면 생략.*개인 인사 부제에 진행 지시 금지.*dialog만 부제에 예시 상황/);
+    assert.match(system,/가정.*첫 등장 때만 부제에/);
+    assert.match(system,/notes는 청중에게/);
     assert.match(system,/3개 이상/);
-    assert.match(system,/부정만 x[\s\S]*dialog.*(?:중립|동료).*예시 상황/);
+    assert.match(system,/부정만 x[\s\S]*dialog.*(?:중립|동료)[\s\S]*예시 상황/);
     assert.match(system,/칩.*16자.*완결/);
     if (variant==='a') {
       assert.match(outline,/brief.*수치 전달에만/);
       assert.match(system,/계산.*수치와 날짜/);
     } else if (variant==='c') {
-      assert.match(outline,/숫자가 있을 때만 deck\.shared.*수치, 날짜, 계산 규칙.*80자.*문장 금지.*가정.*brief/);
+      assert.match(outline,/deck\.shared.*모든 장에 공통인 수치, 날짜, 계산 규칙.*80자.*문장 금지.*수치나 가정이 있는 장만 brief/);
       assert.match(outline,/개인 인사는 한 말투.*근속 등 사실은 한 번/);
-      assert.match(system,/brief.*shared.*수치와 날짜.*참고.*필요한 값만/);
-      assert.match(system,/전제, 한계, 근속.*한 번만.*부제는 새 사실.*notes는 청중에게 한두 문장/);
+      assert.match(system,/가정과 수치는 brief 우선.*shared.*필요한 값만/);
+      assert.match(system,/전제, 한계, 근속.*한 번만.*notes는 청중에게 한두 문장/);
       assert.match(system,/제목 뒤 물음.*무엇과 비교.*언제 바뀌나.*안 되면.*답하고 빼도 뜻이 같으면 삭제/);
       assert.match(system,/같은 조건에서 언제 어느 쪽을 고를지 한 문장/);
       assert.match(system,/질문, 부탁, 감사.*절차 대신 말하듯 한 문장/);
-      assert.match(system,/steps.*결정.*동료.*checklist.*예가 양호/);
-      assert.match(buildSlidePrompt({topic,deck,slide,variant}).prompt,/claim.*답.*결과나 이유/);
+      assert.match(system,/steps.*결정.*동료 역할만.*이름과 임시 표기 금지.*checklist.*예가 양호/);
+      assert.match(buildSlidePrompt({topic,deck,slide,variant}).prompt,/claim을 바로 말하는 한 문장/);
       assert.doesNotMatch(system,/노트까지 그대로|point를 화면/);
     } else {
       assert.match(outline,/수치와 날짜.*shared.*point 40자/);
@@ -526,9 +552,10 @@ test('A8 · variant selection, fixed warm systems and prompt lengths',t=>{
     assert.ok(outline.system.length<1777 && slide.system.length<2134);
     if(variant==='c') {
       const a=buildSlidePrompt({...sample,variant:'a'});
-      assert.ok(outline.system.length<=1530 && slide.system.length<=1147 && slide.prompt.length<=637);
-      assert.ok(outline.system.length<=buildOutlinePrompt({topic,count,variant:'a'}).system.length);
-      assert.ok(slide.system.length<=a.system.length && slide.prompt.length<=a.prompt.length);
+      // Cap the cost of title variety and optional subtitles in the warm systems.
+      assert.ok(outline.system.length<=1571 && slide.system.length<=1240 && slide.prompt.length<=612);
+      assert.ok(outline.system.length<=buildOutlinePrompt({topic,count,variant:'a'}).system.length+29);
+      assert.ok(slide.system.length<=a.system.length+44 && slide.prompt.length<=a.prompt.length);
     }
     const retry=buildSlidePrompt({...sample,variant,retryReason:'missing-head'});
     assert.equal(retry.system,slide.system);
@@ -636,8 +663,14 @@ test('A8 · C omits nonnumeric shared prose, preserves calculation conventions a
   };
   const numeric='4월 3일 수업';
   for(const [topic,text] of [['공방 수업','천 6장'],[numeric,'모든 수강생이 천을 고릅니다'],
+    ['2026년 3분기부터 4분기까지 10장','월 30명'],['2025 Q3 계획','해지율 3%'],
+    ['제3분기 매출을 슬라이드 10개로','3분기 30명'],[numeric,'제3분기, 4분기, 2026년도, 제1장'],
+    [numeric,'슬라이드 3, 4번째 슬라이드, 1Q, FY2026'],[numeric,'2025, 2026년 3~4분기, 2년차'],
     [numeric,'이번 달은 모두 결제'],[numeric,'3분기 실적을 검토합니다'],[numeric,null],[numeric,{}],[numeric,'가'.repeat(90)+'1']]) {
     assert.equal(Object.hasOwn(fields(topic,text),'shared'),false);
+  }
+  for(const memo of ['근속 30년','2026년 3분기 30명','연 2026원','3.5% 해지']) {
+    assert.equal(fields('3분기 30명',memo).shared,memo);
   }
   const useful='4월 3일, 3.5%, 첫 달 모두 결제, 다음 달부터 해지';
   assert.equal(fields(numeric,'수업을 엽니다. '+useful+'\n수업을 마칩니다').shared,useful);
@@ -693,5 +726,17 @@ test('A8 · default C propagates one personal speech level from the first worker
   for(const prompt of prompts) {
     assert.match(prompt,/"voice":"공방장→동료 -요"/);
     assert.equal(countYoEndings(examples(prompt).at(-2).text),2);
+  }
+});
+
+test('A8 · C gives the local assumption priority over an inconsistent shared value, including retries',()=>{
+  for(const retryReason of [undefined,'missing-head']) {
+    const {system,prompt}=buildSlidePrompt({variant:'c',topic:'신규 고객이 매달 30명입니다',deck:{count:3,slides:[]},
+      slide:{n:2,kind:'compare',outlineTitle:'신규 고객이 없으면 매출이 줄어듭니다'},
+      shared:'신규 고객 매월 30명',outlineBrief:'신규 고객 없이 계산',retryReason});
+    const data=JSON.parse(prompt.match(/<data>(.*)<\/data>/)[1]);
+    assert.equal(data.brief,'신규 고객 없이 계산');
+    assert.equal(data.shared,'신규 고객 매월 30명');
+    assert.match(system,/가정과 수치는 brief 우선, shared는 필요한 값만/);
   }
 });

@@ -9,7 +9,7 @@ import { THEME_IDS } from '../core/themes.mjs';
 /** @typedef {{stdin:NodeJS.ReadableStream, stdout:NodeJS.WritableStream, stderr:NodeJS.WritableStream, env:Record<string,string|undefined>, cwd:string}} IO */
 const skillRoot = fileURLToPath(new URL('../../', import.meta.url));
 const flags = {
-  serve: 'port engine run topic topic-file count theme out overwrite once fresh data-dir strict-engine concurrency idle-exit',
+  serve: 'port engine run topic topic-file count theme out overwrite once fresh data-dir strict-engine no-edit concurrency idle-exit',
   build: 'out pptx theme topic no-steps transition overwrite',
   fetch: 'run out pptx wait port overwrite',
   push: 'outline slide topic count finish url port wait run',
@@ -17,11 +17,11 @@ const flags = {
   'launch-config': 'project engine print',
   doctor: 'engine deep'
 };
-const bools = new Set('json overwrite once fresh strict-engine no-steps outline finish print deep help'.split(' '));
+const bools = new Set('json overwrite once fresh strict-engine no-edit no-steps outline finish print deep help'.split(' '));
 const help = [
   APP_NAME + ' ' + VERSION + '   node scripts/ultra-ai-slide.mjs <명령> [옵션]',
   '  build <파일|-> --out <발표.html> [--pptx <파일>] [--theme <테마>] [--topic <주제>] [--no-steps] [--transition fade|push|none] [--overwrite]',
-  '  serve [--port <포트>] [--engine <엔진>] [--topic <주제> | --topic-file <파일> | --run <실행 ID>] [--count 3-20] [--theme <테마>] [--out <파일>] [--overwrite] [--once] [--fresh] [--data-dir <폴더>] [--strict-engine] [--concurrency 1-10] [--idle-exit <분>]',
+  '  serve [--port <포트>] [--engine <엔진>] [--topic <주제> | --topic-file <파일> | --run <실행 ID>] [--count 3-20] [--theme <테마>] [--out <파일>] [--overwrite] [--once] [--fresh] [--data-dir <폴더>] [--strict-engine] [--no-edit] [--concurrency 1-10] [--idle-exit <분>]',
   '  push [파일|-] [--outline | --slide <번호>] [--topic <주제>] [--count <장수>] [--finish] [--run <실행 ID>] [--url <주소>] [--port <포트>] [--wait <초>]',
   '  fetch --run <실행 ID> --out <발표.html> [--pptx <파일>] [--wait <초>] [--port <포트>] [--overwrite]',
   '  stop [--run <실행 ID>] [--url <주소>] [--port <포트>]',
@@ -272,7 +272,9 @@ async function serve(v, io, print, warn) {
   const { writeState, readStates, removeState } = await import('./state.mjs');
   const { openStore } = await import('./store.mjs');
   const { port: preferred, source } = resolvePort({ flag: v.port, env: env.PORT });
-  const context = { env, spawn: io.spawn, mockSpeed: io.mockSpeed };
+  const context = { env, spawn: io.spawn, mockSpeed: io.mockSpeed,
+    securityCheck(name, status, message) { if (status === 'warn') warn(message); }
+  };
   const name = await resolveEngineName(v.engine ?? 'auto', context);
   const topic = v.topic ?? null;
   const count = v.count ?? DEFAULT_SLIDES;
@@ -321,6 +323,7 @@ async function serve(v, io, print, warn) {
     if (reused.run?.status === 'running') return clientFailure({ code: 'busy' }, io.stderr);
     const state = (await readStates(env)).find(s => s.instanceId === reused.instanceId && s.port === port);
     let runId = v.run ?? null;
+    warn('기존 서버의 편집 설정을 따릅니다. 이번 명령의 --no-edit은 적용되지 않습니다.');
     if (out) warn('기존 서버를 사용하므로 --out을 적용하지 않습니다. fetch --run으로 해당 실행의 파일을 받으십시오.');
     try {
       if (topic && reused.engine !== 'host') {
@@ -350,14 +353,47 @@ async function serve(v, io, print, warn) {
   const exiting = new Promise(resolve => { signalExit = resolve; });
   let stopping = false;
   const shutdown = () => { stopping = true; signalExit(); };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
-  process.once('SIGHUP', shutdown);
+  async function result(deck, runId, editing, changed) {
+    let saved = null;
+    if (out && changed?.length === 0) {
+      // Do not rewrite a clean deck. The user may have replaced the output meanwhile.
+      if (written?.id === runId) {
+        try {
+          if (identity(await lstat(out, { bigint: true })) === written.identity) saved = out;
+        } catch {
+          // A removed file is no longer a current output.
+        }
+      }
+    } else if (out) {
+      try {
+        const { layoutDeck } = await import('../core/layout.mjs');
+        const { buildDeckHtml } = await import('../deck/build-html.mjs');
+        const previous = written?.id === runId ? written.identity : undefined;
+        const bytes = await buildDeckHtml(layoutDeck(deck));
+        const overwrite = v.overwrite && runId === firstRun && !written;
+        written = { id: runId, identity: await writeOutput(out, bytes, overwrite, previous) };
+        saved = out;
+      } catch (error) {
+        if (error instanceof Invalid) {
+          warn('기존 파일을 그대로 두었습니다. fetch --run ' + runId + ' 명령으로 다른 경로에 저장하거나 --overwrite를 지정하십시오.');
+        } else exitCode = outputFailure(error, warn);
+      }
+    }
+    const fallbacks = fallbackNumbers(deck);
+    if (changed) {
+      if (!stopping && v.json) print('', { event: 'edited', url, runId, out: saved, fallbacks, changed });
+    } else if (v.json) print('', { event: 'done', url, runId, out: saved, fallbacks, editing });
+    else if (fallbacks.length) warn(fallbacks.join(', ') + '장을 목차 제목으로 대체했습니다. 해당 장을 확인하십시오.');
+    if (v.once && !editing) shutdown();
+  }
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  process.on('SIGHUP', shutdown);
   try {
     idle = idleTimer(v['idle-exit'] ?? 60, shutdown);
     app = createApp({
       engine, token, instanceId, getPort: () => port, starting: true, theme: v.theme, idle, skillRoot, promptVariant,
-      concurrency: v.concurrency, frameAncestors: env.UAS_FRAME_ANCESTORS, onShutdown: shutdown,
+      concurrency: v.concurrency, edit: !v['no-edit'], frameAncestors: env.UAS_FRAME_ANCESTORS, onShutdown: shutdown,
       onRunStart(id) { firstRun ??= id; },
       onRunEnd(type, data) {
         if (type === 'run.error') {
@@ -370,28 +406,8 @@ async function serve(v, io, print, warn) {
         warn('자동 저장에 실패했습니다. 화면에서 HTML을 내려받으십시오.');
         exitCode = 7;
       },
-      async onResult(deck, runId) {
-        let saved = null;
-        if (out) {
-          try {
-            const { layoutDeck } = await import('../core/layout.mjs');
-            const { buildDeckHtml } = await import('../deck/build-html.mjs');
-            const previous = written?.id === runId ? written.identity : undefined;
-            const bytes = await buildDeckHtml(layoutDeck(deck));
-            const overwrite = v.overwrite && runId === firstRun && !written;
-            written = { id: runId, identity: await writeOutput(out, bytes, overwrite, previous) };
-            saved = out;
-          } catch (error) {
-            if (error instanceof Invalid) {
-              warn('기존 파일을 그대로 두었습니다. fetch --run ' + runId + ' 명령으로 다른 경로에 저장하거나 --overwrite를 지정하십시오.');
-            } else exitCode = outputFailure(error, warn);
-          }
-        }
-        const fallbacks = fallbackNumbers(deck);
-        if (v.json) print('', { event: 'done', url, runId, out: saved, fallbacks });
-        else if (fallbacks.length) warn(fallbacks.join(', ') + '장을 목차 제목으로 대체했습니다. 해당 장을 확인하십시오.');
-        if (v.once) shutdown();
-      }
+      onResult: result,
+      onEdited: (deck, runId, changed) => result(deck, runId, false, changed)
     });
     attach(app);
     const store = selectedStore ?? await storage();

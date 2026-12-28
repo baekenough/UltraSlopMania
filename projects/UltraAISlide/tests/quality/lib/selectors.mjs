@@ -9,5 +9,5 @@ export const DECK = {
 };
 export const UI = {
   topic: '#topic', count: '#count', create: '#create', start: '#start', workspace: '#workspace', card: '#cards .card',
-  picture: '.picture', el: '.uas-el', pointers: '#pointers', timer: '#timer', status: '#status', actions: '#actions', error: '#error',
+  picture: '.picture', el: '.uas-el', pointers: '#pointers', timer: '#timer', status: '#status', actions: '#actions', error: '#error', edit: '#edit',
 };

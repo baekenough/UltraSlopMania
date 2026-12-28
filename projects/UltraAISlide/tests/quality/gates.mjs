@@ -5,9 +5,10 @@ import { pathToFileURL } from 'node:url';
 import { args, blocks, contactSheet, dropTemp, Gate, launch, outDir, pixelDiff, png, round, run, SKILL, sleep, stripWs, tempDir, tool } from './lib/common.mjs';
 import { DECK } from './lib/selectors.mjs';
 import { htmlClipping, probeSlide, readPosition, wrappedLines } from './lib/probe.mjs';
-import { lineProblems, matchSource, runTogether, sentencePeriods, twoSentences, specStrings, specTexts } from './lib/korean.mjs';
+import { lineProblems, matchSource, middleDots, runTogether, sentencePeriods, twoSentences, specStrings, specTexts } from './lib/korean.mjs';
 
-const usage = `node gates.mjs <deck.html> [--spec deck.ndjson] [--only G2,G4] [--out dir] [--skill dir] [--browsers chromium]
+const usage = `node gates.mjs <deck.html> [--spec deck.ndjson] [--only G2,G4] [--out dir] [--skill dir] [--browsers chromium] [--edited 1,4]
+--edited    slides replaced by the editing step: their outline title must equal the headline.
 --browsers  leaves one engine out of G5 and G6 for a quick look; they are then "not run" at best.
 --spec  source text; without it G8 cannot tell whether a line break split a word and is reported "not run".`;
 const VIEW = { width: 1280, height: 720 };
@@ -15,7 +16,7 @@ const TITLES = { G1: 'self-contained and offline', G2: 'no overflow, clipping or
   G5: 'keyboard and clicker', G6: 'presenter view in sync', G7: 'same in Chromium and WebKit', G8: 'Korean line breaks and periods', G10: 'print to PDF' };
 
 await tool('gates', usage, async () => {
-  const { values, positionals } = args({ spec: 'string', only: 'string', skill: 'string', browsers: 'string' });
+  const { values, positionals } = args({ spec: 'string', only: 'string', skill: 'string', browsers: 'string', edited: 'string' });
   if (!positionals[0]) throw new Error(usage);
   const out = outDir(values.out, 'gates');
   const only = new Set((values.only ?? Object.keys(TITLES).join()).split(','));
@@ -224,11 +225,12 @@ await tool('gates', usage, async () => {
 
   function periods(text, at) {
     G.G8.check(true);
+    for (const found of middleDots(text)) G.G8.check(false, 'middle-dot', { ...at, text: found });
     for (const found of sentencePeriods(text)) G.G8.check(false, 'sentence-ends-with-period', { ...at, text: found });
   }
   /** Titles and notes in the file, and all generated text of the spec. */
   function checkTexts() {
-    periods(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? '', { where: 'document title' });
+    periods((/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? '').replace(/ · UltraAISlide$/, ''), { where: 'document title' });
     data.slides.forEach(({ title, notes }, i) => {
       periods(title, { where: 'title in deck data', slide: i + 1 });
       periods(notes, { where: 'notes', slide: i + 1 });
@@ -237,7 +239,16 @@ await tool('gates', usage, async () => {
         G.G8.check(!text, 'sentences-run-together', { where: 'notes', slide: i + 1, text });
       }
     });
+    const edited = (values.edited ?? '').split(',').filter(Boolean).map(Number);
+    if (edited.length && !spec) G.G8.skip('--edited needs --spec');
     if (!spec) return;
+    const rows = specTexts(spec);
+    for (const n of edited) {
+      const outline = rows.find(r => r.slide === n && r.type === 'slide' && r.field === 'title')?.text, headline = rows.find(r => r.slide === n && r.type === 'head' && r.field === 'title')?.text;
+      const plain = x => x?.replace(/\s+/gu, ' ').trim();
+      G.G8.check(!!headline && plain(outline) === plain(headline) && plain(data.slides[n - 1]?.title) === plain(headline), 'edited-titles-differ', { slide: n, outline, headline, deck: data.slides[n - 1]?.title });
+      G.G8.check(!rows.some(r => r.slide === n && r.field === 'brief' && r.text), 'edited-slide-keeps-old-brief', { slide: n });
+    }
     for (const { slide, line, type, field, text } of specTexts(spec)) {
       periods(text, { where: `spec line ${line} (${type}.${field})`, slide });
       // Breaks written by the author must reach the file.

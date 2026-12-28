@@ -291,22 +291,32 @@ export async function downloadRun(options) {
       if (result.headers['x-uas-run'] !== run || !result.headers['x-uas-revision'] || !result.bytes?.length) throw refused('not-found');
       return result;
     };
+    let retryPair = true;
     for (;;) {
+      let editing = false;
       try {
         const { headers, bytes } = await get('html');
         const slides = Number(headers['x-uas-slides']);
         const fallbacks = (headers['x-uas-fallbacks'] || '').split(',').filter(Boolean).map(Number);
         if (!Number.isInteger(slides) || slides < 1 || slides > MAX_SLIDES ||
             fallbacks.some(n => !Number.isInteger(n) || n < 1 || n > slides)) throw refused();
-        const pptx = options.pptx ? await get('pptx') : null;
-        if (!pptx || pptx.headers['x-uas-revision'] === headers['x-uas-revision']) {
-          return { html: bytes, pptx: pptx?.bytes, slides, fallbacks };
+        editing = headers['x-uas-editing'] === '1' && now() < until;
+        if (!editing) {
+          const pptx = options.pptx ? await get('pptx') : null;
+          if (!pptx || pptx.headers['x-uas-revision'] === headers['x-uas-revision']) {
+            return { html: bytes, pptx: pptx?.bytes, slides, fallbacks };
+          }
+          // An edit can commit between the two downloads even at the deadline.
+          if (retryPair) {
+            retryPair = false;
+            continue;
+          }
         }
       } catch (error) {
         if (error.code === 'not-found') break;
         if (error.code !== 'not-ready') throw error;
       }
-      if (now() >= until) throw refused('not-ready');
+      if (!editing && now() >= until) throw refused('not-ready');
       await sleep(Math.min(500, Math.max(0, until - now())));
       const latest = await health(port, send);
       if (latest?.instanceId !== info.instanceId) throw refused('not-found');

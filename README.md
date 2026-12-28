@@ -24,9 +24,10 @@ UltraSlopMania는 AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 �
 
 Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드는 스킬을 개발하고 있습니다.
 
-- **로컬 웹 앱**에서 여러 AI 에이전트가 동시에 슬라이드를 만드는 과정을 실시간으로 보여 줄 예정입니다.
-- **HTML 파일 하나**에 CSS, JS, 글꼴을 담아 어느 PC에서나 인터넷 없이 발표할 수 있도록 설계 중입니다.
-- **PPTX와 PDF**로도 내보낼 수 있게 할 계획입니다.
+- **로컬 웹 화면**에서 AI 작업자들이 슬라이드를 동시에 그리는 과정을 실시간으로 볼 수 있습니다.
+- **Claude Desktop과 Codex Desktop**에서 쓰는 스킬로 만들었으며, 두 앱에서 직접 시험하지는 않았습니다.
+- **HTML 파일 하나**에 CSS, JS, 글꼴이 모두 들어 있어 인터넷 없이 발표할 수 있습니다.
+- **PPTX와 PDF**로도 내보낼 수 있습니다.
 
 </td>
 </tr>
@@ -40,7 +41,11 @@ Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드�
 ```text
 projects/
 └── UltraAISlide/
-    └── docs/       설계 문서
+    ├── README.md     사용 안내
+    ├── install.mjs   설치 도구
+    ├── docs/         설계 문서와 품질 기준
+    ├── skills/       스킬 본체
+    └── tests/        시험 코드
 ```
 
 저장소 루트의 `.claude/`와 `guides/`에는 개발을 돕는 에이전트의 설정과 지침이 있습니다.

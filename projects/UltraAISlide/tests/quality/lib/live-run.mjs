@@ -38,13 +38,13 @@ export async function startServer({ app = join(SKILL, 'scripts/ultra-ai-slide.mj
 }
 
 /** One press of the create button. capture=false leaves out frames, so that measuring costs nothing. */
-export async function liveRun({ app, engine = 'mock', topic, count, out, capture = true, keyboard = false, limit = 120000, serverArgs }) {
+export async function liveRun({ app, engine = 'mock', topic, count, out, capture = true, keyboard = false, limit = 120000, edit = true }) {
   mkdirSync(out, { recursive: true });
   const problems = [], warnings = [], fail = (code, detail = {}) => problems.push({ code, ...detail });
   const result = { engine, ...pickTopic(topic, count), date: new Date().toISOString(), out };
   let server, browser;
   try {
-    server = await startServer({ app, engine, dir: out, extra: serverArgs });
+    server = await startServer({ app, engine, dir: out, extra: edit ? [] : ['--no-edit'] });
     Object.assign(result, { url: server.url, model: { claude: process.env.UAS_CLAUDE_MODEL ?? 'default', codex: process.env.UAS_CODEX_MODEL ?? process.env.UAS_CODEX_MODEL_ORDER ?? 'default', effort: process.env.UAS_CODEX_EFFORT ?? 'default' }[engine] ?? null });
     if (server.engine !== engine) fail('different-engine', { asked: engine, got: server.engine, notice: server.notice });
     browser = await launch();
@@ -77,10 +77,14 @@ export async function liveRun({ app, engine = 'mock', topic, count, out, capture
     }
     const complete = !!qa && qa.finish !== null;
     qa ??= await page.evaluate(() => window.__qa);
+    const urls = qa.events.find(e => e.type === 'run.done')?.urls;
+    // Both versions are kept: deck-first.* as the build ended, deck.* after the editing step.
+    const first = complete && urls ? await download(context, server.url, urls, out, 'deck-first', fail) : null;
     if (capture) await sleep(1000);
     const shots = frames ? await frames.stop() : [];
     const origin = await page.evaluate(() => performance.timeOrigin);
-    await page.screenshot({ path: join(out, 'finished.png') });
+    if (capture) await page.screenshot({ path: join(out, 'finished.png') });
+    const finished = complete ? await page.evaluate(boardText, UI) : null;
 
         const ev = type => qa.events.filter(e => e.type === type && e.at >= (qa.t0 ?? 0)), rel = at => Math.round(at - qa.t0);
     if (qa.t0 === null || !ev('run.start').length) fail('create-button-did-nothing');
@@ -128,16 +132,69 @@ export async function liveRun({ app, engine = 'mock', topic, count, out, capture
       for (const s of result.stills ?? []) if (s.ms > 1000) fail('still-moment', s);
       for (const [width, height] of [[1920, 1080], [1280, 720], [1024, 768]]) { await page.setViewportSize({ width, height }); await sleep(250); await page.screenshot({ path: join(out, `finished-${width}.png`) }); }
     }
-    if (end?.urls) for (const [kind, name] of [['html', 'deck.html'], ['pptx', 'deck.pptx'], ['spec', 'deck.ndjson']]) {
-      const r = end.urls[kind] && await context.request.get(new URL(end.urls[kind], server.url).href);
-      if (r?.ok()) writeFileSync(join(out, name), await r.body()); else fail('download-failed', { kind, status: r?.status() ?? null });
-    }
+    if (complete && end) result.edit = await editingStep({ page, context, server, urls: end.urls, out, edit, engine: server.engine, first, limit: Math.min(limit, 45000), before: finished, end, t0: qa.t0, capture, fail, warnings });
+    if (complete && edit && result.edit?.doneMs != null) T.editDoneMs = result.edit.doneMs;
   } catch (error) { fail('run-broke', { error: String(error.message).slice(0, 800) }); }
   finally {
     await browser?.close();
     if (server) { const s = await server.stop(); if (!s.clean) fail('server-does-not-stop'); if (s.left) fail('processes-left-behind', { count: s.left }); }
   }
   return { ok: !problems.length, ...result, problems, warnings };
+}
+
+/** What the finished board says, card by card. */
+function boardText(sel) {
+  const text = q => document.querySelector(q)?.textContent.trim() ?? null;
+  return { timer: text(sel.timer), status: text(sel.status), edit: text(sel.edit),
+    cards: [...document.querySelectorAll(sel.card)].map(c => [...c.querySelectorAll(`${sel.picture} text`)].map(t => t.textContent).join('').replace(/\s+/g, '')) };
+}
+
+async function download(context, base, urls, out, name, fail) {
+  const result = {};
+  for (const [kind, ext] of [['spec', 'ndjson'], ['html', 'html'], ['pptx', 'pptx']]) {
+    const r = urls[kind] && await context.request.get(new URL(urls[kind], base).href);
+    if (!r?.ok()) { fail('download-failed', { version: name, kind, status: r?.status() ?? null }); continue; }
+    const body = await r.body();
+    writeFileSync(join(out, `${name}.${ext}`), body);
+    result[kind] = { text: kind === 'pptx' ? null : body.toString('utf8'), editing: r.headers()['x-uas-editing'] === '1' };
+  }
+  return result;
+}
+
+/** Contract 8.6 and 11.3: what the editing step does to the screen and to the files after run.done. */
+async function editingStep({ page, context, server, urls, out, edit, engine, first, limit, before, end, t0, capture, fail, warnings }) {
+  const events = () => page.evaluate(() => window.__qa.events.filter(e => e.type.startsWith('edit.')));
+  const expected = edit && ['claude', 'codex', 'mock'].includes(engine);
+  let list = await events();
+  if (expected) for (const stop = Date.now() + limit; Date.now() < stop && !list.some(e => e.type === 'edit.done') && list.length; await sleep(100)) list = await events();
+  const start = list.find(e => e.type === 'edit.start'), done = list.find(e => e.type === 'edit.done');
+  const result = { ran: !!done, doneMs: done ? Math.round(done.at - t0) : null, tookMs: done ? Math.round(done.at - end.at) : null, slides: done?.slides ?? [] };
+  if (!expected) { if (list.length) fail('editing-step-although-switched-off'); }
+  else if (!start) fail('editing-step-missing');
+  else if (!done) fail('editing-step-does-not-end', { ms: limit });
+  if (start && start.at < end.at) fail('editing-step-before-run-done');
+  await sleep(700);                                     // the highlight of a changed card lasts at most 600 ms
+  const after = await page.evaluate(boardText, UI);
+  if (capture) await page.screenshot({ path: join(out, 'edited.png') });
+  if (after.timer !== before.timer) fail('timer-changed-after-finish', { before: before.timer, after: after.timer });
+  if (after.status !== before.status) fail('status-changed-after-finish', { before: before.status, after: after.status });
+  if (result.ran && !!result.slides.length !== !!after.edit) fail('editing-text-wrong', { slides: result.slides.length, text: after.edit });
+  const changed = new Set(result.slides.map(s => s.n)), squash = s => s.replace(/\s+/g, '');
+  for (const s of result.slides) if (!after.cards[s.n - 1]?.includes(squash(s.title))) fail('edited-slide-not-on-screen', { slide: s.n, title: s.title });
+  after.cards.forEach((text, i) => { if (!changed.has(i + 1) && text !== before.cards[i]) fail('unedited-slide-changed-on-screen', { slide: i + 1 }); });
+  const last = await download(context, server.url, urls, out, 'deck', fail);
+  const headline = (spec, n) => { let at = 0; for (const line of spec.split('\n')) { let r; try { r = JSON.parse(line); } catch { continue; } if (r.t === 'slide') at = r.n; if (r.t === 'head' && at === n) return r.title.replaceAll('*', '').replace(/\s+/g, ' ').trim(); } return null; };
+  if (first?.spec && last.spec) {
+    const missed = expected && !Object.values(first).every(x => x.editing);
+    if (missed) warnings.push({ code: 'first-version-downloaded-too-late', note: 'deck-first.* may already hold the edited version' });
+    if (result.slides.length && !missed && first.spec.text === last.spec.text) fail('edit-not-in-files');
+    if (!result.slides.length && first.spec.text !== last.spec.text) fail('files-changed-without-edit');
+    for (const s of result.slides) if (headline(last.spec.text, s.n) !== s.title) fail('edited-title-not-in-file', { slide: s.n, event: s.title, file: headline(last.spec.text, s.n) });
+    // Before and after of every replaced slide, for the reviewers.
+    const block = (spec, n) => { let at = 0; return spec.split('\n').filter(line => { let r; try { r = JSON.parse(line); } catch { return false; } if (r.t === 'slide') at = r.n; return at === n && r.t !== 'art'; }).join('\n'); };
+    if (result.slides.length) writeFileSync(join(out, 'edit.txt'), result.slides.map(s => `[${s.n}] ${s.why}\n--- before\n${block(first.spec.text, s.n)}\n--- after\n${block(last.spec.text, s.n)}\n`).join('\n'));
+  }
+  return result;
 }
 
 /** Tab through the start screen: every stop must look different with focus. */

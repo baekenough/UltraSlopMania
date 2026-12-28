@@ -11,15 +11,21 @@ import { createRun } from '../../skills/ultra-ai-slide/lib/server/orchestrator.m
 export const skillRoot = fileURLToPath(new URL('../../skills/ultra-ai-slide/', import.meta.url));
 export const TOPIC = '베란다 화분을 겨울에 들여놓는 순서';
 
-/** A whole run with the mock engine and no waiting. */
-export async function mockRun({ count = 10, env = {}, theme } = {}) {
+/** A whole run with the mock engine and no waiting, the editing step included.
+ * `first` is the deck at the moment of run.done, before the step can change it. */
+export async function mockRun({ count = 10, env = {}, theme, edit = true } = {}) {
   const events = [];
+  let first;
   const engine = createEngine('mock', { env, mockSpeed: 0 });
   await engine.start();
-  const run = createRun({ engine, topic: TOPIC, count, theme, emit: (type, data) => events.push({ type, ...structuredClone(data) }) });
+  const run = createRun({ engine, topic: TOPIC, count, theme, edit, emit(type, data) {
+    events.push({ type, ...structuredClone(data) });
+    if (type === 'run.done') first = structuredClone(run.deck());
+  } });
   const { status } = await run.done;
+  await waitFor(() => !run.editing);
   await engine.stop();
-  return { run, events, status, of: (type, n) => events.filter(e => e.type === type && (n === undefined || e.n === n)) };
+  return { run, first, events, status, of: (type, n) => events.filter(e => e.type === type && (n === undefined || e.n === n)) };
 }
 
 export async function tempDir(t) {
@@ -31,6 +37,16 @@ export async function tempDir(t) {
 export function cliIo(cwd, stdin = '') {
   const sink = () => ({ text: '', write(s) { this.text += s; return true; } });
   return { cwd, env: {}, stdin: Readable.from([stdin]), stdout: sink(), stderr: sink() };
+}
+
+/** `serve` with the mock engine, all files in one folder and a server that never listens. */
+export function serveIo(dir) {
+  return {
+    ...cliIo(dir), mockSpeed: 0,
+    env: { HOME: dir, PATH: '', UAS_STATE_DIR: join(dir, 'state'), UAS_DATA_DIR: join(dir, 'data') },
+    request: async () => { throw new Error('offline'); },
+    createServer: () => Object.assign(new EventEmitter(), { listen(port, host, done) { done(); }, close(done) { done(); } }),
+  };
 }
 
 /** Calls the HTTP handler directly. No port is opened. */

@@ -26,9 +26,12 @@ for (const [d, code] of [['', null], ...Object.entries(px.DEFECTS)]) { px.makePp
 const live = ['--app', app, '--topic', '화분을 창가로 옮기는 이유', '--count', '10', '--limit', '20000'];
 add('live', 'good', null, live);
 add('live', 'good-keyboard', null, [...live, '--keyboard']);
+add('live', 'good-no-edit', null, [...live, '--no-edit']);
+add('live', 'ignores-no-edit', 'editing-step-although-switched-off', [...live, '--no-edit'], { QA_DEFECT: 'ignores-no-edit' });
 for (const [d, code] of Object.entries({ 'straggler-still': 'still-moment', 'label-on-text': 'label-covers-text', 'no-labels': 'no-cursor-labels-seen', 'fake-timer': 'timer-differs-from-clock', 'screen-lags': 'screen-lags-behind-server',
   'slow-first-text': 'nothing-visible-within-1s', 'missing-slide': 'missing-slides', 'run-error': 'run-not-finished', fallback: 'fallback-slides', 'console-error': 'console-error', external: 'external-request', 'no-focus-ring': 'focus-not-visible',
-  'dead-button': 'create-button-did-nothing', 'no-start': 'run-broke', 'other-engine': 'different-engine', 'ignores-stop': 'server-does-not-stop', orphan: 'processes-left-behind' })) add('live', d, code, d === 'dead-button' ? [...live.slice(0, -1), '4000'] : live, { QA_DEFECT: d });
+  'dead-button': 'create-button-did-nothing', 'no-start': 'run-broke', 'other-engine': 'different-engine', 'ignores-stop': 'server-does-not-stop', orphan: 'processes-left-behind',
+  'edit-missing': 'editing-step-missing', 'edit-never-ends': 'editing-step-does-not-end', 'edit-changes-timer': 'timer-changed-after-finish', 'edit-not-shown': 'edited-slide-not-on-screen', 'edit-touches-others': 'unedited-slide-changed-on-screen', 'edit-not-in-file': 'edit-not-in-files' })) add('live', d, code, d === 'dead-button' ? [...live.slice(0, -1), '4000'] : live, { QA_DEFECT: d });
 
 const bench = ['--app', app, '--engine', 'codex', '--topic', 'T1', '--runs', '3', '--limit', '20000'];
 add('bench', 'good', null, bench);
@@ -36,7 +39,7 @@ add('bench', 'slow', 'median', bench, { QA_SPEED: '5' });
 add('bench', 'failed-run', 'median', bench, { QA_DEFECT: 'run-error' });
 
 const results = [];
-const lanes = pick.length === 1 && pick[0] === 'live' ? 2 : 2;
+const lanes = Number(process.env.UAS_QA_LANES || 2);
 await Promise.all(Array.from({ length: lanes }, async () => { for (let j; (j = jobs.shift());) {
   const child = spawn(process.execPath, [join(QA, j.tool + '.mjs'), ...j.argv, '--out', join(dir, `${j.tool}-${j.name}`)], { env: { ...process.env, ...j.env } });
   let text = '';

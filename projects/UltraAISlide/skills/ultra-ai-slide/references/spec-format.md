@@ -49,10 +49,10 @@ Order: `head`, `art` where allowed, then the items of the kind, `notes`, `end`.
 ```
 
 - `head.title`: put `*...*` around the one phrase that carries the point. `\n` suggests a line break. Asterisks work only here.
-- `head.sub`: adds a fact or a condition that the title does not have. It never announces or repeats the title.
+- `head.sub`: brings only a fact or a condition that was not said before, in the title or on an earlier slide. Leave it out if there is nothing new.
 - `head.items`: how many items follow. Always give it for kinds with items, so that the sizes are right from the first card. For `compare` it is the number of points per side.
 - `art`: only on `cover`, `statement` and `closing`, directly after `head`. With `push`, a later `art` line is ignored without a message.
-- `notes`: on every slide, one or two sentences that the speaker says to the audience. They add an exception, a reason or a next step and do not read the slide aloud. No stage directions and no remarks to the speaker: "그래서 오후에는 회의를 잡지 않으시기를 부탁드립니다", not "오후 회의를 피하라고 당부합니다". One sentence per line, separated by `\n`, without periods.
+- `notes`: on every slide, one or two sentences that the speaker says to the audience. They add an exception, a reason or a next step and do not read the slide aloud. No stage directions and no remarks to the speaker: "막힌 곳은 그 자리에서 적어 두시기를 부탁드립니다", not "막힌 곳을 적어 두라고 당부합니다". One sentence per line, separated by `\n`, without periods.
 - `end` completes the slide.
 
 ## 4. Kinds
@@ -88,7 +88,7 @@ Items above the maximum are skipped. One example line per item type:
 - `say.side` is `left` or `right`. One speaker keeps one side.
 - `side.mark` is `check`, `x` or `dot`. Send a `side` line before its points.
 - `term.op` is the sign in front of this term: `+ − × ÷ = ≈ →`. The first term has none.
-- Calculations are checked, and units of one family are converted: `30년 × 12 = 360개월` is right. A wrong result makes the slide unusable. Only if no term has a unit related to the result does the slide stay, and `build` reports `unit-mismatch`. Use `≈` for a rounded result. Every number in the headline must also be the `value` of a term.
+- Calculations are checked, and units of one family are converted: `2년 × 12 = 24개월` is right. A wrong result makes the slide unusable. Only if no term has a unit related to the result does the slide stay, and `build` reports `unit-mismatch`. An equation in words only is allowed: `받는 도움 − 드는 수고 = 남는 이득`. If numbers and words are mixed, the slide stays and `build` reports `non-numeric-result`. Use `≈` for a rounded result. Every number in the headline must also be the `value` of a term.
 
 ## 5. Lengths
 
@@ -149,12 +149,13 @@ Avoid pictures that stand for any idea at all: rocket, light bulb, target, hands
 
 **Truth**
 - Never invent figures, names, quotations, customers, sources or memories, and above all no quotations of real people. The speakers of a `dialog` are roles such as "담당자", not named persons, and its `sub` says that it is an example. Use only what the user supplied or the topic says.
-- An assumed figure is allowed only if the slide itself says that it is an assumption, for example in `sub`: "질문 하나에 2분이 걸린다고 가정했습니다".
+- In a personal speech, state no family fact, memory or feeling of others that the topic does not give. Say it as a wish, an offer or a question instead.
+- An assumed figure is allowed only if the slide itself says that it is an assumption, for example in `sub`: "질문 하나에 2분이 걸린다고 가정했습니다". Name an assumption or a condition once, at its first use, not on every slide.
 - Missing data is neither invented nor asked for, and there is no placeholder such as "○○%" or "(입력 필요)". The slide shows what to compare or to check instead: "지난달과 이번 달의 정산 시간을 비교합니다". It does not put the question to the audience. The agent names the gap in the chat, not in the deck.
-- Numbers in headline, sub, items and notes of a slide are equal, and figures keep the same basis in the whole deck: month number or months elapsed, compared with the target or with last year, revenue or profit. Use `equation` only if the topic has numbers or a clearly marked assumption helps.
+- Numbers in headline, sub, items and notes of a slide are equal, and figures keep the same basis in the whole deck: month number or months elapsed, compared with the target or with last year, revenue or profit. Company, business and contact are the same on all slides. Use `equation` only if the topic has numbers or a clearly marked assumption helps.
 
 **Argument**
-- A headline is a claim, not a subject: "오후에 직접 해 봐야 끝납니다", not "오후 일정".
+- A headline is a claim, not a subject, and states the fact itself: "월말마다 영수증부터 찾습니다", not "영수증 현황". Use a conditional headline ("~하면 ...") only where the condition decides, at most three times in a deck. "~하면 ~할 수 있습니다" on most slides is the most frequent defect.
 - `head.title` expresses the claim of the slide's outline title. It may be shorter, but it says the same.
 - No two slides have the same headline.
 - One idea per slide, with one thing that the audience can check, try or remember. The most concrete example is on screen, not only in the notes. Read in order, the headlines alone must tell the story.
@@ -166,7 +167,7 @@ Avoid pictures that stand for any idea at all: rocket, light bulb, target, hands
 - On screen, one sentence per field. In notes, one sentence per line, separated by `\n` in the JSON string.
 
 **Language**
-- One speech level in the whole deck. Korean decks use 합니다체. Only the bubbles in `dialog` may sound like speech.
+- One speech level in the whole deck, outline titles included. Korean decks use 합니다체. Only the bubbles in `dialog` may sound like speech.
 - Concrete words that fit this topic and audience. Vary the sentence patterns of the headlines.
 - As little ornament as possible. Delete evaluative words that carry no fact, and do not replace them by milder ones: "혁신적인", "획기적인", "다양한", "효과적으로", "성공적으로".
 - No slogans and no grand closing: "새로운 패러다임", "무한한 가능성", "함께 만들어 가는 미래", "~의 모든 것", "성공적인 여정", "지금 바로 시작하세요" with nothing concrete to start.
@@ -210,12 +211,12 @@ A six-slide deck for `build`. For host mode, the `deck` and `slide` lines plus o
 {"t":"say","who":"담당자","side":"left","text":"그럼 카드 내역부터 찾아보겠습니다"}
 {"t":"notes","text":"누구의 잘못도 아닙니다\n받았을 때 바로 남겨 두지 않으면 누구나 이렇게 됩니다"}
 {"t":"end"}
-{"t":"slide","n":3,"kind":"equation","title":"영수증 20장이면 60분입니다","brief":"20장 × 3분 = 60분, 20장과 3분은 가정"}
+{"t":"slide","n":3,"kind":"equation","title":"영수증 20장, 찾는 데 60분입니다","brief":"20장 × 3분 = 60분, 20장과 3분은 가정"}
 {"t":"head","title":"영수증 20장, 다시 찾는 데 *60분*입니다","sub":"한 달에 영수증 20장, 한 장을 찾는 데 3분이 걸린다고 가정했습니다","items":3}
 {"t":"term","value":"20","unit":"장","label":"한 달 영수증"}
 {"t":"term","op":"×","value":"3","unit":"분","label":"한 장 찾기"}
 {"t":"term","op":"=","value":"60","unit":"분","label":"매달 드는 시간","accent":true}
-{"t":"notes","text":"20장과 3분은 가정한 값입니다\n영수증이 늘면 드는 시간도 같은 비율로 늘어납니다"}
+{"t":"notes","text":"영수증이 늘면 드는 시간도 같은 비율로 늘어납니다"}
 {"t":"end"}
 {"t":"slide","n":4,"kind":"compare","title":"같은 일도 그날 하면 덜 헤맵니다"}
 {"t":"head","title":"같은 일도 *그날* 하면 덜 헤맵니다","sub":"찍는 방법은 같고 찍는 날만 다릅니다","items":2}
@@ -235,7 +236,7 @@ A six-slide deck for `build`. For host mode, the `deck` and `slide` lines plus o
 {"t":"notes","text":"용도가 비어 있으면 월말에 다시 물어보게 됩니다\n그래서 짧게라도 바로 적으셔야 합니다"}
 {"t":"end"}
 {"t":"slide","n":6,"kind":"closing","title":"오늘 받은 한 장부터 찍습니다"}
-{"t":"head","title":"오늘 받은 *한 장*부터 찍습니다","sub":"이번 달 폴더를 하나 만들면 준비가 끝납니다","items":2}
+{"t":"head","title":"오늘 받은 *한 장*부터 찍습니다","items":2}
 {"t":"art","name":"document","icon":"camera","extras":["check"]}
 {"t":"chip","icon":"folder","text":"폴더 만들기"}
 {"t":"chip","icon":"camera","text":"한 장 찍기"}
@@ -270,10 +271,11 @@ A bad line never stops the deck. It is skipped. With `--json`, `build` lists lin
 | `uncovered` | The font lacks a character. Replace it |
 | `duplicate-title` | An earlier slide has the same or nearly the same headline. Reword this one |
 | `unit-mismatch` | The result has another unit than every term, and the numbers do not match. Check figures and units |
+| `non-numeric-result` | Numbers and words are mixed in the calculation. Use figures everywhere, or words everywhere |
 
 ## 10. Final check
 
-- Do the headlines, read in order, make the argument?
+- Do the headlines, read in order, make the argument, and are at most three of them conditional?
 - Is every figure supplied by the user, or marked as an assumption on the slide?
 - Is there no placeholder, and no slide or note that asks the audience for missing data?
 - Is the result of every calculation right, and is each number of the headline the `value` of a term?
@@ -281,5 +283,6 @@ A bad line never stops the deck. It is skipped. With `--json`, `build` lists lin
 - Does each slide have `notes` and `end`?
 - Is no kind used twice in a row, and no headline used twice?
 - Does every note add something to the slide, in one or two sentences that can be read aloud as they are, one per line and without periods?
-- Does every `sub` say something that the headline does not?
+- Does every `sub` say something new, and is every assumption named only once?
 - Can a word be deleted without losing a fact, a condition or a contrast? Then delete it.
+- Read the whole deck once more as the audience: do figures, assumptions, contacts and terms agree on all slides, and does every cell make sense on its own? Correct at most 4 slides, without changing claim, kind, picture or number of items.

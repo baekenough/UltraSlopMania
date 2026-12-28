@@ -277,7 +277,8 @@ header { min-height: 80px; gap: clamp(12px, 1.5vw, 30px); }
   font-size: 18px;
   letter-spacing: -.025em;
 }
-#status { font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#edit { color: var(--quiet); font-size: 16px; text-align: right; }
+#status { font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #status:focus { outline: none; }
 #timer {
   font-size: clamp(30px, 2.8vw, 44px);
@@ -313,6 +314,17 @@ header { min-height: 80px; gap: clamp(12px, 1.5vw, 30px); }
 .card[href]:hover { outline: 2px solid var(--mint); outline-offset: 2px; }
 .surface { overflow: hidden; border-radius: inherit; }
 .picture svg { display: block; width: 100%; height: 100%; }
+.picture.edited::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #5CF2C0CC, inset 0 0 0 4px #06140F26;
+  pointer-events: none;
+  opacity: 0;
+  animation: edited 520ms ease-out;
+}
+@keyframes edited { 25% { opacity: 1; } }
 .card.active .uas-el:not([data-group="head"], .replayed) {
   transform-box: fill-box;
   transform-origin: center;
@@ -467,8 +479,22 @@ nav { justify-content: center; flex-wrap: wrap; }
   #status { font-size: 16px; }
   #anchor #brand { font-size: 21px; }
 }
+@media (max-height: 760px) {
+  header { min-height: 64px; }
+  footer { min-height: 72px; }
+}
 @media (max-width: 600px) {
+  /* Two 44px button rows, their 6px gap and 12px padding on each side. */
+  footer { min-height: 118px; }
   #title { display: none; }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: 41px minmax(21px, auto);
+    row-gap: 0;
+    align-content: center;
+  }
+  #edit { grid-area: 2 / 1 / 3 / -1; line-height: 1.25; }
   .sample { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sample .camera { display: none; }
   #status { margin-left: auto; }
@@ -477,10 +503,6 @@ nav { justify-content: center; flex-wrap: wrap; }
   #anchor img { width: 26px; height: 24px; }
   #counter { font-size: 16px; }
   #create, #count { padding-inline: 9px; }
-}
-@media (max-height: 760px) {
-  header { min-height: 64px; }
-  footer { min-height: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -208,6 +208,10 @@ function updateCard(card, slide, active, now, reduced) {
   const working = Boolean(active && (attempt || slide.label) && !final);
   if (card.slide !== slide.slots || card.final !== final || card.count !== elements.length ||
       elements.some(el => el.type === 'text' && !final && card.groups.get(el.id)?.el !== el)) {
+    if (card.final !== final) {
+      card.picture.classList.toggle('edited', Boolean(final && slide.highlight && !reduced && !document.hidden));
+      put(card.caption, `${n}장 ${final?.title ?? ''}${fallback ? ' 대체 슬라이드' : ''}`);
+    }
     paintScene(card, slide);
     card.slide = slide.slots;
     card.count = elements.length;
@@ -232,11 +236,21 @@ function updateCard(card, slide, active, now, reduced) {
     check.classList.toggle('land', Boolean(final && slide.animate));
     hide(card.fallback, !(final && fallback));
     card.dirty = true;
-    put(card.caption, `${n}장 ${final?.title ?? ''}${fallback ? ' 대체 슬라이드' : ''}`);
     card.key = key;
   }
   hide(light, !working || !waiting || reduced);
   if (!light.hidden) edgeLight(light, card.box, now - slide.activeAt, n);
+}
+
+/** @param {import('./state.mjs').State} state */
+function editMessage(state) {
+  if (state.editedCount) {
+    if (!state.resultUsed) return `${state.editedCount}장을 다듬었습니다`;
+    return window.innerWidth < 840 ? '새 버전을 받을 수 있습니다' : '다듬은 버전으로 다시 받을 수 있습니다';
+  }
+  // Skip a stale start announcement when the result is already in the replay.
+  if (state.editing && !(state.join?.seq > state.seq)) return '문장을 다듬고 있습니다';
+  return '';
 }
 
 // Read layout only when drafts change or the grid is resized, after all writes.
@@ -273,11 +287,13 @@ export function runApp() {
   const draw = createCursors($('pointers'));
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const cards = [];
+  let disconnect;
   let size = { w: 0, h: 0 };
   let resized = true;
   let frame = 0;
   let previousId = '';
   let actions = null;
+  let announcedResult = null;
   let sweepStart = null;
   let readyVersion = 0;
   let composing = false;
@@ -346,6 +362,29 @@ export function runApp() {
     resized = true;
   }
 
+  function showEdit(finished) {
+    const node = $('edit');
+    const text = finished ? editMessage(state) : '';
+    if (node.textContent === text) return;
+    // A resize or using the revised version changes only the visible label.
+    const result = finished && state.editedCount ? state.result : null;
+    node.setAttribute('aria-live', result && result === announcedResult ? 'off' : 'polite');
+    put(node, text);
+    announcedResult = result;
+  }
+
+  // Observe native link activation, including keyboard and middle-click. Never
+  // navigate or replace an open presentation when a new revision arrives.
+  function trackResult(link) {
+    function used() {
+      if (!actions) return;
+      state = reduce(state, { type: 'result.used' }, performance.now());
+      if (state.editedCount) showEdit(true);
+    }
+    link.addEventListener('click', used);
+    link.addEventListener('auxclick', event => { if (event.button === 1) used(); });
+  }
+
   function setActions(result) {
     if (result === actions) return;
     actions = result;
@@ -377,7 +416,11 @@ export function runApp() {
       card.root.remove();
       card.marker.remove();
     }
-    while (cards.length < length) cards.push(makeCard());
+    while (cards.length < length) {
+      const card = makeCard();
+      trackResult(card.root);
+      cards.push(card);
+    }
     const { width: w, height: h } = board.getBoundingClientRect();
     size = { w, h };
     const grid = chooseGrid(length, w, h);
@@ -397,7 +440,13 @@ export function runApp() {
     if (state.status === 'start') return;
     const now = performance.now();
     const reduced = Boolean(motion?.matches);
-    const view = frameAt(state, now, reduced);
+    let view = frameAt(state, now, reduced);
+    // A very fast editor can beat the last scheduled element. Select the
+    // revised scenes on that same frame, before writing any card to the DOM.
+    if (view.finished && state.pendingEdit) {
+      state = reduce(state, { type: 'revealEdit' }, now);
+      view = frameAt(state, now, reduced);
+    }
     const { slides, finished } = view;
     const error = state.status === 'error';
     const active = !finished && !error && state.connection !== 'gone';
@@ -416,6 +465,7 @@ export function runApp() {
     workspace.classList.toggle('celebrate', celebrate);
     put($('title'), state.title || state.topic);
     put($('status'), state.detached ? '연결 해제' : error ? '작업 중단' : view.status);
+    showEdit(finished);
     put($('timer'), view.timer);
     hide($('building'), !active);
     hide($('cancel'), !active || Boolean(state.result));
@@ -479,9 +529,19 @@ export function runApp() {
 
   function dispatch(event) {
     const previous = state;
-    const input = event.type === 'run.done' ? { ...event, hidden: document.hidden } : event;
+    const input = event.type === 'run.done' || event.type === 'edit.done'
+      ? { ...event, hidden: document.hidden } : event;
     state = reduce(state, input, performance.now());
+    if (event.type === 'run.start' && event.runId === state.id) hide($('timer'), Boolean(event.restored));
     if (previous === state) return;
+    // An incomplete board needs the entire restored snapshot. Native retries
+    // can send a Last-Event-ID beyond its end, so reconnect once without it.
+    if (event.type === 'hello' && previous.connection !== 'online' &&
+        previous.status === 'building' && !previous.result &&
+        event.run?.id === previous.id && event.run.seq < previous.seq) {
+      disconnect();
+      disconnect = connect(dispatch, window.EventSource);
+    }
     if (event.type === 'run.start' || (previous.result && !state.result)) sweepStart = null;
     if (event.type === 'hello' && !state.starting) readyVersion++;
     if (previous.result && !state.result) {
@@ -509,6 +569,7 @@ export function runApp() {
     }
     if (state.status === 'start') {
       if (!workspace.hidden) switchScreen(true, true);
+      showEdit(false);
       const resumed = refreshed && !host && !state.error && state.submitted === null;
       message('notice', online ? state.notice || (resumed ? '주제와 장수를 복원했습니다. 확인한 뒤 만들기를 눌러 주십시오.' : '') : '');
       if (event.type === 'hello' && !previous.engine && !event.run && !host &&
@@ -536,6 +597,10 @@ export function runApp() {
         else if (pendingComposition && (previous.starting || previous.connection !== 'online')) scheduleCommit();
       }
       showPreparation();
+    } else if (event.type === 'edit.done' && document.hidden && state.status === 'finished') {
+      // A hidden window may receive no animation frames until it is reopened.
+      if (frame) window.cancelAnimationFrame?.(frame);
+      paint();
     } else {
       requestFrame();
     }
@@ -667,6 +732,7 @@ export function runApp() {
       if (state.id === id && state.cancelling) dispatch({ type: 'failed', message: '취소 결과를 확인하려면 새로 고쳐 주십시오.' });
     });
   });
+  for (const id of ['download', 'present', 'pptx', 'print']) trackResult($(id));
   for (const id of ['new', 'back']) $(id).addEventListener('click', () => dispatch({ type: id }));
   window.addEventListener('resize', resize);
   motion?.addEventListener?.('change', requestFrame);
@@ -674,7 +740,7 @@ export function runApp() {
     new ResizeObserver(() => { resized = true; requestFrame(); }).observe(board);
   }
   document.fonts?.addEventListener?.('loadingdone', resize);
-  connect(dispatch, window.EventSource);
+  disconnect = connect(dispatch, window.EventSource);
 }
 
 if (typeof window !== 'undefined') runApp();

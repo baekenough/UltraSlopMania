@@ -62,17 +62,20 @@ export async function runDoctor(options) {
       const source = { app: '앱 번들', env: '환경 변수', path: 'PATH' }[location.source];
       add(name, 'ok', source + '에서 ' + name + ' 실행 파일을 찾았습니다. 아래 로그인 결과를 확인하십시오.');
     }
-    const adapter = createEngine(name, options);
+    const adapter = createEngine(name, { ...options, securityCheck: add });
+    const system = '한 줄로만 답하십시오. 도구를 쓰지 마십시오.';
     let started = false;
     try {
-      await adapter.start();
+      // Validate per-thread config on an empty thread without starting a model turn.
+      await adapter.start(name === 'codex' ? { warm: [{ system, count: 1 }] } : undefined);
       started = true;
       add(name + '-login', 'ok', name === 'mock' ? '데모는 로그인 없이 실행할 수 있습니다.'
-        : name + ' 사전 확인을 통과했습니다. ' + (deep ? '생성 결과를 확인하십시오.' : '--deep으로 생성을 시험할 수 있습니다.'));
+        : name === 'claude' && !deep ? 'Claude 사전 확인을 통과했습니다. 실제 답변은 --deep에서만 요청하므로 doctor --engine claude --deep으로 확인하십시오.'
+          : name + ' 사전 확인을 통과했습니다. ' + (deep ? '생성 결과를 확인하십시오.' : '--deep으로 생성을 시험할 수 있습니다.'));
       if (deep) {
         const start = Date.now();
         const result = await adapter.generate({
-          system: '한 줄로만 답하십시오. 도구를 쓰지 마십시오.', prompt: '확인이라고만 쓰십시오.',
+          system, prompt: '확인이라고만 쓰십시오.',
           onText() {}, signal: AbortSignal.timeout(20000), meta: { stage: 'slide', topic: '확인', count: 3, n: 1, kind: 'cover' }
         });
         if (!result.text.trim()) throw new Error('empty');

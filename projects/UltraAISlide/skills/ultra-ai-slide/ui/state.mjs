@@ -5,7 +5,9 @@ import { catchUp, complete, enqueue, outlineTitle, typeTitle } from './pacing.mj
 /** @typedef {import('../lib/core/types.mjs').Scene} Scene */
 /** @typedef {import('../lib/core/types.mjs').ScenePatch} Patch */
 /** @typedef {{html:string,pptx:string,spec:string}} Urls */
-/** @typedef {{id:string,status:string,elapsedMs:number}} Join */
+/** @typedef {{id:string,status:string,elapsedMs:number,seq?:number}} Join */
+/** @typedef {{n:number,why:string,title:string,scene:Scene}} Revision */
+/** @typedef {{slides:Revision[],highlight:boolean}} PendingEdit */
 /** @typedef {{min:number,max:number,default:number}} Limits */
 /** @typedef {{code:string,message:string}} Notice */
 /** @typedef {ReturnType<typeof initialState>} State */
@@ -13,13 +15,14 @@ import { catchUp, complete, enqueue, outlineTitle, typeTitle } from './pacing.mj
 /**
  * @typedef {{type:string,seq?:number,t?:number,runId?:string,run?:Join|null,engine?:string,
  * limits?:Limits,notice?:Notice|null,topic?:string,count?:number,restored?:boolean,starting?:boolean,code?:string,
- * title?:string,n?:number,label?:string,color?:string,attempt?:number,patch?:Patch,
+ * title?:string,n?:number,label?:string,color?:string,attempt?:number,patch?:Patch,slides?:Revision[],
  * fallback?:boolean,scene?:Scene,elapsedMs?:number,urls?:Urls,message?:string,hidden?:boolean}} Event
  */
 
 export const events = [
   'hello', 'run.start', 'deck.meta', 'outline.partial', 'outline.line', 'outline.done',
   'slide.start', 'slide.patch', 'slide.retry', 'slide.done', 'run.done', 'run.error', 'run.cancelled',
+  'edit.start', 'edit.done',
 ];
 
 /** @param {number} n */
@@ -28,7 +31,7 @@ function blank(n) {
     n, color: WORKER_COLORS[(n - 1) % WORKER_COLORS.length], label: '', attempt: 0,
     draft: typeTitle('', 0, true), bg: '', slots: /** @type {ReturnType<typeof enqueue>} */ ([]),
     scene: /** @type {Scene|null} */ (null), checkAt: /** @type {number|null} */ (null),
-    activeAt: 0, animate: false, fallback: false, retry: false,
+    activeAt: 0, animate: false, highlight: false, fallback: false, retry: false,
   };
 }
 
@@ -42,7 +45,23 @@ export function initialState() {
     frozen: /** @type {number|null} */ (null), restored: false, replay: false,
     outlined: false, outlineDone: false, outlineAt: 0, partial: 0,
     slides: /** @type {Slide[]} */ ([]), result: /** @type {Urls|null} */ (null),
+    editing: false, resultUsed: false, editedCount: 0, pendingEdit: /** @type {PendingEdit|null} */ (null),
   };
+}
+
+// Commit the whole revision in one frame. No reveal queue, new checks or links.
+/** @param {State} state @param {number} now @returns {State} */
+function revealEdit(state, now) {
+  if (!state.pendingEdit) return state;
+  const { slides: changes, highlight } = state.pendingEdit;
+  const slides = changes.length ? state.slides.slice() : state.slides;
+  for (const { n, title, scene } of changes) {
+    slides[n - 1] = {
+      ...slides[n - 1], scene, bg: scene.bg, draft: typeTitle(title, now, true),
+      slots: [], animate: false, highlight, checkAt: now,
+    };
+  }
+  return { ...state, slides, editing: false, pendingEdit: null, editedCount: changes.length };
 }
 
 /** @param {Slide[]} slides @param {number} count */
@@ -79,7 +98,8 @@ function changeSlide(state, event, now, replay) {
       slide.retry = retry;
       slide.activeAt = now;
       if (state.result) {
-        state = { ...state, status: 'building', result: null, frozen: null, restored: false };
+        state = { ...state, status: 'building', result: null, frozen: null, restored: false,
+          editing: false, pendingEdit: null, editedCount: 0, resultUsed: false };
       }
       break;
     }
@@ -91,6 +111,7 @@ function changeSlide(state, event, now, replay) {
     }
     case 'slide.done':
       slide.scene = event.scene;
+      if (!slide.draft.title) slide.draft = typeTitle(event.scene.title, now, true);
       slide.fallback = event.fallback;
       if (!slide.slots.length) {
         slide.bg = event.scene.bg;
@@ -161,12 +182,17 @@ export function reduce(state, event, now) {
           : '서버에서 진행 중이던 작업을 찾을 수 없습니다.';
         return {
           ...next, status: 'error', interrupted: true, detached: Boolean(state.result),
-          cancelling: false, notice: '', result: null,
+          cancelling: false, notice: '', result: null, editing: false, pendingEdit: null, editedCount: 0,
           frozen: state.frozen ?? now - state.start,
           error: reason + recovery(next.engine),
         };
       }
       if (!same) return next;
+      // A restored deck can have the same ID and a shorter event history.
+      // Keep its finished cards and accept the first new host correction.
+      if (state.result && join.seq !== undefined && join.seq < state.seq) {
+        return { ...next, seq: join.seq, editing: false, pendingEdit: null };
+      }
       return {
         ...next, start: Math.min(state.start, now - join.elapsedMs),
         frozen: state.status === 'building' && !state.result ? null : state.frozen,
@@ -188,9 +214,17 @@ export function reduce(state, event, now) {
       return { ...state, starting: true, queued: true };
     case 'failed':
       return { ...state, submitted: null, queued: false, cancelling: false, error: event.message };
+    case 'result.used': {
+      if (!state.result || state.pendingEdit) return state;
+      // Offer a new copy only while the user has used the original alone.
+      const resultUsed = state.editedCount === 0;
+      return resultUsed === state.resultUsed ? state : { ...state, resultUsed };
+    }
+    case 'revealEdit':
+      return revealEdit(state, now);
     case 'painted':
       return state.frozen === null && state.result
-        ? { ...state, frozen: Math.max(0, now - state.start), status: 'finished' } : state;
+        ? { ...revealEdit(state, now), frozen: Math.max(0, now - state.start), status: 'finished' } : state;
     case 'back':
     case 'new':
       // The chat may correct the previous deck while the host is waiting.
@@ -209,7 +243,9 @@ export function reduce(state, event, now) {
   const restoredStart = state.status === 'building' && event.type === 'run.start' && event.restored;
   if (same && !restoredStart && event.seq !== undefined && event.seq <= state.seq) return state;
   const join = state.join?.id === event.runId ? state.join : null;
-  const replay = Boolean(join && event.t <= join.elapsedMs) ||
+  // elapsedMs stops at run.done. Events after it can still be part of a replay.
+  const replay = Boolean(join && (join.seq !== undefined && event.seq !== undefined
+    ? event.seq <= join.seq : event.t <= join.elapsedMs)) ||
     Boolean(event.restored || (same && state.restored && !state.result));
   const seq = event.seq ?? (same ? state.seq + 1 : 0);
   if (event.type === 'run.start') {
@@ -223,6 +259,15 @@ export function reduce(state, event, now) {
     };
   }
   if (!same) return state;
+  if (event.type === 'edit.start' || event.type === 'edit.done') {
+    if (!state.result || state.status === 'start') return state;
+    // The build's replay flag controls its finish sweep and must not change.
+    if (event.type === 'edit.start') return { ...state, seq, editing: true };
+    if (!state.editing || state.pendingEdit) return state;
+    const pendingEdit = { slides: event.slides, highlight: !replay && !event.hidden };
+    const waiting = { ...state, seq, pendingEdit };
+    return state.status === 'finished' ? revealEdit(waiting, now) : waiting;
+  }
   const next = { ...state, replay, seq, join: replay ? join : null };
   switch (event.type) {
     case 'deck.meta':

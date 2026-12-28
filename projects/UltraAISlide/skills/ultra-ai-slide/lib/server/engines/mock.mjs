@@ -90,6 +90,12 @@ function selection(count) {
 }
 
 function content({ stage, n, count }) {
+  if (stage === 'edit') return [
+    { t:'fix', n:1, why:'unclear' },
+    { t:'head', title:'*젖은 우산*은 반납대에 따로 둡니다', sub:'퇴근길에는 대여대에서 마른 우산을 빌립니다', items:0 },
+    { t:'notes', text:'다음 출근길에 반납대에 꽂아 주십시오\n대여대의 마른 우산에 물이 묻지 않습니다' },
+    { t:'end' }
+  ];
   const set = selection(count);
   if (stage === 'outline') return [
     { t: 'deck', title: '사무실에서 공용 우산을 빌려 씁니다', voice: '관리 담당자→동료', theme: 'harbor', footer: '사무실 우산 대여', count },
@@ -116,12 +122,14 @@ export function createMockEngine({ env, mockSpeed = 1 }) {
       signal.addEventListener('abort', cancel);
       try {
         if (meta.stage === 'outline') attempted.clear();
+        const editing = meta.stage === 'edit';
+        if (editing && env.UAS_MOCK_FAIL === 'edit') throw new EngineError('failed');
         const fail = meta.stage === 'slide' && (env.UAS_MOCK_FAIL === meta.n + '!' ||
           (env.UAS_MOCK_FAIL === String(meta.n) && !attempted.has(meta.n)));
         if (meta.stage === 'slide') attempted.add(meta.n);
         const lines = fail ? [] : content(meta);
-        const text = [...lines, { t: 'end' }].map(row => JSON.stringify(row) + '\n').join('');
-        const ms = meta.stage === 'outline' ? 550 + meta.count * 360 : 2650 + (meta.n * 431) % 1700;
+        const text = [...lines, { t: editing ? 'done' : 'end' }].map(row => JSON.stringify(row) + '\n').join('');
+        const ms = editing ? 2000 : meta.stage === 'outline' ? 550 + meta.count * 360 : 2650 + (meta.n * 431) % 1700;
         const width = 11;
         const interval = ms * mockSpeed / Math.ceil(text.length / width);
         for (let i = 0; i < text.length; i += width) {

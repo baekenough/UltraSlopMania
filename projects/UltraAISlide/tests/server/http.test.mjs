@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { createApp } from '../../skills/ultra-ai-slide/lib/server/http.mjs';
 import { createEngine } from '../../skills/ultra-ai-slide/lib/server/engines/index.mjs';
-import { call, appOptions, token, outline, head, spec } from './helpers.mjs';
+import { call, appOptions, token, outline, head, spec, until } from './helpers.mjs';
 
 function setup(t,name='host',extra={}) {
   const engine = createEngine(name,{env:{},mockSpeed:0});
@@ -74,6 +74,7 @@ test('A9 · SSE limit, ping, stall, reconnect, original times and superseded par
   assert.equal((await get('/api/events')).status,429);
   const run=app.startRun({topic:'우산',count:10});
   assert.equal((await run.done).status,'done');
+  await until(()=>!run.editing);
   t.mock.timers.tick(3000);
   assert.ok(slow.ended);
   t.mock.timers.tick(12000);
@@ -90,6 +91,37 @@ test('A9 · SSE limit, ping, stall, reconnect, original times and superseded par
   const resumed=(await get('/api/events',{'last-event-id':last.id})).events();
   assert.deepEqual(resumed.slice(1),replay.slice(-3));
   assert.ok(!stream.text().includes(token));
+});
+test('A9 · a restored run replays a shorter history, then streams and resumes a correction',async t=>{
+  const previous=setup(t,'mock',{edit:false});
+  const run=previous.app.startRun({topic:'우산',count:3});
+  await run.done;
+  const oldId=(await previous.get('/api/events')).events().at(-1).id;
+  const saved={runId:run.id,deck:run.deck()};
+  await previous.app.close();
+
+  const {app,get,post}=setup(t);
+  app.restore(saved);
+  const connect=id=>get('/api/events',{'last-event-id':id});
+  const initial=(await get('/api/events')).events();
+  assert.ok(initial[1].data.restored);
+  assert.ok(Number(oldId.split(':')[1])>initial[0].data.run.seq);
+  const resumed=await connect(oldId);
+  assert.equal(resumed.events().length,initial.length);
+  assert.deepEqual(resumed.events(),initial);
+
+  const latest=initial.at(-1).id;
+  assert.deepEqual((await connect(latest)).events(),initial.slice(0,1));
+  const path='/api/runs/'+run.id+'/lines?source=slide&n=1&final=1';
+  assert.equal((await post(path,head('우산은 입구에 반납합니다'))).status,200);
+  const correction=resumed.events().slice(initial.length);
+  assert.equal(correction[0].type,'slide.start');
+  assert.equal(correction.at(-1).type,'run.done');
+  assert.match(JSON.stringify(correction),/입구에/);
+  assert.deepEqual((await connect(latest)).events().slice(1),correction);
+  const full=(await get('/api/events')).events();
+  const ahead=run.id+':'+(full[0].data.run.seq+1);
+  assert.deepEqual((await connect(ahead)).events(),full);
 });
 test('A10 · concurrent HTTP writers, correction, downloads, last three decks, cancel',async t => {
   const {get,post} = setup(t);
