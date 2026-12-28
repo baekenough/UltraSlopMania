@@ -1,0 +1,70 @@
+{"t":"deck","title":"구독료 인상의 손익","theme":"graphite","footer":"","count":10,"topic":"구독료를 9,900원에서 12,900원으로 올리고 월 해지율이 3%에서 5%가 되면 이득일까?","lang":"ko"}
+{"t":"slide","n":1,"kind":"cover","title":"구독료 인상의 이득은 기간에 따라 다릅니다","tone":"dark","brief":""}
+{"t":"head","title":"구독료 인상의 이득은 *기간에 따라* 다릅니다","sub":"월 9,900원을 12,900원으로 올려 월 해지율이 3%에서 5%가 된다면","items":0}
+{"t":"art","name":"balance","icon":"coins","extras":["calendar","users"]}
+{"t":"notes","text":"가격이 오르는 이득과 유지 인원이 주는 손실을 함께 봐야 합니다\n기간별 누적 구독료로 인상 전후를 비교하겠습니다"}
+{"t":"end"}
+{"t":"slide","n":2,"kind":"statement","title":"장기 고객 가치는 약 22% 줄어듭니다","tone":"accent","brief":"해지율 유지, 비용과 할인율 제외 가정"}
+{"t":"head","title":"구독료를 올리면 장기 고객 가치는 *약 22%* 줄어듭니다","sub":"월 9,900→12,900원, 해지율 월 3→5%로 유지되고 비용과 할인율을 뺀다면","items":0}
+{"t":"art","name":"storefront","icon":"chart-line","extras":[]}
+{"t":"notes","text":"같은 가정에서 고객당 누적 매출은 34개월까지 인상안이 더 많고, 35개월부터는 기존 가격이 앞섭니다"}
+{"t":"end"}
+{"t":"slide","n":3,"kind":"equation","title":"1인당 누적 매출은 33만 원에서 25.8만 원이 됩니다","tone":"dark","brief":""}
+{"t":"head","title":"1인당 누적 매출은 33만 원에서 *25.8만 원*이 됩니다","sub":"","items":3}
+{"t":"term","op":"","value":"12,900","unit":"원","label":"인상 후 월 구독료","accent":false}
+{"t":"term","op":"÷","value":"5","unit":"%","label":"인상 후 월 해지율","accent":false}
+{"t":"term","op":"=","value":"25.8만","unit":"원","label":"1인당 누적 매출","accent":true}
+{"t":"notes","text":"현재는 9,900원을 3%로 나눈 33만 원이므로 인상하면 7.2만 원이 줄어듭니다\n평균 유지 기간이 약 33개월에서 20개월로 짧아져 인상분보다 손실이 큽니다"}
+{"t":"end"}
+{"t":"slide","n":4,"kind":"compare","title":"첫 1년의 월매출은 인상안이 더 큽니다","tone":"light","brief":"같은 기존 가입자, 신규 유입 없음 가정"}
+{"t":"head","title":"첫 1년의 월매출은 *인상안*이 더 큽니다","sub":"월 해지율이 3%에서 5%로 오르고 신규 유입이 없다고 가정한 비교","items":2}
+{"t":"side","side":"left","title":"현행 유지","icon":"users","mark":"dot","accent":false}
+{"t":"point","side":"left","text":"월 9,900원"}
+{"t":"point","side":"left","text":"1년 뒤 69% 유지"}
+{"t":"side","side":"right","title":"인상안","icon":"coins","mark":"dot","accent":true}
+{"t":"point","side":"right","text":"월 12,900원"}
+{"t":"point","side":"right","text":"1년 뒤 54% 유지"}
+{"t":"notes","text":"같은 가정에서 첫 1년 매출이 우선이면 인상안을, 장기 총매출이 우선이면 현행 유지를 고르면 됩니다"}
+{"t":"end"}
+{"t":"slide","n":5,"kind":"timeline","title":"인상안의 월매출은 14개월째부터 현행보다 적습니다","tone":"tint","brief":""}
+{"t":"head","title":"인상안의 월매출은 *14개월째*부터 현행보다 적습니다","sub":"첫 결제 달을 1개월째로 셉니다","items":3}
+{"t":"moment","label":"13개월째","desc":"고객당 월매출은 인상안 6,971원, 현행 6,869원입니다","icon":"calendar","accent":false}
+{"t":"moment","label":"14개월째","desc":"인상안 6,622원, 현행 6,663원으로 순서가 바뀝니다","icon":"chart-line","accent":true}
+{"t":"moment","label":"35개월째","desc":"누적 매출도 인상안이 현행보다 적어집니다","icon":"coins","accent":false}
+{"t":"notes","text":"고객당 월매출은 구독료에 그달까지 남은 고객 비율을 곱한 값입니다\n월매출이 역전된 뒤에도 앞서 쌓인 차이가 있어 누적 매출은 더 늦게 역전됩니다"}
+{"t":"end"}
+{"t":"slide","n":6,"kind":"flow","title":"인상안의 누적 매출은 35개월째부터 적어집니다","tone":"dark","brief":""}
+{"t":"head","title":"인상안의 *누적 매출*은 35개월째부터 적어집니다","sub":"","items":3}
+{"t":"node","icon":"coins","label":"월 3천 원 인상","accent":false}
+{"t":"node","icon":"users","label":"매달 5%씩 해지","accent":false}
+{"t":"node","icon":"chart-line","label":"35개월째 역전","accent":true}
+{"t":"notes","text":"35개월째 고객당 누적 매출은 인상안이 약 21.5만 원, 현행이 약 21.6만 원입니다\n회수 기간을 34개월 이내로 잡으면 인상안이, 그보다 길게 잡으면 현행이 유리합니다"}
+{"t":"end"}
+{"t":"slide","n":7,"kind":"equation","title":"해지율 약 3.91%가 장기 손익분기점입니다","tone":"accent","brief":""}
+{"t":"head","title":"해지율 약 *3.91%*가 장기 손익분기점입니다","sub":"","items":4}
+{"t":"term","op":"","value":"3","unit":"%","label":"현재 월 해지율","accent":false}
+{"t":"term","op":"×","value":"12,900","unit":"원","label":"인상 후 월 구독료","accent":false}
+{"t":"term","op":"÷","value":"9,900","unit":"원","label":"현재 월 구독료","accent":false}
+{"t":"term","op":"=","value":"약 3.91","unit":"%","label":"분기 월 해지율","accent":true}
+{"t":"notes","text":"구독료가 약 30% 오르므로 해지율도 약 30% 넘게 오르면 장기 누적 매출이 줄어듭니다\n가정한 5%는 분기점보다 약 1.09%포인트 높습니다"}
+{"t":"end"}
+{"t":"slide","n":8,"kind":"checklist","title":"신규 가입과 비용에 따라 결론이 달라질 수 있습니다","tone":"dark","brief":"신규 전환율, 변동비, 할인율, 기존 고객 가격"}
+{"t":"head","title":"신규 가입과 비용에 따라 결론이 *달라질 수* 있습니다","sub":"","items":4}
+{"t":"check","icon":"users","title":"신규 전환율","desc":"인상 후 전환율 변화를 추정했습니까?"}
+{"t":"check","icon":"coins","title":"변동비","desc":"유지 고객의 변동비를 반영했습니까?"}
+{"t":"check","icon":"percent","title":"할인율","desc":"미래 손익에 적용할 값을 정했습니까?"}
+{"t":"check","icon":"key","title":"기존 고객 가격","desc":"인상 대상에 넣을지 정했습니까?"}
+{"t":"notes","text":"지금 계산은 누적 매출 비교이므로 이 네 조건을 반영하면 손익분기점이 달라질 수 있습니다"}
+{"t":"end"}
+{"t":"slide","n":9,"kind":"steps","title":"일부 신규 고객에게 먼저 시험합니다","tone":"tint","brief":"가격별 전환율과 해지율 비교 제안"}
+{"t":"head","title":"일부 신규 고객에게 먼저 *시험*합니다","sub":"","items":3}
+{"t":"step","icon":"users","title":"대상 나누기","desc":"일부 신규 고객에게 두 가격을 나눠 제시합니다"}
+{"t":"step","icon":"chart-line","title":"가격별 비교","desc":"9,900원과 12,900원의 전환율과 해지율을 잽니다"}
+{"t":"step","icon":"check","title":"확대 판단","desc":"누적 매출을 비교해 인상 확대를 정합니다"}
+{"t":"notes","text":"해지율이 5%까지 오른다는 것은 가정이므로 실제 고객 반응을 확인해야 합니다\n시험 기간이 짧으면 장기 해지율은 불확실하므로 확대한 뒤에도 계속 추적해야 합니다"}
+{"t":"end"}
+{"t":"slide","n":10,"kind":"closing","title":"장기 매출이 목표라면 전면 인상을 보류합니다","tone":"accent","brief":"해지율 5% 가정이 유지될 때의 제안"}
+{"t":"head","title":"장기 매출이 목표라면 *전면 인상을 보류*합니다","sub":"월 해지율이 5%로 오른다는 가정이 유지될 때의 제안","items":0}
+{"t":"art","name":"board","icon":"chart-line","extras":[]}
+{"t":"notes","text":"해지율이 약 3.91%보다 낮게 유지된다면 인상을 다시 검토할 수 있습니다\n단기 매출이 더 중요한지 함께 판단해 주시겠습니까?"}
+{"t":"end"}

@@ -1,0 +1,66 @@
+{"t":"deck","title":"데이터베이스 인덱스의 조회와 쓰기를 살펴봅니다","theme":"cobalt","footer":"","count":10,"topic":"데이터베이스 인덱스는 왜 조회는 빠르게 하고 쓰기는 느리게 할까","lang":"ko"}
+{"t":"slide","n":1,"kind":"cover","title":"인덱스는 조회를 돕고 쓰기 부담을 늘립니다","tone":"dark","brief":""}
+{"t":"head","title":"인덱스는 조회를 *빠르게* 하고 쓰기를 늦춥니다","sub":"이메일 인덱스가 있으면 주소로 회원을 바로 찾을 수 있습니다","items":0}
+{"t":"art","name":"stack","icon":"database","extras":["search"]}
+{"t":"notes","text":"인덱스가 없으면 원하는 주소를 찾으려고 회원 목록 전체를 읽을 수 있습니다\n회원의 이메일이 바뀌면 데이터뿐 아니라 인덱스도 갱신합니다"}
+{"t":"end"}
+{"t":"slide","n":2,"kind":"statement","title":"인덱스는 검색 키로 행을 찾게 합니다","tone":"accent","brief":""}
+{"t":"head","title":"인덱스는 *검색 키*로 행을 찾습니다","sub":"고객 번호 인덱스로 해당 번호의 주문을 찾습니다","items":0}
+{"t":"art","name":"path","icon":"key","extras":[]}
+{"t":"notes","text":"인덱스가 없으면 해당 번호의 주문을 찾기 위해 테이블 전체를 읽어야 할 수 있습니다"}
+{"t":"end"}
+{"t":"slide","n":3,"kind":"compare","title":"조회 방식에 따라 조건을 확인하는 곳이 다릅니다","tone":"light","brief":""}
+{"t":"head","title":"조회 방식에 따라 *조건을 확인하는 곳*이 다릅니다","sub":"고객 번호로 주문 내역을 조회합니다","items":2}
+{"t":"side","side":"left","title":"전체 스캔","icon":"database","mark":"dot","accent":false}
+{"t":"point","side":"left","text":"모든 행을 읽습니다"}
+{"t":"point","side":"left","text":"행에서 확인합니다"}
+{"t":"side","side":"right","title":"인덱스 탐색","icon":"search","mark":"check","accent":true}
+{"t":"point","side":"right","text":"키를 확인합니다"}
+{"t":"point","side":"right","text":"맞는 행을 읽습니다"}
+{"t":"notes","text":"일치하는 주문이 적으면 테이블에서 읽을 행을 줄일 수 있어 인덱스 탐색이 유리할 수 있습니다"}
+{"t":"end"}
+{"t":"slide","n":4,"kind":"flow","title":"트리형 인덱스는 키 범위를 좁혀 갑니다","tone":"tint","brief":""}
+{"t":"head","title":"트리형 인덱스는 *키 범위*를 좁혀 갑니다","sub":"고객 번호로 주문을 찾는 예입니다","items":3}
+{"t":"node","icon":"search","label":"트리 맨 위의 기준 키와 고객 번호를 비교합니다","accent":false}
+{"t":"node","icon":"arrow-right","label":"고객 번호가 속한 범위의 가지를 따라갑니다","accent":false}
+{"t":"node","icon":"key","label":"트리 맨 아래에서 같은 고객 번호를 찾습니다","accent":true}
+{"t":"notes","text":"트리 맨 아래의 해당 범위에 고객 번호가 없으면 일치하는 주문도 없습니다"}
+{"t":"end"}
+{"t":"slide","n":5,"kind":"dialog","title":"많은 행을 읽어도 인덱스가 유리합니까?","tone":"light","brief":""}
+{"t":"head","title":"많은 행을 읽으면 *전체 스캔*이 더 빠를 수 있습니다","sub":"주문 상태가 배송 완료인 행을 찾는 상황입니다","items":3}
+{"t":"say","who":"개발자","side":"left","text":"배송 완료 주문은 인덱스로 찾을까요?"}
+{"t":"say","who":"동료","side":"right","text":"대부분 배송 완료라면 테이블도 거의 다 읽겠네요"}
+{"t":"say","who":"개발자","side":"left","text":"그럼 같은 조건에서 전체 스캔 시간과 비교해 볼게요"}
+{"t":"notes","text":"인덱스에서 찾은 행을 가져오려고 테이블의 여러 곳을 읽어야 한다면 처음부터 테이블을 훑는 편이 빠를 수 있습니다"}
+{"t":"end"}
+{"t":"slide","n":6,"kind":"steps","title":"행을 삽입하면 인덱스에도 항목을 추가합니다","tone":"tint","brief":""}
+{"t":"head","title":"행을 삽입하면 *인덱스*에도 항목을 추가합니다","sub":"일반 인덱스가 걸린 이메일 열을 예로 듭니다","items":3}
+{"t":"step","icon":"database","title":"행 저장","desc":"회원 행을 테이블에 저장합니다"}
+{"t":"step","icon":"key","title":"키 선택","desc":"새 행의 이메일을 검색 키로 씁니다"}
+{"t":"step","icon":"pencil","title":"항목 추가","desc":"검색 키와 행을 찾는 정보를 기록합니다"}
+{"t":"notes","text":"이메일에 인덱스가 없으면 이메일을 검색 키로 하는 항목은 추가하지 않습니다\n갱신할 인덱스가 늘면 삽입할 때 할 일도 늘어납니다"}
+{"t":"end"}
+{"t":"slide","n":7,"kind":"timeline","title":"인덱스 키를 바꾸면 기존 항목을 교체합니다","tone":"light","brief":""}
+{"t":"head","title":"인덱스 키가 바뀌면 *기존 항목을 교체합니다*","sub":"","items":3}
+{"t":"moment","label":"변경 전","desc":"우편번호 인덱스는 옛 주소의 우편번호로 행을 찾습니다","icon":"search","accent":false}
+{"t":"moment","label":"변경할 때","desc":"우편번호가 바뀌면 옛 키를 새 키로 교체합니다","icon":"key","accent":true}
+{"t":"moment","label":"변경 후","desc":"새 우편번호로 같은 행을 찾습니다","icon":"search","accent":false}
+{"t":"notes","text":"주소를 바꿔도 우편번호가 같으면 이 인덱스의 키는 그대로입니다"}
+{"t":"end"}
+{"t":"slide","n":8,"kind":"statement","title":"주문을 삭제하면 인덱스 항목도 정리합니다","tone":"accent","brief":""}
+{"t":"head","title":"주문을 삭제하면 *인덱스 항목도* 정리합니다","sub":"","items":0}
+{"t":"art","name":"board","icon":"database","extras":[]}
+{"t":"notes","text":"데이터베이스에 따라 주문 번호 인덱스에서 해당 항목을 즉시 제거하거나 나중에 정리합니다"}
+{"t":"end"}
+{"t":"slide","n":9,"kind":"checklist","title":"인덱스를 쓸 때 조회와 쓰기 시간을 비교합니다","tone":"dark","brief":""}
+{"t":"head","title":"인덱스를 쓸 때 *조회와 쓰기 시간*을 비교합니다","sub":"같은 주문 데이터에서 고객 번호 인덱스의 유무만 바꿉니다","items":3}
+{"t":"check","icon":"search","title":"조회 시간","desc":"한 고객의 주문을 찾는 시간이 얼마나 줄어듭니까?"}
+{"t":"check","icon":"file-text","title":"삽입 시간","desc":"새 주문을 저장하는 시간이 얼마나 늘어납니까?"}
+{"t":"check","icon":"clock","title":"변경 시간","desc":"주문의 고객 번호를 바꾸는 시간이 얼마나 늘어납니까?"}
+{"t":"notes","text":"인덱스 유무에 따른 차이를 보려면 두 경우에 같은 조회 조건과 같은 쓰기 작업을 사용합니다"}
+{"t":"end"}
+{"t":"slide","n":10,"kind":"closing","title":"쓰기 부담까지 따져 인덱스를 선택합니다","tone":"accent","brief":""}
+{"t":"head","title":"쓰기 부담까지 따져 *인덱스를 선택합니다*","sub":"","items":0}
+{"t":"art","name":"balance","icon":"database","extras":[]}
+{"t":"notes","text":"주문 상태로 자주 조회하고 상태도 자주 바꾼다면 인덱스가 줄이는 조회 시간과 상태 변경에 더해지는 시간을 함께 살펴보십시오"}
+{"t":"end"}

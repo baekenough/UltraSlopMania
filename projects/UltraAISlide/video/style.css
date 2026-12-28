@@ -1,0 +1,117 @@
+/* The live UI is isolated in its own frame. This sheet only directs the film. */
+@import url("/lib/deck/player.css") layer(player);
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-display: block;
+  src: url("/vendor/pretendard/PretendardVariable.woff2") format("woff2");
+}
+:root {
+  --ratio: 1280 / 720;
+  --mint: #5cf2c0;
+  --matte: #0b0c10;
+  --white: #f6f8fc;
+  --grey: #b3bac8;
+}
+* { box-sizing: border-box; animation: none !important; transition: none !important; }
+html,body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--matte); }
+body {
+  color: var(--white);
+  font: 700 60px/1 "Pretendard Variable";
+  font-kerning: none;
+  font-synthesis: none;
+  font-feature-settings: "kern" 0, "liga" 0, "clig" 0, "calt" 0;
+  font-variant-numeric: normal;
+}
+#film, #picture, .scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#film { isolation: isolate; }
+#view { position: absolute; overflow: hidden; }
+#camera {
+  position: absolute; inset: 0 auto auto 0; width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  clip-path: inset(var(--source-crop));
+}
+#picture:empty { display: none; }
+.type {
+  position: absolute;
+  white-space: pre;
+  word-break: keep-all;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+.timer-value { text-align: right; font-variant-numeric: tabular-nums; }
+.logo { position: absolute; aspect-ratio: 56 / 48; }
+.wordmark { position: absolute; white-space: nowrap; font-weight: 800; letter-spacing: -.02em; line-height: 1.06; }
+.wordmark b { color: var(--mint); font-weight: inherit; margin-inline: .018em; }
+.logo svg, .slide svg, .slide .uas-slide { display: block; width: 100%; height: 100%; }
+.uas-slide text {
+  font-kerning: none;
+  font-synthesis: none;
+  font-feature-settings: "kern" 0, "liga" 0, "clig" 0, "calt" 0;
+  white-space: pre;
+}
+.slide {
+  position: absolute;
+  background: var(--matte);
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  backface-visibility: hidden;
+  border-radius: 0.7% / 1.25%;
+  box-shadow: 0 0 0 1.5px #ffffff30, 0 14px 46px #0007;
+}
+.scene { background: var(--matte); }
+.lens { perspective: 1600px; perspective-origin: 50% 54%; }
+.depth { position: absolute; inset: 0; transform-style: preserve-3d; }
+.stack .slide { box-shadow: 0 0 0 2px #ffffff38, 0 10px 26px #0007; }
+.line { position: absolute; border-radius: 6px; background: var(--mint); }
+.submit { position: absolute; width: 88px; height: 88px; color: var(--mint); }
+.slide.hero { box-shadow: 0 0 0 2px #ffffff24, 0 24px 60px #0009; }
+.slide.airborne { border-radius: 27px; box-shadow: 0 0 0 3px #ffffff30, 0 30px 85px #0006; }
+.flight { position:absolute; inset:0; }
+.audience {
+  position: absolute; width: 960px; height: 540px; border-radius: 7px; overflow: hidden;
+  box-shadow: 0 0 0 1.5px #ffffff30, 0 14px 46px #0007;
+}
+.audience .slide { border-radius: 0; box-shadow: none; }
+.file { position: absolute; aspect-ratio: 1032 / 720; }
+.file svg, .wireless svg { width: 100%; height: 100%; display:block; }
+.wireless { position: absolute; width: 106px; height: 106px; }
+
+/* Magnified extracts of the actual presenter pane. Retain the preview panes,
+   note and elapsed timer. No wall clock, connection claim or mock controls. */
+#film #presenter {
+  position: absolute; inset: 0; display: block; padding: 0;
+  background: var(--panel); letter-spacing: -.035em;
+}
+#presenter header { display: contents; }
+#presenter :is(.connection,.clock,button,#full-hint,#scroll-hint) { display: none; }
+#presenter .timer {
+  position: absolute; top: 79px; right: 118px; gap: 28px;
+  font-size: 54px; line-height: 1.1; font-weight: 700;
+}
+#presenter #timer {
+  margin: 0; font-size: 72px; font-weight: 800; letter-spacing: -.03em;
+  font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums;
+}
+#presenter .previews {
+  position: absolute; left: 120px; top: 211px; width: 1680px; height: 520px;
+  gap: 64px;
+}
+#presenter :is(.previews,.notes) { transform: translateY(var(--lift)); }
+#presenter .previews section { gap: 16px; }
+#presenter h2 { font-size: 54px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+#presenter .preview {
+  aspect-ratio: 16/9; width: 100%; height: auto; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 0 0 2px #ffffff2b;
+}
+#presenter .notes {
+  position: absolute; left: 120px; top: 795px; gap: 23px;
+  width: 1680px; height: auto;
+}
+#presenter .note-tools h2 { color: var(--accent); }
+#presenter #notes {
+  font-size: 64px; line-height: 1.2; font-weight: 700; white-space: pre;
+  letter-spacing: -.035em; overflow: visible;
+}
+#presenter + .type { color: var(--white); }
+

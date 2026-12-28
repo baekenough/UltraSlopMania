@@ -1,0 +1,64 @@
+{"t":"deck","title":"아버지, 고맙습니다","theme":"plum","footer":"","count":10,"topic":"30년 일하고 퇴직하는 아버지께 딸이 드리는 감사 인사","lang":"ko"}
+{"t":"slide","n":1,"kind":"cover","title":"아버지, 퇴직을 축하드려요","tone":"dark","brief":""}
+{"t":"head","title":"아버지, 퇴직을 *축하드려요*","sub":"30년 동안 일해 오신 아버지, 고마워요","items":0}
+{"t":"art","name":"people","icon":"heart","extras":["house","sun"]}
+{"t":"notes","text":"아버지, 30년이면 달로는 360개월이에요\n그 긴 시간을 지나 오늘을 맞은 아버지께 딸로서 인사드리고 싶었어요"}
+{"t":"end"}
+{"t":"slide","n":2,"kind":"statement","title":"감사 인사를 드리고 함께할 일도 여쭐게요","tone":"accent","brief":""}
+{"t":"head","title":"감사 인사를 드리고 *함께할 일*도 여쭐게요","sub":"","items":0}
+{"t":"art","name":"emblem","icon":"heart","extras":[]}
+{"t":"notes","text":"아버지, 먼저 고맙다는 말씀부터 드릴게요\n그다음에는 퇴직 후 첫날과 저와 함께할 일을 이야기하고 싶어요"}
+{"t":"end"}
+{"t":"slide","n":3,"kind":"equation","title":"일하신 시간은 360개월이에요","tone":"dark","brief":"30년에 12개월을 곱함"}
+{"t":"head","title":"아버지가 일하신 시간은 *360개월*이에요","sub":"","items":3}
+{"t":"term","op":"","value":"30","unit":"년","label":"근속 기간","accent":false}
+{"t":"term","op":"×","value":"12","unit":"개월","label":"1년","accent":false}
+{"t":"term","op":"=","value":"360","unit":"개월","label":"일하신 시간","accent":true}
+{"t":"notes","text":"아버지, 그 긴 시간 동안 일해 주셔서 고마워요"}
+{"t":"end"}
+{"t":"slide","n":4,"kind":"flow","title":"출근을 마치신 아버지께 감사드려요","tone":"tint","brief":""}
+{"t":"head","title":"출근을 마치신 아버지께 *감사*드려요","sub":"","items":3}
+{"t":"node","icon":"clock","label":"30년간 일터로 향하셨어요","accent":false}
+{"t":"node","icon":"calendar","label":"이제 출근을 마치셨어요","accent":false}
+{"t":"node","icon":"heart","label":"딸인 제가 감사드려요","accent":true}
+{"t":"notes","text":"아버지, 퇴직하시는 때에 맞춰 이 말씀을 꼭 드리고 싶었어요\n오랜 일을 마치신 아버지께 제가 직접 고맙다고 말씀드려요"}
+{"t":"end"}
+{"t":"slide","n":5,"kind":"statement","title":"고맙다는 말을 제 목소리로 전하고 싶었어요","tone":"accent","brief":""}
+{"t":"head","title":"고맙다는 말을 *제 목소리로* 전하고 싶었어요","sub":"","items":0}
+{"t":"art","name":"clock","icon":"heart","extras":[]}
+{"t":"notes","text":"아버지의 퇴직을 축하한다는 말만으로 끝내고 싶지 않았어요\n아버지, 오래 일해 주셔서 정말 고마워요"}
+{"t":"end"}
+{"t":"slide","n":6,"kind":"compare","title":"출근하던 아침을 이제 자유롭게 써요","tone":"light","brief":""}
+{"t":"head","title":"출근하던 아침을 *이제 자유롭게* 써요","sub":"","items":2}
+{"t":"side","side":"left","title":"출근하던 아침","icon":"clock","mark":"dot","accent":false}
+{"t":"point","side":"left","text":"일터로 향해요"}
+{"t":"point","side":"left","text":"출근이 먼저예요"}
+{"t":"side","side":"right","title":"퇴직 후 아침","icon":"sun","mark":"check","accent":true}
+{"t":"point","side":"right","text":"갈 곳을 골라요"}
+{"t":"point","side":"right","text":"할 일을 정해요"}
+{"t":"notes","text":"아버지, 내일 아침에는 무엇을 하고 싶으세요?\n서두르지 말고 마음 가는 것부터 골라 보세요"}
+{"t":"end"}
+{"t":"slide","n":7,"kind":"timeline","title":"퇴직 후 첫날부터 천천히 쉬세요","tone":"tint","brief":""}
+{"t":"head","title":"퇴직 후 *첫날부터* 천천히 쉬세요","sub":"","items":3}
+{"t":"moment","label":"아침","desc":"알람 없이 편히 일어나세요","icon":"sun","accent":false}
+{"t":"moment","label":"낮","desc":"하고 싶은 일만 골라 하세요","icon":"heart","accent":true}
+{"t":"moment","label":"저녁","desc":"일찍 누워 푹 쉬셔도 돼요","icon":"moon","accent":false}
+{"t":"notes","text":"아버지, 첫날에는 아무 계획이 없어도 괜찮아요\n쉬다가 하고 싶은 일이 생기면 그때 천천히 해 보세요"}
+{"t":"end"}
+{"t":"slide","n":8,"kind":"steps","title":"아버지, 함께할 일을 하나씩 정해요","tone":"dark","brief":""}
+{"t":"head","title":"아버지, 함께할 일을 *하나씩* 정해요","sub":"","items":3}
+{"t":"step","icon":"heart","title":"할 일 고르기","desc":"아버지가 해 보고 싶은 일을 하나 골라요"}
+{"t":"step","icon":"calendar","title":"날짜 잡기","desc":"아버지가 편한 날을 같이 정해요"}
+{"t":"step","icon":"users","title":"준비 나누기","desc":"필요한 준비를 함께 적고 제가 맡을 것을 정해요"}
+{"t":"notes","text":"아버지, 산책이나 식사처럼 가벼운 일부터 골라도 좋아요\n아직 떠오르는 일이 없으면 나중에 말씀해 주셔도 괜찮아요"}
+{"t":"end"}
+{"t":"slide","n":9,"kind":"statement","title":"아버지의 이야기를 더 자주 들을게요","tone":"accent","brief":""}
+{"t":"head","title":"아버지의 이야기를 *더 자주* 들을게요","sub":"","items":0}
+{"t":"art","name":"calendar","icon":"heart","extras":[]}
+{"t":"notes","text":"아버지가 30년 동안 일하며 겪은 일이 궁금해요\n떠오르는 이야기부터 편하게 들려주세요"}
+{"t":"end"}
+{"t":"slide","n":10,"kind":"closing","title":"아버지, 늘 건강하시길 바라요","tone":"light","brief":""}
+{"t":"head","title":"아버지, 늘 *건강하시길* 바라요","sub":"","items":0}
+{"t":"art","name":"path","icon":"heart","extras":[]}
+{"t":"notes","text":"30년 동안 일하시느라 정말 고생 많으셨고 고마워요\n이제는 아버지 몸을 먼저 챙기셨으면 해요"}
+{"t":"end"}

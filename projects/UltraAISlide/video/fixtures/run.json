@@ -1,0 +1,11859 @@
+{
+  "version": 1,
+  "standIn": false,
+  "engine": "codex",
+  "topic": "신입사원 첫날, 이것만 알면 됩니다",
+  "count": 10,
+  "date": "2026-12-28T10:55:39.678Z",
+  "doneMs": 9540,
+  "pieces": [
+    {
+      "ms": 2076,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 2077,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 2077,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2077,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "deck"
+    },
+    {
+      "ms": 2077,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 2077,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "입"
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "원"
+    },
+    {
+      "ms": 2207,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 첫"
+    },
+    {
+      "ms": 2208,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "날"
+    },
+    {
+      "ms": 2209,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 2209,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 2209,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 일을"
+    },
+    {
+      "ms": 2209,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 안내"
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "theme"
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "har"
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "bor"
+    },
+    {
+      "ms": 2403,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 2404,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "count"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "10"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "voice"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "온"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 2511,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "딩"
+    },
+    {
+      "ms": 2622,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 2622,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "→"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "입"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "원"
+    },
+    {
+      "ms": 2623,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 2742,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "1"
+    },
+    {
+      "ms": 2850,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 2850,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 2850,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "cover"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "첫"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "날"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에서"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 2852,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 3046,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 준비"
+    },
+    {
+      "ms": 3046,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 3046,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 합니다"
+    },
+    {
+      "ms": 3046,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 3049,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 3049,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 3049,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3049,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 3194,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "2"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "timeline"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "오늘"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 일정"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 3202,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 3373,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 3374,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 3374,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 3374,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 3376,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 3376,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 3376,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3376,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "flow"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3488,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "별"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 누구"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 3599,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 3776,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 3776,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3777,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "4"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "steps"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 3884,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 계"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 로그인"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 4029,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4121,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "5"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "compare"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4139,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "메"
+    },
+    {
+      "ms": 4245,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 4245,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 4245,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 4245,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 이메일"
+    },
+    {
+      "ms": 4245,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 4280,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4280,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "첫"
+    },
+    {
+      "ms": 4280,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "날"
+    },
+    {
+      "ms": 4280,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 4280,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 4404,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "팀"
+    },
+    {
+      "ms": 4404,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "에서"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 준비"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 합니다"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "sub"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 계"
+    },
+    {
+      "ms": 4405,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 4431,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 쓰"
+    },
+    {
+      "ms": 4431,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "임"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 구"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "분"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 4432,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4529,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "6"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4530,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "check"
+    },
+    {
+      "ms": 4573,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 4573,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 로그인"
+    },
+    {
+      "ms": 4573,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "하고"
+    },
+    {
+      "ms": 4574,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 4574,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 연락"
+    },
+    {
+      "ms": 4574,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 채"
+    },
+    {
+      "ms": 4574,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "널"
+    },
+    {
+      "ms": 4574,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "list"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 4647,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 보"
+    },
+    {
+      "ms": 4657,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4658,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4718,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 들어"
+    },
+    {
+      "ms": 4718,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "갑"
+    },
+    {
+      "ms": 4718,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "니다"
+    },
+    {
+      "ms": 4719,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4719,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 4719,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 4719,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "0"
+    },
+    {
+      "ms": 4719,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 4766,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "오늘"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 4767,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "안"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 필요한"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 규"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "칙"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 4796,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "art"
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "name"
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4829,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "desk"
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4868,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4922,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 4923,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4923,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4924,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4924,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 4924,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4924,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 4924,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "users"
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "extras"
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":[\""
+    },
+    {
+      "ms": 4944,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "key"
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4948,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 4958,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 4958,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 4958,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 4958,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 4958,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 4959,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 4959,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 4959,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 5030,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "7"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "dialog"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "첫"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 업무"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 마"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "감"
+    },
+    {
+      "ms": 5032,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 5052,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\"]}\n"
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "로그"
+    },
+    {
+      "ms": 5055,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "인이"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "moment"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "출"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 5066,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 직"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "별"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "누"
+    },
+    {
+      "ms": 5072,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "구"
+    },
+    {
+      "ms": 5176,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5176,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 5176,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 5176,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 계"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 로그인"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 5180,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 안"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 되"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "거나"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 채"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "널"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 5190,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 들어"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "갈"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 수"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 없"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "으면"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 제"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "게"
+    },
+    {
+      "ms": 5191,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 말씀"
+    },
+    {
+      "ms": 5224,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 결과"
+    },
+    {
+      "ms": 5224,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "물을"
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5225,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "후"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "첫"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 만"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "남"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 5246,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 시작"
+    },
+    {
+      "ms": 5296,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 5296,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 5296,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 5296,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "node"
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5298,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "users"
+    },
+    {
+      "ms": 5313,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "해"
+    },
+    {
+      "ms": 5318,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 5318,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 5320,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "link"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5321,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "접"
+    },
+    {
+      "ms": 5324,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": " 주"
+    },
+    {
+      "ms": 5324,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 5324,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5324,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 5325,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 5325,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "8"
+    },
+    {
+      "ms": 5325,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 5325,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 5325,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "statement"
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "막"
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "힌"
+    },
+    {
+      "ms": 5329,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 5346,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 5346,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5348,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5348,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5348,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5348,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 5348,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 5377,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 시"
+    },
+    {
+      "ms": 5377,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "각"
+    },
+    {
+      "ms": 5377,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "calendar"
+    },
+    {
+      "ms": 5378,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5410,
+      "stage": "slide",
+      "n": 1,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 5436,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5436,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 5436,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5436,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "업"
+    },
+    {
+      "ms": 5455,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 5455,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 우"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 혼"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 안"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "고"
+    },
+    {
+      "ms": 5463,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 있"
+    },
+    {
+      "ms": 5501,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "accent"
+    },
+    {
+      "ms": 5501,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 5501,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "true"
+    },
+    {
+      "ms": 5501,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "moment"
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5503,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "점"
+    },
+    {
+      "ms": 5511,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "속"
+    },
+    {
+      "ms": 5511,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 5511,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 5511,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5511,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 5513,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5518,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "입"
+    },
+    {
+      "ms": 5518,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 5518,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 안내"
+    },
+    {
+      "ms": 5518,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 5518,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 있는"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "선"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "순"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "위"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "는"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 리"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "더"
+    },
+    {
+      "ms": 5553,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 않습니다"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 5624,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "심"
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 전"
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "후"
+    },
+    {
+      "ms": 5642,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 일정"
+    },
+    {
+      "ms": 5652,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5661,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5681,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 묻"
+    },
+    {
+      "ms": 5681,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 5681,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "node"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 주소"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 접"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "속"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5682,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5683,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "phone"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "9"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "steps"
+    },
+    {
+      "ms": 5738,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "퇴"
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 전에"
+    },
+    {
+      "ms": 5739,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 내"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "key"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "계"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 시작"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 접"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 시"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "속"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "각"
+    },
+    {
+      "ms": 5787,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 5788,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 전"
+    },
+    {
+      "ms": 5788,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "산"
+    },
+    {
+      "ms": 5792,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 5792,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 5792,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 5792,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 5792,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 5823,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5823,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "메"
+    },
+    {
+      "ms": 5823,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 5824,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 5824,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5846,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5872,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 5872,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 5872,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 일을"
+    },
+    {
+      "ms": 5872,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 적"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "인"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "증"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 필요"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "화"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 5884,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 안내"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "clock"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "moment"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "후"
+    },
+    {
+      "ms": 5906,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 일정"
+    },
+    {
+      "ms": 5935,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 이메일"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "쓰"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "임"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 다"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "릅니다"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5936,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "sub"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 묻"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "node"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5973,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "calendar"
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "slide"
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 5990,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "n"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "안"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 6007,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 전"
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "안"
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "내"
+    },
+    {
+      "ms": 6014,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "받"
+    },
+    {
+      "ms": 6047,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 6047,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 따라"
+    },
+    {
+      "ms": 6047,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 인증"
+    },
+    {
+      "ms": 6047,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6047,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 마"
+    },
+    {
+      "ms": 6074,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6074,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "같"
+    },
+    {
+      "ms": 6074,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 동"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "료"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 바로"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 6075,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "10"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": ",\""
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "kind"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "closing"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "남"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 질문"
+    },
+    {
+      "ms": 6106,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 층"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 회"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "실"
+    },
+    {
+      "ms": 6127,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 이름"
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "label"
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "태"
+    },
+    {
+      "ms": 6139,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 등록"
+    },
+    {
+      "ms": 6169,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "칩니다"
+    },
+    {
+      "ms": 6169,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "key"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6170,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "접"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 필요한"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 규"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "칙"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6183,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 6227,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 6227,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 6227,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6227,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": " 전"
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 6237,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 인"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6266,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 묻"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "check"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6291,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "clock"
+    },
+    {
+      "ms": 6305,
+      "stage": "outline",
+      "n": 0,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 6334,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6334,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 6340,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 6340,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6340,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 6340,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6340,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "search"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "속"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 막"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "힐"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "류"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 문"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "구"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 적"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 6370,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6372,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 6420,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 땐"
+    },
+    {
+      "ms": 6434,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6435,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6435,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "표"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 메"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 안내"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 메시"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": ","
+    },
+    {
+      "ms": 6436,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 결정"
+    },
+    {
+      "ms": 6440,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 내용을"
+    },
+    {
+      "ms": 6440,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 남"
+    },
+    {
+      "ms": 6440,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "길"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "무"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 시간"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "출"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "퇴"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 6441,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 시간"
+    },
+    {
+      "ms": 6463,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 땐"
+    },
+    {
+      "ms": 6463,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 이메일"
+    },
+    {
+      "ms": 6463,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6463,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 쓰"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "담"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "당"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "자를"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 모"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "르면"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 리"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "더"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 누구"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6489,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "어"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 계"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 6521,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 알"
+    },
+    {
+      "ms": 6536,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6536,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 6536,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 6536,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "2"
+    },
+    {
+      "ms": 6536,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 6539,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6539,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 시"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "각"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "이나"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "가"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 다"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "르면"
+    },
+    {
+      "ms": 6554,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 제"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "첫"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 업무"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "마"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "감"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 기록"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 방법"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6583,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "left"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "어"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 되는"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 6608,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 6656,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "하십시오"
+    },
+    {
+      "ms": 6656,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6657,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6657,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6657,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6657,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 6657,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 6673,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "게"
+    },
+    {
+      "ms": 6673,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 어느"
+    },
+    {
+      "ms": 6673,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 쪽"
+    },
+    {
+      "ms": 6673,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 6673,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 맞"
+    },
+    {
+      "ms": 6678,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "립니다"
+    },
+    {
+      "ms": 6678,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6679,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 결과"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "물"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "sub"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "회의"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 자료"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 정"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "리를"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 맡"
+    },
+    {
+      "ms": 6691,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 6699,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "류"
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "했"
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "습니까"
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 알"
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "?\""
+    },
+    {
+      "ms": 6700,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 6701,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6701,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6701,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6701,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "check"
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "메"
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6743,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "users"
+    },
+    {
+      "ms": 6745,
+      "stage": "slide",
+      "n": 3,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6792,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6805,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 상황"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "는"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "어"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "calendar"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 6811,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "휴"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "가"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 신청"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "휴"
+    },
+    {
+      "ms": 6812,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "가는"
+    },
+    {
+      "ms": 6835,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6835,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "mark"
+    },
+    {
+      "ms": 6835,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6835,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "dot"
+    },
+    {
+      "ms": 6835,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 막"
+    },
+    {
+      "ms": 6837,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "히"
+    },
+    {
+      "ms": 6841,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 6841,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 6841,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "혼"
+    },
+    {
+      "ms": 6841,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 6841,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 고민"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "릴"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 비"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "밀번호"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "나"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 인증"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 코"
+    },
+    {
+      "ms": 6858,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "드는"
+    },
+    {
+      "ms": 6891,
+      "stage": "slide",
+      "n": 2,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "입니다"
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 6925,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 6926,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6926,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 어디"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "에서"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 신청"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "point"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "합"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6930,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "left"
+    },
+    {
+      "ms": 6931,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 6931,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 6931,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6931,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "회의"
+    },
+    {
+      "ms": 6931,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "실"
+    },
+    {
+      "ms": 6937,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 6937,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 6937,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": " 마"
+    },
+    {
+      "ms": 6941,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 6942,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 6974,
+      "stage": "slide",
+      "n": 4,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "say"
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "who"
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "입"
+    },
+    {
+      "ms": 7023,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "하지"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 말"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "고"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 도움"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 요청"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "하십시오"
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7050,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "sub"
+    },
+    {
+      "ms": 7081,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "니까"
+    },
+    {
+      "ms": 7081,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "?\""
+    },
+    {
+      "ms": 7081,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "check"
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7082,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "folder"
+    },
+    {
+      "ms": 7085,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7108,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 묻"
+    },
+    {
+      "ms": 7108,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 7108,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7109,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7109,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7109,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7140,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "원"
+    },
+    {
+      "ms": 7140,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7140,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7140,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "left"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "언"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "제"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "까지"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 어떤"
+    },
+    {
+      "ms": 7141,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 형"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "예"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 들어"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 문"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "서"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "가"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 열"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "리지"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 않"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "으면"
+    },
+    {
+      "ms": 7154,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 접근"
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7184,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "point"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "left"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "도"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "착"
+    },
+    {
+      "ms": 7194,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "자료"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 공유"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "내"
+    },
+    {
+      "ms": 7229,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 문"
+    },
+    {
+      "ms": 7250,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "식"
+    },
+    {
+      "ms": 7250,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "으로"
+    },
+    {
+      "ms": 7250,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 정"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 권"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "한"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "해"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 달"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "라고"
+    },
+    {
+      "ms": 7291,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 하"
+    },
+    {
+      "ms": 7326,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 알"
+    },
+    {
+      "ms": 7326,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "립니다"
+    },
+    {
+      "ms": 7326,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7327,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7327,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7327,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7327,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "서를"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 외"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "부"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 7345,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "도"
+    },
+    {
+      "ms": 7366,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "리"
+    },
+    {
+      "ms": 7366,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "하면"
+    },
+    {
+      "ms": 7373,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 될"
+    },
+    {
+      "ms": 7373,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "까요"
+    },
+    {
+      "ms": 7373,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "?\""
+    },
+    {
+      "ms": 7373,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7375,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7375,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "남"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 질문"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 7380,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "온"
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "right"
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7435,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "0"
+    },
+    {
+      "ms": 7457,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7459,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7459,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "say"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "who"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "팀"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "원"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "right"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7477,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "회의"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "딩"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 담당"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "자"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "에게"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "head"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 7494,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7495,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7495,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 7495,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 7495,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "1"
+    },
+    {
+      "ms": 7505,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 됩"
+    },
+    {
+      "ms": 7505,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "니까"
+    },
+    {
+      "ms": 7505,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "?\""
+    },
+    {
+      "ms": 7505,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "답"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 7506,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 분"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "메일"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "mail"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "mark"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "dot"
+    },
+    {
+      "ms": 7545,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7578,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7578,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "art"
+    },
+    {
+      "ms": 7578,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "name"
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "stack"
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "users"
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7579,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "퇴"
+    },
+    {
+      "ms": 7646,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "art"
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "name"
+    },
+    {
+      "ms": 7652,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7673,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "명"
+    },
+    {
+      "ms": 7673,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "하지"
+    },
+    {
+      "ms": 7673,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 않은"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "point"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "right"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "확"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 전에"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " *"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "내"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 7709,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 7710,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "*"
+    },
+    {
+      "ms": 7712,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "도"
+    },
+    {
+      "ms": 7713,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "움을"
+    },
+    {
+      "ms": 7714,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 요청"
+    },
+    {
+      "ms": 7714,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 7714,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 7714,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "는"
+    },
+    {
+      "ms": 7714,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 어디"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 항"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "목"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "은"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 해당"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 안내"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "에서"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "한"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 뒤"
+    },
+    {
+      "ms": 7718,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": " 처리"
+    },
+    {
+      "ms": 7756,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "하십시오"
+    },
+    {
+      "ms": 7756,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7758,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7758,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7763,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "phone"
+    },
+    {
+      "ms": 7763,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7763,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 7764,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7764,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "mail"
+    },
+    {
+      "ms": 7764,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7765,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7765,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7765,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7765,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 7765,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 7794,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "정을"
+    },
+    {
+      "ms": 7802,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 보"
+    },
+    {
+      "ms": 7807,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7807,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 적"
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "items"
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":"
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "3"
+    },
+    {
+      "ms": 7813,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 7830,
+      "stage": "slide",
+      "n": 6,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "서"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 막"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "혔"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 전"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "고"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "까지"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 무엇"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 결정"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "item"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 사항"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 해"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 일을"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 문"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "질"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "문"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 예"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "시"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "내"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 7878,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 출"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "서"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 정"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "리"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "해"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 주세요"
+    },
+    {
+      "ms": 7885,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7886,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7910,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "냅니다"
+    },
+    {
+      "ms": 7910,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 7911,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "point"
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "right"
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7919,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "합"
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "say"
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "who"
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 7933,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "입"
+    },
+    {
+      "ms": 7942,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 7942,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "arrow"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "-right"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 7946,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "근"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "하면"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 어디"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 가"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 봤"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "는"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 함께"
+    },
+    {
+      "ms": 8004,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 알려"
+    },
+    {
+      "ms": 8033,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 8033,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 내용을"
+    },
+    {
+      "ms": 8046,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "사"
+    },
+    {
+      "ms": 8050,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "원"
+    },
+    {
+      "ms": 8102,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "side"
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "left"
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "회의"
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 전에"
+    },
+    {
+      "ms": 8106,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 볼"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "어서"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "하"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "던"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 일이"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 남"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "았다"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 다음"
+    },
+    {
+      "ms": 8115,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 행동"
+    },
+    {
+      "ms": 8163,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 남"
+    },
+    {
+      "ms": 8163,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "깁"
+    },
+    {
+      "ms": 8163,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "니다"
+    },
+    {
+      "ms": 8163,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "메"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": " 주"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 8164,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8165,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8165,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8165,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8165,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 8165,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 수"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 있게"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 문"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "서"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 링크"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 8198,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 드"
+    },
+    {
+      "ms": 8220,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 됩"
+    },
+    {
+      "ms": 8220,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "니까"
+    },
+    {
+      "ms": 8220,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "?\""
+    },
+    {
+      "ms": 8220,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "}\n"
+    },
+    {
+      "ms": 8221,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8221,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8221,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "금"
+    },
+    {
+      "ms": 8222,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 떠"
+    },
+    {
+      "ms": 8226,
+      "stage": "slide",
+      "n": 8,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 8296,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 8296,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 적"
+    },
+    {
+      "ms": 8296,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 8296,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8297,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8297,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8297,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8297,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 8303,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "릴"
+    },
+    {
+      "ms": 8303,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "게"
+    },
+    {
+      "ms": 8303,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "요"
+    },
+    {
+      "ms": 8303,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "마"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "감"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 8304,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 다른"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "신"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "에서"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 일정"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 바"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "뀌"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "었다"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 확"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "정"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "된"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 시간"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "과"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "르"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 않아"
+    },
+    {
+      "ms": 8334,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "도"
+    },
+    {
+      "ms": 8336,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 나"
+    },
+    {
+      "ms": 8336,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "중"
+    },
+    {
+      "ms": 8336,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 8336,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 생각"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "calendar"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "먼"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 일"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8433,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "오"
+    },
+    {
+      "ms": 8437,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 업무"
+    },
+    {
+      "ms": 8437,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "와"
+    },
+    {
+      "ms": 8437,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 겹"
+    },
+    {
+      "ms": 8438,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "치"
+    },
+    {
+      "ms": 8438,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8438,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 어느"
+    },
+    {
+      "ms": 8457,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "나"
+    },
+    {
+      "ms": 8469,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8482,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 제"
+    },
+    {
+      "ms": 8482,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "게"
+    },
+    {
+      "ms": 8482,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 8482,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": " 주"
+    },
+    {
+      "ms": 8492,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 8492,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 8494,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 장소"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "를"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 이메일"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "로"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": " 보내"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 8512,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8513,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8513,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8513,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8513,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 8513,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 8568,
+      "stage": "slide",
+      "n": 10,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 8573,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "전"
+    },
+    {
+      "ms": 8573,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 마"
+    },
+    {
+      "ms": 8574,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "감"
+    },
+    {
+      "ms": 8574,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "이"
+    },
+    {
+      "ms": 8574,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 있다"
+    },
+    {
+      "ms": 8574,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 8574,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 목록"
+    },
+    {
+      "ms": 8576,
+      "stage": "slide",
+      "n": 5,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 8621,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 쪽"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "을"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 먼저"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "지"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": " 물"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "어"
+    },
+    {
+      "ms": 8622,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "보"
+    },
+    {
+      "ms": 8635,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "십시오"
+    },
+    {
+      "ms": 8635,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8636,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8636,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8636,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8636,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 8636,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 맨"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 위"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 적"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "습니다"
+    },
+    {
+      "ms": 8730,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "step"
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "icon"
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8731,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "users"
+    },
+    {
+      "ms": 8763,
+      "stage": "slide",
+      "n": 7,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "title"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "순"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "서"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "가"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 모"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "호"
+    },
+    {
+      "ms": 8865,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "할"
+    },
+    {
+      "ms": 9037,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 때"
+    },
+    {
+      "ms": 9037,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 9037,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "desc"
+    },
+    {
+      "ms": 9037,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 9041,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "먼"
+    },
+    {
+      "ms": 9041,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "저"
+    },
+    {
+      "ms": 9041,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 할"
+    },
+    {
+      "ms": 9041,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 일이"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 헷"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "갈"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "리"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "면"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 팀"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "에"
+    },
+    {
+      "ms": 9166,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 확인"
+    },
+    {
+      "ms": 9278,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "합니다"
+    },
+    {
+      "ms": 9278,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "notes"
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\",\""
+    },
+    {
+      "ms": 9279,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "text"
+    },
+    {
+      "ms": 9401,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 9401,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "내"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "일"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 아"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "침"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "에는"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 목록"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "의"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 첫"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 항"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "목"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "부터"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": " 시작"
+    },
+    {
+      "ms": 9402,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "하십시오"
+    },
+    {
+      "ms": 9500,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\"}\n"
+    },
+    {
+      "ms": 9501,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "{\""
+    },
+    {
+      "ms": 9501,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "t"
+    },
+    {
+      "ms": 9501,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\":\""
+    },
+    {
+      "ms": 9501,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "end"
+    },
+    {
+      "ms": 9501,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "\"}"
+    },
+    {
+      "ms": 9539,
+      "stage": "slide",
+      "n": 9,
+      "attempt": 1,
+      "text": "",
+      "end": true
+    }
+  ]
+}
