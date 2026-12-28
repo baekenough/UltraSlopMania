@@ -1,0 +1,141 @@
+<!-- omcustom:start -->
+# AI 에이전트 시스템
+
+oh-my-customcode로 구동됩니다.
+
+---
+## 모든 응답 전 반드시 확인
+
+에이전트 헤더(R007)·도구 접두사(R008)·병렬 실행(R009)·위임(R010: 오케스트레이터 파일 수정 금지)은 협상 불가이며, 위반은 즉시 수정합니다. 외부 프로젝트와 간단한 질문을 포함한 모든 상황에 적용됩니다. 압축 뒤에는 이 CLAUDE.md를 다시 읽고 첫 응답부터 헤더를 붙이며, 이전 컨텍스트 요약은 이 규칙을 대체하지 않습니다.
+
+---
+
+## 전역 규칙 (필수 준수)와 규칙 로딩
+
+규칙은 `.claude/rules/`에 있고 파일명 접두사(MUST·SHOULD·MAY)가 강도입니다. 상시 로드는 14개(R000–R005, R007–R011, R013, R015, R020)이고, 아래 9개는 `paths:` frontmatter가 있는 조건부 규칙입니다(oh-my-customcode 배포분 기준이며 프로젝트가 추가한 규칙은 세지 않습니다). 조건부 규칙은 세션 시작 시 로드되지 않고, glob과 일치하는 파일을 Read·Write할 때 그 에이전트 컨텍스트에만 로드됩니다(CC 2.1.325 실측). 압축 뒤에는 다시 로드되지 않을 수 있으므로, 필요하면 해당 규칙 파일을 다시 Read합니다.
+
+| ID | 핵심 규범 (1줄) | 로드 조건 |
+|----|----------------|-----------|
+| R006 | 에이전트·스킬·훅·output-style 생성·수정 시 설계 규칙(frontmatter, 관심사 분리)을 적용합니다. | agents·skills·hooks·output-styles 하위 파일 |
+| R012 | 상태줄·설정·훅 배선 편집 시 적용합니다. | statusline.sh, settings*.json, hooks.json |
+| R016 | 위반 지적 시 규칙 갱신 → 커밋 → 원작업을 계속합니다. 지적받으면 `MUST-continuous-improvement.md`를 Read합니다. | rules/**, CLAUDE.md (대화 트리거라 파일 접근만으로는 불충분) |
+| R017 | 모든 push는 변경 경로와 무관하게, push할 깨끗한 커밋 HEAD에서 실행한 전체 `mgr-sauron:watch` PASS 뒤에만 합니다. agents·skills·guides·rules 변경은 커밋 전에도 통과가 필수입니다. | agents, skills, rules, hooks, guides, wiki, templates, CLAUDE.md |
+| R018 | `TeamCreate`가 도구 목록에 있으면 `MUST-agent-teams.md`를 Read합니다. `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`까지 충족할 때만 활성이며, 그때 적격 작업에 필수입니다. 아니면 R009/R010을 따릅니다. | 그 파일 자신을 읽을 때만 |
+| R019 | 라우팅 확신도가 90% 미만일 때 `wiki/index.yaml`을 조회합니다(advisory). Skill 호출이 로드하는지는 미실측이라 필요하면 Read합니다. | 라우팅 스킬 4종, intent-detection, wiki/index.yaml |
+| R021 | 규칙 강제는 advisory가 기본이며 훅 경고는 실행을 막지 않습니다. `hooks.json`을 고치면 `bun run sync:hooks`로 settings를 재생성합니다. 차단 훅 승격에는 위반율 실측·사용자 승인·롤백 계획이 필요합니다. | `.claude/hooks/**`와 `.claude/settings.json`(각각 `templates/` 사본 포함), `.claude/settings.local.json` |
+| R022 | 에이전트·스킬·룰·가이드 변경 시 wiki 페이지 갱신과 매니페스트 재시딩을 합니다. | wiki, agents, skills, rules, guides |
+| R023 | 검증은 결정론적 Tier 1부터 비용 순서로 올립니다. | hooks, scripts, tests, .github, skills, src |
+
+이벤트 팩 2개는 훅 `context-pack-injector.sh`가 도구 실행 직전(PreToolUse)에 세션·에이전트당 1회 주입하며, 압축 뒤 다시 주입됩니다. `OMCUSTOM_CONTEXT_PACKS=off`로 끕니다.
+- `.claude/contexts/delegation.md`: Agent·Task·SendMessage 호출
+- `.claude/contexts/commit-release.md`: `git commit`·`git push`, `gh pr create`·`gh pr merge`, `gh release`, `npm publish`
+
+## 커맨드
+
+<!-- METADATA (command catalog, advisory only — use /omcustom:lists for the live full list):
+| 커맨드 | 설명 |
+|--------|------|
+| `/omcustom:analysis` | 프로젝트 분석 및 자동 커스터마이징 |
+| `/omcustom:create-agent` | 새 에이전트 생성 |
+| `/omcustom:update-docs` | 프로젝트 구조와 문서 동기화 |
+| `/omcustom:update-external` | 외부 소스에서 에이전트 업데이트 |
+| `/omcustom:audit-agents` | 에이전트 의존성 감사 |
+| `/omcustom:fix-refs` | 깨진 참조 수정 |
+| `/omcustom-takeover` | 기존 에이전트/스킬에서 canonical spec 추출 |
+| `/dev-review` | 코드 베스트 프랙티스 리뷰 |
+| `/dev-refactor` | 코드 리팩토링 |
+| `/omcustom:monitoring-setup` | OTel 콘솔 모니터링 활성화/비활성화 |
+| `/omcustom:npm-publish` | npm 레지스트리에 패키지 배포 |
+| `/omcustom:npm-version` | 시맨틱 버전 관리 |
+| `/omcustom:npm-audit` | 의존성 감사 |
+| `/omcustom-release-notes` | 릴리즈 노트 생성 (git 히스토리 기반) |
+| `/codex-exec` | Codex CLI 프롬프트 실행 |
+| `/optimize-analyze` | 번들 및 성능 분석 |
+| `/optimize-bundle` | 번들 크기 최적화 |
+| `/optimize-report` | 최적화 리포트 생성 |
+| `/research` | 10-team 병렬 딥 분석 및 교차 검증 |
+| `/deep-plan` | 연구 검증 기반 계획 수립 (research → plan → verify) |
+| `/omcustom:sauron-watch` | 전체 R017 검증 |
+| `/structured-dev-cycle` | 6단계 구조적 개발 사이클 (Plan → Verify → Implement → Verify → Compound → Done) |
+| `/omcustom:lists` | 모든 사용 가능한 커맨드 표시 |
+| `/omcustom:status` | 시스템 상태 표시 |
+| `/omcustom:help` | 도움말 표시 |
+-->
+
+전체 커맨드 목록(60개 이상)은 `/omcustom:lists`로 봅니다.
+
+## 프로젝트 구조
+
+```
+.claude/agents/    # 서브에이전트 정의 (49 파일)
+.claude/skills/    # 스킬 (108 디렉토리)
+.claude/rules/     # 규칙, hooks/ 훅, contexts/ 컨텍스트 팩
+guides/            # 레퍼런스 문서 (56 토픽)
+```
+
+## 오케스트레이션
+
+유일한 오케스트레이터인 메인 대화가 라우팅 스킬(secretary·dev-lead·de-lead·qa-lead-routing)로 위임하고, 맞는 전문가가 없으면 mgr-creator로 생성합니다(R010). 스킬(소스)과 에이전트(빌드 결과물)는 분리합니다(R006).
+
+<!-- METADATA (agent roster by type, advisory only — see .claude/agents/ for the live full catalog):
+| 타입 | 수량 | 에이전트 |
+|------|------|----------|
+| SW Engineer/Language | 6 | lang-golang-expert, lang-python-expert, lang-rust-expert, lang-kotlin-expert, lang-typescript-expert, lang-java-expert |
+| SW Engineer/Backend | 6 | be-fastapi-expert, be-springboot-expert, be-go-backend-expert, be-express-expert, be-nestjs-expert, be-django-expert |
+| SW Engineer/Frontend | 5 | fe-vercel-agent, fe-vuejs-agent, fe-svelte-agent, fe-flutter-agent, fe-design-expert |
+| SW Engineer/Tooling | 4 | tool-npm-expert, tool-optimizer, tool-bun-expert, slack-cli-expert |
+| DE Engineer | 6 | de-airflow-expert, de-dbt-expert, de-spark-expert, de-kafka-expert, de-snowflake-expert, de-pipeline-expert |
+| SW Engineer/Database | 4 | db-supabase-expert, db-postgres-expert, db-redis-expert, db-alembic-expert |
+| Security | 1 | sec-codeql-expert |
+| SW Architect | 2 | arch-documenter, arch-speckit-agent |
+| Infra Engineer | 2 | infra-docker-expert, infra-aws-expert |
+| QA Team | 3 | qa-planner, qa-writer, qa-engineer |
+| Manager | 6 | mgr-creator, mgr-updater, mgr-supplier, mgr-gitnerd, mgr-sauron, mgr-claude-code-bible |
+| System | 4 | sys-memory-keeper, sys-naggy, tracker-checkpoint, wiki-curator |
+| **총계** | **49** | |
+-->
+
+## 외부 의존성
+
+필수 플러그인 5종과 설치 명령어는 아래 HTML 주석에 있습니다(Read로 확인).
+
+<!-- METADATA (plugin/MCP catalog + install commands, advisory only — one-time setup, not needed every session):
+
+### 필수 플러그인
+
+`/plugin install <이름>`으로 설치:
+
+| 플러그인 | 소스 | 용도 |
+|----------|------|------|
+| superpowers | claude-plugins-official | TDD, 디버깅, 협업 패턴 |
+| superpowers-developing-for-claude-code | superpowers-marketplace | Claude Code 개발 문서 |
+| elements-of-style | superpowers-marketplace | 글쓰기 명확성 가이드라인 |
+| obsidian-skills | - | 옵시디언 마크다운 지원 |
+| context7 | claude-plugins-official | 라이브러리 문서 조회 |
+
+### 설치 명령어
+
+```bash
+# 마켓플레이스 추가
+/plugin marketplace add obra/superpowers-marketplace
+
+# 플러그인 설치
+/plugin install superpowers
+/plugin install superpowers-developing-for-claude-code
+/plugin install elements-of-style
+```
+-->
+
+
+## Git 워크플로우 (반드시 준수)
+
+| 브랜치 | 용도 |
+|--------|------|
+| `main` | 메인 트렁크 (기본) |
+
+**핵심 규칙:**
+- `main`에 직접 커밋하거나 단기 브랜치 사용
+- 브랜치는 단기 유지 (1-2일 내 머지)
+- Conventional commits 사용: `feat:`, `fix:`, `docs:`, `chore:`
+
+<!-- omcustom:end -->

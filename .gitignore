@@ -1,0 +1,46 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+!**/vendor/**/dist/
+!**/vendor/**/build/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated decks and exports
+projects/*/out/
+
+# Per-user harness state
+.claude/settings.local.json
+.claude/outputs/
+.claude/agent-memory-local/
+.claude-pipeline-*

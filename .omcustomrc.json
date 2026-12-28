@@ -1,0 +1,46 @@
+{
+  "configVersion": 1,
+  "version": "2.0.49",
+  "language": "ko",
+  "installedAt": "2026-12-28T06:50:40.275Z",
+  "lastUpdated": "2026-12-28T07:00:26.905Z",
+  "installedComponents": [
+    "rules",
+    "agents",
+    "skills",
+    "guides",
+    "hooks",
+    "contexts",
+    "entry-md"
+  ],
+  "componentVersions": {
+    "rules": "2.0.49",
+    "agents": "2.0.49",
+    "skills": "2.0.49",
+    "guides": "2.0.49",
+    "hooks": "2.0.49",
+    "contexts": "2.0.49"
+  },
+  "preferences": {
+    "logLevel": "info",
+    "colors": true,
+    "showProgress": true,
+    "confirmPrompts": true,
+    "autoBackup": true,
+    "autoRegisterHooks": true
+  },
+  "sourceRepo": "https://github.com/baekenough/oh-my-customcode",
+  "autoUpdate": {
+    "enabled": false,
+    "checkIntervalHours": 24,
+    "autoApplyMinor": false
+  },
+  "preserveFiles": [
+    ".claude/settings.json",
+    ".claude/settings.local.json",
+    ".claude/agent-memory/",
+    ".claude/agent-memory-local/"
+  ],
+  "customComponents": [],
+  "teamMode": false
+}
