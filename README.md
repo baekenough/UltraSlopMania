@@ -1,0 +1,52 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="UltraSlopMania 로고 옆에서 형광 잉크를 흘리는 프린터가 눈이 세 개인 웃는 얼굴을 인쇄합니다.">
+  </picture>
+</p>
+
+**세 번째 눈은 일부러 그렸습니다.**<br>
+UltraSlopMania는 AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 찾는 작은 실험들의 모음입니다.
+
+> [!IMPORTANT]
+> LLM이나 코딩 에이전트로 이 저장소를 살펴보실 때는 에이전트가 [FOR-AGENT.md](./FOR-AGENT.md)를 먼저 읽도록 해 주십시오.
+
+## 프로젝트
+
+<table>
+<tr>
+<td width="100%">
+
+<img src="./assets/readme/ultra-ai-slide.svg" width="100%" alt="프로젝트 01의 구상도에서 주제 한 줄이 슬라이드 여러 장을 거쳐 HTML 파일 하나로 이어집니다.">
+
+### 01 [UltraAISlide](./projects/UltraAISlide/) (개발 중, 미출시)
+
+Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드는 스킬을 개발하고 있습니다.
+
+- **로컬 웹 앱**에서 여러 AI 에이전트가 동시에 슬라이드를 만드는 과정을 실시간으로 보여 줄 예정입니다.
+- **HTML 파일 하나**에 CSS, JS, 글꼴을 담아 어느 PC에서나 인터넷 없이 발표할 수 있도록 설계 중입니다.
+- **PPTX와 PDF**로도 내보낼 수 있게 할 계획입니다.
+
+</td>
+</tr>
+</table>
+
+## 프로젝트 구조
+
+`projects/` 아래에 프로젝트마다 폴더를 하나씩 두고 서로 파일을 공유하지 않습니다.
+예를 들어 UltraAISlide의 [인터페이스 명세](./projects/UltraAISlide/docs/CONTRACT.md)는 프로젝트 안의 `docs/`에 있습니다.
+
+```text
+projects/
+└── UltraAISlide/
+    └── docs/       설계 문서
+```
+
+저장소 루트의 `.claude/`와 `guides/`에는 개발을 돕는 에이전트의 설정과 지침이 있습니다.
+
+## 프로젝트 02 추가하기
+
+1. `projects/` 아래에 새 프로젝트 폴더를 만들고 코드와 문서를 넣으십시오.
+2. 01번 카드의 `<table>`을 복사해 바로 아래에 붙이고 번호를 02로 바꾸십시오.
+3. 새 카드의 이름, 링크, 상태, 소개와 그림을 수정하십시오.

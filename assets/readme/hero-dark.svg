@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="460" viewBox="0 0 1280 460" role="img" aria-labelledby="title desc">
+  <title id="title">UltraSlopMania</title>
+  <desc id="desc">형광 잉크를 흘리는 주황색 프린터가 눈이 세 개인 웃는 얼굴을 인쇄합니다.</desc>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16">
+      <path fill="#251a45" d="M8 5a3 3 0 1 0 .01 0Z M0 -3a3 3 0 1 0 .01 0Z M16 -3a3 3 0 1 0 .01 0Z M0 13a3 3 0 1 0 .01 0Z M16 13a3 3 0 1 0 .01 0Z"/>
+    </pattern>
+    <path id="flash" d="M0 -38Q4 -5 32 0Q4 4 0 38Q-4 4 -32 0Q-4 -5 0 -38Z"/>
+    <path id="slop" fill-rule="evenodd" d="
+      M477 43H447V34Q447 26 439 26Q431 26 431 35Q431 42 440 47L458 57
+      Q479 69 479 92Q479 128 439 128Q400 128 400 95V84H431V94Q431 102 440 102
+      Q448 102 448 93Q448 86 439 81L421 71Q400 59 400 36Q400 -2 439 -2Q477 -2 477 32Z
+      M485 0H518V97H549V126H485Z
+      M554 38Q554 -2 594 -2Q634 -2 634 38V88Q634 128 594 128Q554 128 554 88Z
+      M586 36V90Q586 101 594 101Q602 101 602 90V36Q602 25 594 25Q586 25 586 36Z
+      M641 0H681Q718 0 718 37V49Q718 86 681 86H674V130Q674 140 664 140
+      Q654 140 654 132Q654 126 645 126H641Z
+      M674 27V59H678Q686 59 686 49V37Q686 27 678 27Z"/>
+  </defs>
+
+  <rect width="1280" height="460" rx="26" fill="#231f32"/>
+  <g fill="none" stroke="#9c8fc1" stroke-width="3">
+    <rect x="2" y="2" width="1276" height="456" rx="24"/>
+    <path d="M24 34H44M34 24V44M1236 34H1256M1246 24V44M24 426H44M34 416V436M1236 426H1256M1246 416V436"/>
+  </g>
+  <circle cx="1035" cy="228" r="184" fill="#9983fe"/>
+  <circle cx="1054" cy="236" r="185" fill="url(#dots)" opacity=".38"/>
+
+  <!-- ULTRA / MANIA -->
+  <g transform="translate(88 88) rotate(-4) skewX(-9)" fill="#fff5db">
+    <path fill-rule="evenodd" d="
+      M0 0H31V91Q31 101 38 101Q45 101 45 91V0H76V91Q76 128 38 128Q0 128 0 91Z
+      M82 0H114V97H144V126H82Z
+      M128 0H207V29H184V126H151V29H128Z
+      M212 0H252Q291 0 291 35V41Q291 61 274 68Q289 73 289 92V111L292 126H259
+      Q257 120 257 111V90Q257 80 248 80H244V126H212Z
+      M244 26V55H249Q258 55 258 46V35Q258 26 249 26Z
+      M296 126L317 0H366L386 126H352L350 106H331L329 126Z
+      M334 79H347L341 25Z"/>
+    <path transform="translate(0 6)" fill-rule="evenodd" d="
+      M0 286V144H52L66 213L80 144H132V286H94V213L79 286H52L37 213V286Z
+      M137 286L166 144H223L252 286H208L205 263H183L180 286Z
+      M187 233H201L194 174Z
+      M257 286V144H298L332 207V144H372V286H333L297 219V286Z
+      M380 144H421V286H380Z
+      M426 286L455 144H512L541 286H497L494 263H472L469 286Z
+      M476 233H490L483 174Z"/>
+
+    <!-- SLOP -->
+    <g fill="#14111f" stroke="#14111f" stroke-linejoin="round" stroke-width="17">
+      <use xlink:href="#slop" transform="translate(5 7)" stroke="#aa90ff"/>
+      <use xlink:href="#slop"/>
+    </g>
+    <use xlink:href="#slop" fill="#c0fa45"/>
+    <path d="M664 166Q674 177 674 184A10 10 0 0 1 654 184Q654 177 664 166Z"
+          fill="#c0fa45" stroke="#191621" stroke-width="7"/>
+    <path fill="#ff6847" d="M-5 319Q218 288 530 311L500 312L579 326Q342 313 -8 337L15 326Z"/>
+    <path fill="#ff6847" d="M555 286L591 195L618 195L589 286ZM603 286L661 207H692L643 286ZM657 286L703 246H735L702 286Z"/>
+    <path d="M-43 59H-12L-13 68ZM-62 81H-11L-11 90ZM-41 103H-7L-4 112Z"/>
+    <use xlink:href="#flash" transform="translate(728 152) scale(.75)"/>
+    <use xlink:href="#flash" transform="translate(751 193) scale(.36)"/>
+  </g>
+
+  <!-- 인쇄기 본체와 급지구 -->
+  <g transform="rotate(7 1025 226)" fill="#0c0913" stroke="#0c0913" stroke-width="9" stroke-linejoin="round">
+    <path d="M864 269L924 195H1187Q1210 195 1210 218V313Q1210 322 1202 330L1146 385
+             Q1137 394 1123 394H869Q851 394 851 376V289Q851 278 864 269Z"/>
+    <path fill="#c03932" d="M1116 252L1186 185Q1201 187 1201 204V299Q1201 310 1194 317L1137 373L1116 344Z"/>
+    <path fill="#ff9568" d="M848 260L908 191Q915 183 927 183H1181Q1192 183 1197 191L1133 267Z"/>
+    <path fill="#ff6847" d="M862 250H1120Q1142 250 1142 272V360Q1142 380 1120 380H862
+                            Q842 380 842 360V272Q842 250 862 250Z"/>
+    <path fill="none" stroke="#ffc395" stroke-width="6" stroke-linecap="round" d="M858 287V276Q858 266 869 266H949M961 266H968"/>
+    <path stroke-width="6" d="M902 224L922 201H1155L1134 224Z"/>
+    <path stroke-width="6" stroke-linecap="round" d="M1160 298L1184 272M1160 312L1184 286M1160 326L1184 300"/>
+    <circle cx="1109" cy="282" r="12" fill="#c0fa45" stroke-width="6"/>
+    <circle cx="1073" cy="282" r="8" stroke="none"/>
+    <rect x="869" y="304" width="245" height="47" rx="13" stroke="none"/>
+
+    <!-- 절취선이 있는 연속 용지 -->
+    <path d="M924 218Q950 157 877 66L899 75L913 60L936 71L952 54L976 66L994 52
+             L1017 62L1038 47L1060 58L1080 43L1102 53L1121 38
+             Q1174 117 1126 218Z" fill="#fffdf3"/>
+    <path d="M944 200L1127 180L1119 213H931Z" fill="#e4d5ff" stroke="none"/>
+    <path d="M918 86Q957 143 951 198M1107 66Q1136 129 1101 196"
+          fill="none" stroke-width="5" stroke-dasharray="6 8"/>
+    <path d="M920 218H1135" stroke-linecap="round"/>
+    <g transform="rotate(-9 1029 127)">
+      <g stroke="none">
+        <ellipse cx="986" cy="112" rx="12" ry="25"/>
+        <ellipse cx="1029" cy="108" rx="12" ry="25"/>
+        <ellipse cx="1072" cy="112" rx="12" ry="25"/>
+      </g>
+      <path d="M981 153Q1028 203 1077 153M974 158L987 147M1071 147L1084 158"
+            fill="none" stroke-linecap="round" stroke-width="8"/>
+    </g>
+
+    <!-- 잉크가 새는 배출구 -->
+    <path fill="#c0fa45" stroke-width="8" d="M885 340Q885 322 907 322H1083Q1098 322 1098 341
+      Q1098 353 1086 353H1064Q1044 353 1044 370V398Q1044 415 1028 415Q1012 415 1012 398V382
+      Q1012 371 1003 371Q995 371 995 381V389Q995 399 984 399Q973 399 973 389V367Q973 355 960 355
+      H942Q929 355 929 366V406Q929 424 912 424Q895 424 895 406V364Q895 356 890 352Q885 347 885 340Z"/>
+    <path d="M904 351Q904 338 917 338H936M907 370V392M1023 368Q1023 351 1036 346" stroke="#fffdf3"
+          stroke-width="6" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- 잉크 방울과 반짝임 -->
+  <g fill="#c0fa45" stroke="#17141e" stroke-width="7" stroke-linejoin="round">
+    <use xlink:href="#flash" transform="translate(1214 152) rotate(9) scale(1.1)"/>
+    <path d="M848 402Q816 432 804 414Q794 395 848 402Z"/>
+    <path d="M819 378Q788 383 789 370Q793 356 819 378Z" stroke-width="5"/>
+  </g>
+  <g fill="#fff5db">
+    <use xlink:href="#flash" transform="translate(1183 405) scale(.76)"/>
+    <use xlink:href="#flash" transform="translate(1216 375) scale(.33)"/>
+    <path d="M895 132L845 88L864 79ZM891 152L835 139L840 121ZM898 174L851 186L850 169Z"/>
+  </g>
+</svg>

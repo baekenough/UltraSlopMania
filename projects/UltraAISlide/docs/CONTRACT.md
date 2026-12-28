@@ -1,0 +1,1011 @@
+# UltraAISlide interface contract
+
+Contract version: 1. Status: fixed for the first implementation round.
+
+This document is the only shared interface between the parallel implementers. `QUALITY.md` next to it says how good the result must be. If code and contract disagree, the contract wins. If the contract is wrong or incomplete, report it; do not settle it privately with a local workaround.
+
+Words: **deck** = the whole presentation, **slide spec** = content without coordinates, **scene** = one laid-out slide with absolute coordinates, **run** = one deck generation inside a server process, **host mode** = the desktop agent in the chat writes the content and pushes it in.
+
+---
+
+## 1. Product rules that every module must respect
+
+1. The primary output is **one self-contained `.html` file**. It works from `file://`, with no network, on any PC, looking the same. PPTX and PDF are secondary.
+2. The stage is 1280x720 units, scaled to fit. Line breaks are decided at build time from font metrics. No browser text wrapping anywhere inside a slide.
+3. Pipeline: `NDJSON lines -> slide spec -> layout() -> scene -> { live UI, HTML deck, PPTX }`. The model never produces HTML, SVG or coordinates.
+4. No `npm install`, no build step, no download at run time. Plain Node ESM, **Node >= 20**. Only `node:` built-ins and files inside the skill folder may be imported.
+5. `build` works with nothing but Node and the skill folder: no server, port, home directory, state directory, engine or environment variable. It writes only the files named by its arguments. Claude Chat and Cowork run in a remote container whose 127.0.0.1 the user cannot reach, and Codex Desktop may refuse the server, so `build` must always be possible.
+6. The live web app is for local sessions (Claude Desktop Code tab, Codex Desktop). Port, engine, model and host mode are configurable. App bundle paths are private and may change: they are the last lookup step and may be absent.
+7. Host mode is a first-class path, not an error state.
+8. The skill finds its files through `import.meta.url`. It must work from any folder, through a symlink, and from a read-only location; it never writes into its own folder.
+9. User-visible text is Korean (합쇼체). Code, comments and identifiers are English. No emoji. The audience is adults at work or in everyday life; there is no child-oriented mode, tone, theme or example.
+10. Example content (chips, fixtures, mock, prompt examples) is our own. Do not copy the reference product's texts, and do not use the test topics T1-T11 of `QUALITY.md` in prompts, mock content or example chips.
+
+---
+
+## 2. Directory tree and owners
+
+Exactly one owner per file. Owners: `i01` scene, `i02` deck, `i03` server, `i04` UI (Codex agents); `claude` = a Claude agent. Do not create a file that is not listed here, except inside your own `tests/<area>/` folder.
+
+```
+projects/UltraAISlide/
+  README.md                                   claude
+  install.mjs                                 claude   installs or links the skill folder for both apps
+  docs/CONTRACT.md                            claude   this file
+  docs/QUALITY.md                             claude   quality bar
+  skills/ultra-ai-slide/                      self-contained; the only thing that ships
+    SKILL.md                                  claude
+    LICENSE                                   claude
+    agents/openai.yaml                        claude   optional display name for Codex
+    references/spec-format.md                 claude   NDJSON guide for host mode (derived from section 3)
+    scripts/ultra-ai-slide.mjs                i03      thin entry point
+    lib/core/                                 i01      browser-safe: no node: imports, no DOM
+      types.mjs                               i01      JSDoc typedefs only
+      constants.mjs                           i01
+      text.mjs                                i01
+      spec.mjs                                i01
+      themes.mjs                              i01
+      icons.mjs                               i01
+      measure.mjs                             i01
+      art.mjs                                 i01
+      layout.mjs                              i01
+      layouts/shared.mjs                      i01
+      layouts/{cover,statement,dialog,flow,equation,compare,steps,timeline,checklist,closing}.mjs   i01
+      scene.mjs                               i01
+      render.mjs                              i01
+    lib/deck/
+      build-html.mjs                          i02
+      verify-html.mjs                         i02
+      build-pptx.mjs                          i02
+      player.client.js                        i02      classic script, inlined as text
+      player.css                              i02      inlined as text
+    lib/server/
+      cli.mjs                                 i03
+      http.mjs                                i03
+      listen.mjs                              i03
+      state.mjs                               i03
+      store.mjs                               i03      saved decks on disk
+      orchestrator.mjs                        i03
+      prompts.mjs                             i03
+      push-client.mjs                         i03
+      launch-config.mjs                       i03
+      doctor.mjs                              i03
+      engines/{index,common,locate,claude,codex,host,mock}.mjs   i03
+    ui/
+      index.html                              i04
+      app.mjs                                 i04
+      state.mjs                               i04      pure reducer, no DOM
+      pacing.mjs                              i04      pure reveal scheduler, no DOM
+      geometry.mjs                            i04      pure grid and label placement, no DOM
+      cursors.mjs                             i04
+      styles.css                              i04
+      logo.svg                                i04
+    vendor/
+      THIRD_PARTY_NOTICES.md                  claude
+      pretendard/PretendardVariable.woff2     claude
+      pretendard/metrics.mjs                  claude
+      pretendard/LICENSE.txt                  claude   OFL-1.1
+      lucide/icons.mjs                        claude
+      lucide/LICENSE.txt                      claude   ISC (plus the Feather MIT notice)
+      pptxgenjs/pptxgen.mjs                   claude
+      pptxgenjs/LICENSE.txt                   claude   MIT, plus licences of anything bundled (JSZip)
+  tests/
+    scene/**                                  i01
+    deck/**                                   i02
+    server/**                                 i03
+    ui/**                                     i04
+    integration/**                            claude
+```
+
+Packaging rules: folder name and frontmatter `name` are both `ultra-ai-slide`; frontmatter keys only `name`, `description` (max 1024 characters), `license`, `compatibility`, `metadata`, `allowed-tools`; `SKILL.md` under 500 lines; no top-level `bin/` in the skill folder; paths in `SKILL.md` are relative to `SKILL.md`. Target: under 100 files and under 8 MB in the skill folder.
+
+Import rules:
+- Imports are relative and static, for example `../core/render.mjs`. Named exports only, except the vendored pptxgenjs.
+- `lib/core/**` is loaded by both Node and the browser. `render.mjs`, `scene.mjs`, `constants.mjs` and `text.mjs` must not import, even indirectly, anything from `vendor/`.
+- URL paths served by the server mirror the skill folder, so `ui/app.mjs` importing `../lib/core/render.mjs` works in the browser and in Node.
+
+---
+
+## 3. Slide spec: NDJSON input
+
+One JSON object per line, UTF-8. `t` names the line type. One format serves three sources:
+
+| Source | Written by | Lines | Slide number |
+|---|---|---|---|
+| `outline` | outline worker | `deck`, `slide`, `end` | `slide.n` |
+| `slide` | one slide worker | `head`, items, `art`, `notes`, `end` | forced by the caller; an `n` in the line is ignored |
+| `combined` | spec file, host agent | all | `n` on the line, else the `n` of the most recent `slide` line |
+
+### 3.1 Outline lines
+
+```json
+{"t":"deck","title":"업무 인수인계 하루 만에 끝내기","theme":"harbor","footer":"업무 인수인계","count":10}
+{"t":"slide","n":1,"kind":"cover","title":"인수인계, 하루면 끝납니다","tone":"dark","brief":"넘길 것이 많지 않다는 안심"}
+{"t":"slide","n":2,"kind":"statement","title":"파일보다 맥락을 먼저 넘깁니다"}
+{"t":"end"}
+```
+
+- `deck` comes first. `theme` (section 5), `footer`, `count` are optional. Title, footer and theme are locked when the first `slide` line is accepted; a later `deck` line is skipped with reason `late-deck`.
+- `slide`: `n` and `title` are required; `kind` defaults to `statement` (`cover` for n = 1); `tone` defaults to the kind's tone; `brief` is a hint for the slide worker and is never displayed.
+- Slide 1 is always `cover`; the last slide is normally `closing`. A deck of 10 uses at least 8 kinds. The same kind never appears twice in a row: for source `outline`, the assembler changes a repeated kind to the least used of `steps, compare, statement, flow, checklist` that differs from the previous kind, and adds the warning `kind-changed`.
+
+### 3.2 Common slide lines
+
+```json
+{"t":"head","title":"인수인계, *하루면* 끝납니다","sub":"넘길 것은 세 가지뿐입니다","items":4}
+{"t":"art","name":"desk","icon":"clipboard-list","extras":["key","users"]}
+{"t":"notes","text":"겁먹지 않아도 된다고 먼저 말합니다. 오늘 안에 끝나는 순서를 보여 드리겠다고 예고합니다."}
+{"t":"end"}
+```
+
+- `head` comes first. In `title` only: `*...*` marks the emphasised run, `\n` is a preferred line break. In every other field asterisks are removed.
+- `items` announces how many items will follow, so that card sizes are right from the first card. For `compare` it is the number of points per side. If absent, the kind's default is used.
+- `art` is allowed on `cover`, `statement` and `closing`. `name` is one of `ART_NAMES`: `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`. `icon` is the subject inside the picture, `extras` are up to 2 small related icons; together they make the picture specific to the topic. Unknown or missing name -> `emblem`.
+- `notes` is last before `end`. Every slide has speaker notes that add something the slide does not say; if missing, they are derived from title and sub.
+- `end` completes the slide at once, before the engine process closes.
+
+### 3.3 Kinds
+
+`min` = needed for a usable slide. Items above `max` are skipped with reason `too-many`.
+
+| kind | Label | Item line `t` | min | default | max | Default tone |
+|---|---|---|---|---|---|---|
+| cover | 표지 | none | 0 | 0 | 0 | dark |
+| statement | 한마디 | none | 0 | 0 | 0 | accent |
+| dialog | 대화 | `say` | 2 | 4 | 5 | light |
+| flow | 그림 | `node` | 2 | 4 | 5 | tint |
+| equation | 계산 | `term` | 2 | 3 | 4 | dark |
+| compare | 비교 | `side` (exactly 2) and `point` | 1 point per side | 3 points per side | 4 points per side | light |
+| steps | 순서 | `step` | 2 | 4 | 5 | tint |
+| timeline | 시간표 | `moment` | 2 | 4 | 5 | light |
+| checklist | 확인표 | `check` | 2 | 4 | 5 | dark |
+| closing | 마무리 | `chip` | 0 | 3 | 3 | accent |
+
+Tones: `dark` = the theme's deep colour (navy, forest, ...), `accent` = its strong colour, `light` = a warm or cool off-white, `tint` = a pale version of the accent. If a default tone equals the tone of the previous slide, the next tone in the order `dark, accent, light, tint` is used. An explicit valid tone is kept, except that a third equal tone in a row is changed the same way.
+
+Example lines per kind (each block is one complete slide-worker output):
+
+cover
+```json
+{"t":"head","title":"인수인계, *하루면* 끝납니다","sub":"넘길 것은 세 가지뿐입니다"}
+{"t":"art","name":"desk","icon":"clipboard-list","extras":["key","users"]}
+{"t":"notes","text":"겁먹지 않아도 된다고 먼저 말합니다."}
+{"t":"end"}
+```
+
+statement
+```json
+{"t":"head","title":"파일보다 *맥락*을 먼저 넘깁니다","sub":"왜 이렇게 했는지가 빠지면 다시 묻게 됩니다"}
+{"t":"art","name":"people","icon":"file-text","extras":["message-circle"]}
+{"t":"notes","text":"최근에 받은 파일 중 이유를 몰라 헤맨 경험을 떠올리게 합니다."}
+{"t":"end"}
+```
+
+dialog (`side` is `left` or `right`; default alternates)
+```json
+{"t":"head","title":"최종본이 *세 개*면 최종본이 없습니다","sub":"파일 이름만으로는 알 수 없습니다","items":3}
+{"t":"say","who":"후임","side":"left","text":"이 파일이 최종본인가요?"}
+{"t":"say","who":"전임","side":"right","text":"아니요, 최종_수정2를 보세요."}
+{"t":"say","who":"후임","side":"left","text":"그럼 최종_진짜는 무엇인가요?"}
+{"t":"notes","text":"웃고 넘어가되, 매번 되묻는 시간이 든다는 점을 짚습니다."}
+{"t":"end"}
+```
+
+flow
+```json
+{"t":"head","title":"파일만 받으면 일이 *멈춥니다*","sub":"질문할 사람이 이미 떠났기 때문입니다","items":4}
+{"t":"node","icon":"folder","label":"파일 받기"}
+{"t":"node","icon":"message-circle","label":"궁금한 점"}
+{"t":"node","icon":"hourglass","label":"답 기다리기"}
+{"t":"node","icon":"circle-alert","label":"업무 멈춤","accent":true}
+{"t":"notes","text":"세 번째 칸에서 가장 오래 머문다고 설명합니다."}
+{"t":"end"}
+```
+
+equation (`op` is the operator drawn before this term; ignored on the first)
+```json
+{"t":"head","title":"질문 12개, 모아서 물으면 *24분*입니다","sub":"질문 하나에 2분이 걸린다고 가정했습니다","items":3}
+{"t":"term","value":"12","unit":"개","label":"모은 질문"}
+{"t":"term","op":"×","value":"2","unit":"분","label":"질문 하나"}
+{"t":"term","op":"=","value":"24","unit":"분","label":"한 번에 끝","accent":true}
+{"t":"notes","text":"가정한 숫자이니 우리 팀 상황으로 바꿔 계산해 보자고 권합니다."}
+{"t":"end"}
+```
+Accepted `op`: `+ − × ÷ = ≈ →`. `-`, `*`, `x`, `/` are normalised. If all values are numeric, the calculation is checked (`%` counts as one hundredth; tolerance 1 %, for `≈` 5 %). A wrong result makes the slide unusable with reason `equation-mismatch`. A number in the headline that equals no term value gives reason `headline-mismatch` (soft).
+
+compare (`mark` is `check`, `x` or `dot`)
+```json
+{"t":"head","title":"받는 사람은 *이유*가 궁금합니다","sub":"같은 파일도 설명 한 줄이 있으면 다릅니다","items":2}
+{"t":"side","side":"left","title":"파일만 전달","icon":"folder","mark":"x"}
+{"t":"point","side":"left","text":"어떤 것이 최신인지 모릅니다"}
+{"t":"point","side":"left","text":"결정한 이유를 다시 묻습니다"}
+{"t":"side","side":"right","title":"맥락까지 전달","icon":"clipboard-check","mark":"check","accent":true}
+{"t":"point","side":"right","text":"최신 파일이 하나입니다"}
+{"t":"point","side":"right","text":"결정과 이유가 함께 있습니다"}
+{"t":"notes","text":"왼쪽을 먼저 읽고 잠시 멈춘 뒤 오른쪽을 엽니다."}
+{"t":"end"}
+```
+
+steps
+```json
+{"t":"head","title":"적고, 함께 해 보고, *질문을 받습니다*","sub":"순서를 바꾸면 두 번 일하게 됩니다","items":3}
+{"t":"step","icon":"pencil","title":"목록 적기","desc":"지금 맡은 일을 모두 적습니다"}
+{"t":"step","icon":"users","title":"함께 해 보기","desc":"후임이 직접 한 번 처리합니다"}
+{"t":"step","icon":"message-circle","title":"질문 받기","desc":"막힌 곳을 문서에 더합니다"}
+{"t":"notes","text":"두 번째 단계를 건너뛰는 경우가 많다고 강조합니다."}
+{"t":"end"}
+```
+
+timeline
+```json
+{"t":"head","title":"*오후*에 직접 해 봐야 끝납니다","sub":"오전에 적고 퇴근 전에 정리합니다","items":3}
+{"t":"moment","label":"오전","desc":"업무 목록과 연락처 정리","icon":"list-todo"}
+{"t":"moment","label":"오후","desc":"후임이 직접 처리해 보기","icon":"laptop","accent":true}
+{"t":"moment","label":"퇴근 전","desc":"남은 질문 모아 답하기","icon":"clock"}
+{"t":"notes","text":"오후 시간을 회의로 채우지 말라고 당부합니다."}
+{"t":"end"}
+```
+
+checklist
+```json
+{"t":"head","title":"떠나기 전 *세 가지*는 확인합니다","sub":"하나라도 빠지면 연락이 다시 옵니다","items":3}
+{"t":"check","icon":"key","title":"계정과 권한","desc":"후임 이름으로 열리는지"}
+{"t":"check","icon":"phone","title":"담당자 연락처","desc":"거래처와 사내 담당"}
+{"t":"check","icon":"calendar","title":"진행 중인 일","desc":"다음 마감과 현재 상태"}
+{"t":"notes","text":"화면을 띄워 놓고 함께 하나씩 확인하자고 합니다."}
+{"t":"end"}
+```
+
+closing
+```json
+{"t":"head","title":"오늘은 *목록 한 장*만 적어 보세요","sub":"나머지는 내일 함께 채우면 됩니다","items":2}
+{"t":"chip","icon":"list","text":"맡은 일 적기"}
+{"t":"chip","icon":"users","text":"후임과 시간 잡기"}
+{"t":"notes","text":"지금 바로 첫 줄을 적어 보자고 제안하며 마칩니다."}
+{"t":"end"}
+```
+
+### 3.4 Tolerance rules (parser)
+
+- Nothing throws on bad input. Each rejected line yields `{type:'skip', reason}`. Reasons: `empty`, `too-long`, `not-json`, `unknown-type`, `wrong-source`, `wrong-kind`, `bad-number`, `too-many`, `late-deck`, `unknown-slide`, `missing-text`.
+- Markdown fence lines, a leading `- ` and a trailing comma are removed before parsing.
+- `{"t":"item"}` is accepted as the kind's item type. `text`, `title`, `label`, `name` stand in for each other when the expected one is missing; `desc` and `description` likewise.
+- Strings pass through `sanitizeText`: NFC, control characters and emoji/pictographs removed, whitespace collapsed, cut at the hard cap at a word boundary. Numbers given where a string is expected are converted.
+- Hard caps (`LIMITS`), in characters: topic 200, deck title 60, footer 24, title 60, sub 90, say 60, who 10, label 16, desc 48, point 32, value 10, unit 8, chip 16, brief 80, notes 800. Line 8,192 bytes. The prompts ask for about two thirds of these.
+- `head` sent twice: the later one wins. Items before `head` are kept; until then the outline title is shown.
+
+### 3.5 Normalised types (`lib/core/types.mjs`)
+
+Copy these typedefs verbatim. Other modules refer to them as `import('../core/types.mjs').Scene`.
+
+```js
+/** @typedef {'cover'|'statement'|'dialog'|'flow'|'equation'|'compare'|'steps'|'timeline'|'checklist'|'closing'} Kind */
+/** @typedef {'dark'|'accent'|'light'|'tint'} Tone */
+/** @typedef {'harbor'|'forest'|'cobalt'|'clay'|'plum'|'honey'|'graphite'} ThemeId */
+/** @typedef {{name:string, icon:string, extras:string[]}} Art */
+
+/** @typedef {{t:'say', who:string, side:'left'|'right', text:string}} SayItem */
+/** @typedef {{t:'node', icon:string, label:string, accent:boolean}} NodeItem */
+/** @typedef {{t:'term', op:string, value:string, unit:string, label:string, accent:boolean}} TermItem  op is '' on the first term */
+/** @typedef {{t:'side', side:'left'|'right', title:string, icon:string, mark:'check'|'x'|'dot', accent:boolean}} SideItem */
+/** @typedef {{t:'point', side:'left'|'right', text:string}} PointItem */
+/** @typedef {{t:'step', icon:string, title:string, desc:string}} StepItem */
+/** @typedef {{t:'moment', label:string, desc:string, icon:string, accent:boolean}} MomentItem */
+/** @typedef {{t:'check', icon:string, title:string, desc:string}} CheckItem */
+/** @typedef {{t:'chip', icon:string, text:string}} ChipItem */
+/** @typedef {SayItem|NodeItem|TermItem|SideItem|PointItem|StepItem|MomentItem|CheckItem|ChipItem} Item */
+
+/**
+ * @typedef {Object} SlideSpec
+ * @property {number} n              1-based
+ * @property {Kind} kind
+ * @property {number} variant        how many earlier slides have the same kind; layouts use it for a different composition
+ * @property {Tone} tone
+ * @property {string} outlineTitle   plain text from the outline
+ * @property {string} brief
+ * @property {string} title          may contain *emphasis* and \n; equals outlineTitle until a head line arrives
+ * @property {string} sub
+ * @property {number} plannedItems   from head.items or the kind default, clamped to min..max
+ * @property {Item[]} items          arrival order
+ * @property {Art|null} art
+ * @property {string} notes
+ * @property {boolean} hasHead
+ * @property {boolean} complete
+ * @property {boolean} fallback
+ * @property {string[]} warnings
+ */
+
+/**
+ * @typedef {Object} DeckSpec
+ * @property {1} v
+ * @property {string} title
+ * @property {string} topic
+ * @property {string} footer
+ * @property {ThemeId} theme
+ * @property {string} lang           'ko' by default
+ * @property {number} count          number of slides expected
+ * @property {SlideSpec[]} slides    ascending n
+ */
+
+/** @typedef {{type:'deck'}|{type:'outline', n:number}|{type:'slide', n:number, part:'head'|'item'|'art'|'notes'}|{type:'end', n:number|null}|{type:'skip', reason:string, n?:number}} Change */
+```
+
+---
+
+## 4. Scene
+
+### 4.1 Types (also in `types.mjs`)
+
+```js
+/** @typedef {string} Color  always '#RRGGBB' in upper case; transparency only through `opacity` */
+/** @typedef {'none'|'fade'|'rise'|'grow'|'draw'|'from-left'|'from-right'} Anim */
+
+/**
+ * Fields common to all elements. x, y, w, h is the bounding box in stage units, including curve
+ * control points and half the stroke width. It is used for cursors, animation and overflow checks.
+ * @typedef {Object} ElementBase
+ * @property {string} id        stable and unique in the slide: `${group}.${part}`, e.g. 'item-2.card'
+ * @property {string} group     'bg' | 'header' | 'head' | 'art' | 'item-1' ...; animates as one unit
+ * @property {string|null} container  id of the shape this element must stay inside, or null
+ * @property {number} step      build step: 0 = visible on entry, k = revealed by the k-th click
+ * @property {number} x
+ * @property {number} y
+ * @property {number} w
+ * @property {number} h
+ * @property {Anim} anim
+ * @property {number} opacity   0..1
+ */
+
+/** @typedef {ElementBase & {type:'rect', rx:number, ry:number, rw:number, rh:number, radius:number, fill:Color|null, stroke:Color|null, strokeWidth:number}} RectElement
+ *  rx, ry, rw, rh = left, top, width, height without stroke; radius = corner radius. */
+/** @typedef {ElementBase & {type:'ellipse', cx:number, cy:number, radiusX:number, radiusY:number, fill:Color|null, stroke:Color|null, strokeWidth:number}} EllipseElement */
+/** @typedef {ElementBase & {type:'line', x1:number, y1:number, x2:number, y2:number, stroke:Color, strokeWidth:number, dash:boolean, arrow:'none'|'end'}} LineElement  the arrow head is inside the bounding box */
+/** @typedef {ElementBase & {type:'path', d:string, fill:Color|null, stroke:Color|null, strokeWidth:number}} PathElement
+ *  d uses absolute M, L, C, Z only, in stage units, tokens separated by single spaces. */
+/** @typedef {ElementBase & {type:'icon', name:string, d:string, ix:number, iy:number, size:number, stroke:Color, strokeWidth:number}} IconElement
+ *  d is in the 24x24 icon space (M L C Z). Draw at translate(ix, iy) scale(size/24). strokeWidth is in icon units; caps and joins are round; no fill. */
+/** @typedef {{text:string, fill:Color, weight:500|700|800}} Run */
+/** @typedef {{y:number, w:number, runs:Run[]}} TextLine  y = absolute baseline; w = measured width */
+/** @typedef {ElementBase & {type:'text', align:'left'|'center'|'right', size:number, lineHeight:number, tracking:number, lines:TextLine[]}} TextElement
+ *  lineHeight in stage units, tracking in em. Anchor x: left = x, center = x + w/2, right = x + w. */
+/** @typedef {RectElement|EllipseElement|LineElement|PathElement|IconElement|TextElement} SceneElement */
+
+/**
+ * @typedef {Object} Scene
+ * @property {1} v
+ * @property {number} n
+ * @property {Kind} kind
+ * @property {Tone} tone
+ * @property {Color} bg
+ * @property {string} title          plain text, for overview, aria-label and window title
+ * @property {string} notes
+ * @property {number} steps          highest step used by any element; 0 if none
+ * @property {SceneElement[]} elements   paint order = placement order
+ * @property {Array<{code:'truncated'|'uncovered', id:string, detail:string}>} issues  text that had to be cut; characters missing in the font
+ */
+
+/**
+ * @typedef {Object} DeckScene
+ * @property {1} v
+ * @property {string} title
+ * @property {string} topic
+ * @property {string} footer
+ * @property {string} lang
+ * @property {ThemeId} theme
+ * @property {Color} accent
+ * @property {Color} onAccent
+ * @property {Scene[]} scenes
+ */
+
+/** @typedef {{kind:Kind, tone:Tone, bg:Color, upsert:Array<{index:number, el:SceneElement}>, remove:string[]}} ScenePatch */
+```
+
+### 4.2 Invariants
+
+- S1. Every bounding box satisfies `x >= 0`, `y >= 0`, `x + w <= 1280`, `y + h <= 720`. Decoration at an edge is drawn as a clipped path.
+- S2. Every text line satisfies `line.w <= el.w + 0.5`, and all lines fit in the element's height.
+- S3. Numbers are finite and rounded to 2 decimals. Ids are unique.
+- S4. **Placement stability.** With `complete: false` and the same `head`, adding a line never changes an element that already exists (deep equality by id); new elements only get added. With `complete: true`, the final pass may change sizes and positions once (equal font sizes across cards, fewer items than planned).
+- S5. Click steps: `bg`, `header`, `head` and `art` are step 0. For item kinds the k-th item group is step k. `compare`: a side with its points is one step (1 and 2). `equation`, `flow`: an operator or arrow belongs to the step of the item it leads to. `closing`: chips are step 0.
+- S6. **Text size.** Body text (anything the audience must read) is at least 20; header, speaker names and similar labels at least 18; nothing below 16. If text does not fit at its minimum, change the arrangement first (more lines, two rows, wider cards, a dropped secondary description), then cut at a word boundary with `…` and record a `truncated` issue. Text within two thirds of the hard caps never needs a cut.
+- S7. **Korean line breaks.** Lines break only at spaces, never inside an eojeol; no last line of a single syllable; a number stays with its unit; no line starts with closing punctuation; a break inside a two-word emphasis is avoided. Among the allowed breaks, the most even one wins.
+- S8. An element with a `container` lies inside that shape. No two text boxes intersect. No text box is covered by a later shape.
+- S9. `layout()` is pure and deterministic: same input, same output, in Node and in the browser.
+
+### 4.3 Example
+
+```json
+{"v":1,"n":5,"kind":"equation","tone":"dark","bg":"#12303B","title":"질문 12개","notes":"가정한 숫자입니다.","steps":2,"issues":[],
+ "elements":[
+  {"id":"head.title","group":"head","container":null,"type":"text","step":0,"x":76,"y":84,"w":820,"h":70,"anim":"rise","opacity":1,
+   "align":"left","size":56,"lineHeight":70,"tracking":-0.02,
+   "lines":[{"y":138.5,"w":238.42,"runs":[{"text":"질문 ","fill":"#FFFFFF","weight":800},{"text":"12개","fill":"#F2935C","weight":800}]}]},
+  {"id":"item-1.card","group":"item-1","container":null,"type":"rect","step":1,"x":76,"y":330,"w":296,"h":332,"anim":"rise","opacity":1,
+   "rx":76,"ry":330,"rw":296,"rh":332,"radius":12,"fill":"#1D4351","stroke":null,"strokeWidth":0},
+  {"id":"item-1.icon","group":"item-1","container":"item-1.card","type":"icon","step":1,"x":100,"y":354,"w":48,"h":48,"anim":"rise","opacity":1,
+   "name":"check","d":"M 20 6 L 9 17 L 4 12","ix":100,"iy":354,"size":48,"stroke":"#FFFFFF","strokeWidth":2},
+  {"id":"item-2.link","group":"item-2","container":null,"type":"line","step":2,"x":380,"y":487,"w":60,"h":18,"anim":"draw","opacity":1,
+   "x1":380,"y1":496,"x2":440,"y2":496,"stroke":"#FFFFFF","strokeWidth":6,"dash":false,"arrow":"end"}
+ ]}
+```
+The numbers illustrate the shape only.
+
+---
+
+## 5. Core module exports (owner i01)
+
+```js
+// constants.mjs
+export const APP_ID = 'ultra-ai-slide';
+export const APP_NAME = 'UltraAISlide';
+export const VERSION = '0.1.0';
+export const STAGE_W = 1280;
+export const STAGE_H = 720;
+export const MIN_SLIDES = 3;
+export const MAX_SLIDES = 20;
+export const DEFAULT_SLIDES = 10;
+export const FONT_FAMILY = 'Pretendard Variable';
+export const FONT_WEIGHTS = [500, 700, 800];
+export const KINDS;          // Kind[] in the order of table 3.3
+export const TONES;          // Tone[] = ['dark','accent','light','tint']
+export const KIND_INFO;      // Record<Kind, {label:string, itemType:string|null, min:number, defaultItems:number, max:number, tone:Tone, art:boolean}>
+export const OUTLINE_LABEL = '목차';
+export const WORKER_COLORS = ['#D73C2E','#2774D4','#1A8658','#A6660F','#8A4FD8','#108186','#CF3883','#5A811A','#5A5FDC','#B3562F'];
+                             // the worker of slide n uses WORKER_COLORS[(n - 1) % 10]; label text is white (4.5:1)
+export const LIMITS;         // {topic:200, deckTitle:60, footer:24, title:60, sub:90, say:60, who:10, label:16, desc:48, point:32, value:10, unit:8, chip:16, brief:80, notes:800, lineBytes:8192}
+
+// text.mjs
+/** @param {unknown} value @param {number} maxChars @returns {string} */
+export function sanitizeText(value, maxChars) {}
+/** Splits *emphasis*. @param {string} text @returns {Array<{text:string, em:boolean}>} */
+export function parseEmphasis(text) {}
+/** Removes emphasis marks and line breaks. @param {string} text @returns {string} */
+export function plainText(text) {}
+/** Escapes & < > " ' for XML/HTML text and attributes. @param {string} text @returns {string} */
+export function escapeXml(text) {}
+
+// spec.mjs
+/** Reassembles lines from arbitrary chunks. A line longer than LIMITS.lineBytes is dropped and reported as ''.
+ * pending() returns the unfinished last line. @param {(line:string)=>void} onLine
+ * @returns {{push(chunk:string):void, end():void, pending():string}} */
+export function createLineSplitter(onLine) {}
+/** Reads the title out of an unfinished `slide` outline line, for live typing. Never throws.
+ * @param {string} partialLine @returns {{n:number, title:string}|null} */
+export function peekOutlineTitle(partialLine) {}
+/** A given count or theme overrides the deck line. @param {{topic?:string, count?:number, theme?:ThemeId}} [options] @returns {DeckAssembler} */
+export function createDeckAssembler(options) {}
+/**
+ * @typedef {Object} DeckAssembler
+ * @property {(line:string, ctx:{source:'outline'|'slide'|'combined', n?:number}) => Change} push
+ * @property {(n:number) => {ok:boolean, soft:boolean, reason:string|null}} complete  marks complete. ok=false: 'empty', 'too-few-items', 'equation-mismatch' (soft=false) or 'headline-mismatch' (soft=true: usable, but worth one retry)
+ * @property {(n:number) => void} reset       back to the outline state, for a retry
+ * @property {(n:number) => SlideSpec} fallback  usable slide from the outline title: cover and closing keep their kind, others become statement
+ * @property {(n:number) => SlideSpec|null} slide  a copy
+ * @property {() => DeckSpec} deck            a copy of the current state
+ * @property {(options?:{truncate?:boolean}) => DeckSpec} finish  renumbers gaps, replaces unusable slides by fallbacks, fills notes; truncate drops missing trailing slides instead of adding fallbacks
+ */
+/** @param {string} text combined NDJSON @param {{theme?:ThemeId, topic?:string}} [options]
+ * @returns {{deck:DeckSpec, skipped:Array<{line:number, reason:string}>}} deck.slides is empty when nothing was usable */
+export function parseDeckText(text, options) {}
+/** Combined NDJSON; parseDeckText gives back the same content, kinds and tones. @param {DeckSpec} deck @returns {string} */
+export function serializeDeck(deck) {}
+
+// themes.mjs
+/** @typedef {{bg:Color, ink:Color, muted:Color, accent:Color, onAccent:Color, card:Color, cardInk:Color, cardMuted:Color, line:Color, decor:Color}} Palette */
+/** @typedef {{id:ThemeId, label:string, hint:string, tones:Record<Tone,Palette>}} Theme  hint: English, one line, tells the model when to choose it */
+export const THEMES;     // Record<ThemeId, Theme>
+export const THEME_IDS;  // ThemeId[]
+/** Unknown id -> 'harbor'. @param {string|undefined} id @returns {Theme} */
+export function getTheme(id) {}
+
+// icons.mjs
+export const ICON_NAMES;  // string[] sorted
+/** Resolves aliases; unknown -> 'circle'. @param {string} name @returns {{name:string, d:string}} */
+export function resolveIcon(name) {}
+
+// art.mjs
+export const ART_NAMES;   // string[]
+/** @param {Art} art @param {{x:number,y:number,w:number,h:number}} box @param {Palette} palette @returns {SceneElement[]} group 'art', step 0 */
+export function buildArt(art, box, palette) {}
+
+// measure.mjs
+/** @param {string} text @param {{size:number, weight:500|700|800, tracking?:number}} style @returns {number} */
+export function measureText(text, style) {}
+/** Characters of the text that the embedded font lacks. @param {string} text @returns {string[]} */
+export function uncoveredChars(text) {}
+/**
+ * @param {Object} options
+ * @param {Array<{text:string, fill:Color, weight:500|700|800}>} options.runs   '\n' inside text is a preferred break
+ * @param {number} options.maxWidth
+ * @param {number} options.maxHeight
+ * @param {number} options.maxLines
+ * @param {number} options.size
+ * @param {number} options.minSize
+ * @param {number} options.lineHeight   ratio, e.g. 1.25
+ * @param {number} [options.tracking]
+ * @returns {{size:number, lineHeight:number, height:number, truncated:boolean, lines:Array<{w:number, baseline:number, runs:Run[]}>}} lineHeight in units; baseline is relative to the top
+ */
+export function fitText(options) {}
+
+// layout.mjs
+/** @param {SlideSpec} slide @param {Theme} theme @param {{footer?:string, count?:number, complete?:boolean}} [ctx] @returns {Scene} */
+export function layout(slide, theme, ctx) {}
+/** @param {DeckSpec} deck @returns {DeckScene} always laid out with complete: true */
+export function layoutDeck(deck) {}
+
+// scene.mjs
+/** @param {Scene|null} previous @param {Scene} next @returns {ScenePatch} */
+export function diffScene(previous, next) {}
+/** Remove first, then upsert in ascending index. applyScenePatch(prev.elements, diffScene(prev, next)) equals next.elements.
+ * @param {SceneElement[]} elements @param {ScenePatch} patch @returns {SceneElement[]} new array */
+export function applyScenePatch(elements, patch) {}
+/** @param {Scene} scene @returns {string[]} violations of S1, S2, S3, S6 (sizes) and S8; empty = valid */
+export function validateScene(scene) {}
+
+// render.mjs
+/** One <g> with data-id, data-group, data-step, data-anim and class "uas-el". @param {SceneElement} el @returns {string} */
+export function renderElement(el) {}
+/** @param {Scene} scene @param {{className?:string, maxStep?:number}} [options] @returns {string} complete <svg viewBox="0 0 1280 720"> with a background rect */
+export function renderSceneSvg(scene, options) {}
+```
+
+Renderer rules:
+- Presentation attributes and `class` only: no `style` attribute, `id`, `<defs>`, `<marker>`, `<foreignObject>`, `<image>`, `href` or event attributes. Arrow heads are drawn as a small path computed from the line.
+- One `<text>` per line with one `<tspan>` per run, `xml:space="preserve"`, `text-anchor` by align, `font-size`, `font-weight`, `letter-spacing` as attributes, `font-family="Pretendard Variable, Pretendard, sans-serif"`.
+- Lines and connector paths carry `pathLength="1"` so that `draw` can be animated with CSS.
+- Every string goes through `escapeXml`, every number through a finite check.
+- `renderSceneSvg` puts class `uas-slide` on the svg. Consumers must apply `font-kerning: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; font-synthesis: none` to `.uas-slide text`: the width table holds plain advance widths, so this keeps measured and drawn widths equal.
+
+Themes: every theme defines all four tones. Starting colours (dark / accent / light / tint), to be adjusted for contrast: harbor #12303B / #E27A3F / #F4F1EA / #F8DFCF; forest #17352A / #1F7A4D / #F2F1E8 / #D6EADC; cobalt #101B3B / #2452D6 / #F1F3F8 / #D8E2FB; clay #3A241C / #B6492B / #F6EFE6 / #F1D9CB; plum #35182F / #A8326E / #F7F0F3 / #F3D6E4; honey #2B2614 / #D9A21B / #F7F3E6 / #F6E6B4; graphite #1D1F21 / #4A5560 / #F3F3F1 / #DDE2E6 with one signal colour for emphasis. Contrast: `ink`/`bg`, `muted`/`bg`, `cardInk`/`card`, `cardMuted`/`card`, `onAccent`/`accent` at least 4.5:1; `accent`/`bg` at least 3:1 (used only for text of 32 or larger and for icons). In the `accent` tone the palette's `accent` is the emphasis colour, so it differs from `bg`.
+
+---
+
+## 6. Vendored files (owner claude)
+
+```js
+// vendor/pretendard/metrics.mjs
+export const FONT_METRICS = {
+  family: 'Pretendard Variable', version: '...',
+  unitsPerEm: 2048, ascent: 0, descent: 0, capHeight: 0,   // real values, font units, descent positive
+  weights: [500, 700, 800],
+  missing: 2048,                 // width used for a code point outside the table
+  advances: {                    // sorted, non-overlapping [first, last, width] runs; a code point outside every run is not covered
+    500: [[0x20, 0x20, 510], [0xAC00, 0xD7A3, 1770]],
+    700: [], 800: []
+  }
+};
+
+// vendor/lucide/icons.mjs
+export const ICONS = { 'check': 'M 20 6 L 9 17 L 4 12' };   // 24x24, absolute M L C Z only, single-space separated
+
+// vendor/pptxgenjs/pptxgen.mjs
+export default class PptxGenJS {}   // single ESM file, JSZip bundled, no other import than node: built-ins
+```
+
+- `PretendardVariable.woff2`: all modern Hangul (U+AC00-D7A3, including rare syllables such as 뷁 and 똠), Hangul compatibility jamo, Latin, digits, punctuation and `… · ← → ↑ ↓ × ÷ − ≈ % ₩ “ ” ‘ ’`, `wght` axis covering 500-800, at most 2.4 MB. It must cover slides, notes and all player UI text. Advance widths are read from the font at each listed weight without kerning.
+- Icons must include `circle`, `check`, `x`, `arrow-right`, and should cover: arrow-up arrow-down plus minus equal circle-check circle-x circle-alert triangle-alert info star heart thumbs-up thumbs-down smile frown user users user-plus message-circle message-square messages-square phone mail send bell megaphone mic video calendar calendar-check clock timer hourglass history rotate-ccw refresh-cw list list-todo list-checks clipboard-list clipboard-check file-text folder book-open pencil search eye flag trophy medal zap flame key lock shield-check settings wrench hammer laptop monitor smartphone wifi cloud database code cpu bot chart-line chart-pie trending-up trending-down coins credit-card wallet shopping-cart gift package truck car bus plane map-pin map compass globe house building store factory school graduation-cap coffee utensils apple leaf sprout sun moon cloud-rain droplet mountain waves cat dog fish stethoscope pill dumbbell bike bed camera image music palette flask-conical scale percent link download upload trash-2 recycle. A name missing in the chosen Lucide version is left out; `resolveIcon` handles it.
+
+---
+
+## 7. Deck module exports (owner i02)
+
+```js
+// build-html.mjs
+/** @param {DeckScene} deck
+ * @param {{clickSteps?:boolean, transition?:'fade'|'push'|'none', fontBytes?:Uint8Array}} [options]
+ *   clickSteps default true; false shows all steps on entry. transition default 'fade'. fontBytes default: the vendored woff2.
+ * @returns {Promise<string>} complete HTML; throws when verifyDeckHtml finds a problem */
+export async function buildDeckHtml(deck, options) {}
+
+// verify-html.mjs
+/** Static self-containment check. @param {string} html @returns {{ok:boolean, problems:string[]}} */
+export function verifyDeckHtml(html) {}
+
+// build-pptx.mjs
+/** @param {DeckScene} deck
+ * @param {{PptxGenJS?:Function, fontFace?:string, fontScale?:number}} [options] defaults: vendored class, 'Malgun Gothic', 0.94
+ * @returns {Promise<Uint8Array>} */
+export async function buildPptx(deck, options) {}
+```
+
+### 7.1 HTML file
+
+- One document: `<meta charset>`, viewport, the CSP meta below, title, one `<style>` with the font as a `data:font/woff2;base64,` URL and `player.css`, the slides as static inline SVG, one `<script type="application/json" id="uas-deck">` (titles, notes, step counts, options) and one classic `<script>` with `player.client.js`.
+- CSP meta: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'`.
+- JSON in the page escapes `<`, `>`, `&`, U+2028 and U+2029 as `\uXXXX`.
+- Slides are readable with JavaScript off (stacked).
+- `verifyDeckHtml` first removes the content of `<text>` elements, `<title>` and the JSON data block, because a slide may legitimately show an address. In the rest it rejects: any `http:`, `https:`, `ws:` or protocol-relative URL except `http://www.w3.org/2000/svg`; `src` or `href` other than `data:` and `#...`; `url(` other than `data:`; `@import`; `<link`, `<iframe`, `<object`, `<embed`, `<base`; `type="module"`, `import(`, `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`; a missing CSP meta or font.
+- Size: at most 4 MB for 20 slides.
+
+### 7.2 Player behaviour
+
+| Input | Action |
+|---|---|
+| Right, Down, Space, PageDown, Enter (no digits typed), click, tap on the right two thirds, swipe left | next step, then next slide |
+| Left, Up, Shift+Space, PageUp, Backspace, tap on the left third, swipe right | previous step, then the previous slide with all its steps shown |
+| Shift+Right / Shift+Left | next / previous slide, skipping steps |
+| Home / End | first / last slide |
+| digits then Enter | jump; digits expire after 2 s; out of range is clamped |
+| O or G | overview grid: arrows and Enter or click to choose, Esc to close |
+| B or `.` | black screen on/off; any navigation key ends it |
+| F | fullscreen on/off |
+| P | presenter window |
+| `?` or H | key help |
+| Esc | closes overview, help or black screen |
+
+- Keys with Ctrl, Meta or Alt are never handled. A held key (`event.repeat`) is ignored for next/previous. The first and last slide do not wrap.
+- An input during an animation finishes the animation at once **and** performs its move, so fast presses lose no step.
+- Hash: `#<slide>` or `#<slide>.<step>`, updated with `history.replaceState`, read on load and on `hashchange`. `#print` waits for `document.fonts.ready`, shows all slides and calls `print()`. `#presenter=<nonce>` starts the presenter view.
+- Slide number and progress bar; both hidden with the mouse cursor after 3 s of inactivity in fullscreen.
+- Motion: a step takes 200-500 ms. Groups of step 0 appear one after another, 700 ms in total at most. Each `anim` value has its own motion: arrows and lines are drawn in their direction, an equation result grows, bubbles come from their side. Going back shows the state without animation. `prefers-reduced-motion: reduce` removes all movement and shows the end state.
+- Print: `@page { size: 1280px 720px; margin: 0 }`, one slide per page, all steps visible, `print-color-adjust: exact`, no controls, selectable text.
+
+### 7.3 Presenter protocol
+
+The main window opens its own URL with `#presenter=<nonce>` using `window.open` (without `noopener`), and both sides use `postMessage(message, '*')`, because `file://` origins are opaque. A message is accepted only if `event.source` is the known counterpart, `message.app === 'ultra-ai-slide'` and `message.nonce` matches.
+
+| From | Message (plus `app`, `nonce`) |
+|---|---|
+| presenter | `{type:'hello'}`, every second until the first `state` arrives, then every 2 s as a sign of life |
+| presenter | `{type:'cmd', cmd:'next'\|'prev'\|'next-slide'\|'prev-slide'\|'goto'\|'black'\|'timer-toggle'\|'timer-reset', slide?:number, step?:number}` |
+| main | `{type:'state', slide, step, steps, count, black, timer:{elapsedMs, running}}` after every change and after each `hello` |
+
+- The main window owns position and timer; the presenter only sends commands and shows the last state. Closing and reopening it returns to the current position and time.
+- Presenter view: current slide at its step, next step or slide, notes readable at arm's length, clock, elapsed timer with pause and reset, position. The same navigation keys work in it.
+- Failure cases, each with a short Korean text: `window.open` returns null (popup blocked: how to allow it, the talk goes on); the presenter has no `window.opener`, or no `state` arrives within 3 s (standalone mode: notes, timer and its own navigation work, marked as not connected; it keeps trying); the main window is closed (notes stay readable).
+- `BroadcastChannel`, cookies and storage are not used.
+
+### 7.4 PPTX
+
+13.333 x 7.5 in; 1 stage unit = 1/96 in; font points = size x 0.75 x fontScale. rect -> rect or roundRect, ellipse -> ellipse, line -> line with native arrow end, path and icon -> custom geometry, text -> one text box per element with explicit line breaks, wrapping and auto-fit off, zero margins, runs with colour and bold for weight >= 700. Background colour and speaker notes are native. Everything stays editable: no pictures.
+
+---
+
+## 8. Server module exports (owner i03)
+
+```js
+// engines/common.mjs
+/** @typedef {{stage:'outline'|'slide', topic:string, count:number, n?:number, kind?:Kind}} GenerateMeta  only the mock uses it */
+/** @typedef {{system:string, prompt:string, onText:(delta:string)=>void, signal:AbortSignal, meta?:GenerateMeta}} GenerateOptions */
+/**
+ * @typedef {Object} Engine
+ * @property {'claude'|'codex'|'host'|'mock'} name
+ * @property {(options?:{warm?:Array<{system:string, count:number}>}) => Promise<void>} start  includes the login preflight; rejects with EngineError
+ * @property {(options:GenerateOptions) => Promise<{text:string}>} generate  resolves with the full text; rejects with EngineError, or AbortError after signal
+ * @property {() => Promise<void>} stop   ends all children; idempotent
+ */
+/** code: 'not-found'|'not-logged-in'|'start-failed'|'timeout'|'failed'|'unsupported'; message is Korean and safe to display */
+export class EngineError extends Error {}
+
+// engines/index.mjs
+/** 'auto': UAS_ENGINE, else by the detected desktop app, else the first of UAS_ENGINE_ORDER (default 'claude,codex') whose binary exists, else 'host'. Never picks 'mock' by itself.
+ * @param {string} requested @param {{env:Record<string,string|undefined>}} context @returns {Promise<'claude'|'codex'|'host'|'mock'>} */
+export async function resolveEngineName(requested, context) {}
+/** @param {'claude'|'codex'|'host'|'mock'} name @param {{env:Record<string,string|undefined>, spawn?:Function, mockSpeed?:number}} context @returns {Engine} */
+export function createEngine(name, context) {}
+
+// engines/claude.mjs, codex.mjs, host.mjs, mock.mjs: (context) -> Engine
+export function createClaudeEngine(context) {}
+export function createCodexEngine(context) {}
+export function createHostEngine(context) {}     // start() and stop() succeed; generate() rejects 'unsupported'
+export function createMockEngine(context) {}
+
+// engines/locate.mjs
+/** Order: explicit env var, PATH, app bundle. @param {'claude'|'codex'} tool @param {{env:Record<string,string|undefined>, home?:string}} context @returns {Promise<{path:string, source:'env'|'path'|'app'}|null>} */
+export async function locateBinary(tool, context) {}
+
+// prompts.mjs
+/** @param {{topic:string, count:number, theme?:ThemeId}} options @returns {{system:string, prompt:string}} */
+export function buildOutlinePrompt(options) {}
+/** The system part is the same for every slide, so that engines can prepare warm threads.
+ * @param {{topic:string, deck:DeckSpec, slide:SlideSpec, retryReason?:string}} options @returns {{system:string, prompt:string}} */
+export function buildSlidePrompt(options) {}
+
+// orchestrator.mjs
+/** @param {{engine:Engine, topic:string, count:number, theme?:ThemeId, concurrency?:number, emit:(type:string, data:object)=>void, onSlide?:(deck:DeckSpec)=>void, now?:()=>number}} options @returns {Run} */
+export function createRun(options) {}
+/** A finished run from a saved deck; emits the normal event sequence without waiting. @param {{deck:DeckSpec, emit:(type:string, data:object)=>void, hostEditable:boolean}} options @returns {Run} */
+export function restoreRun(options) {}
+/**
+ * @typedef {Object} Run
+ * @property {string} id
+ * @property {'running'|'done'|'error'|'cancelled'} status
+ * @property {Promise<{status:'done'|'error'|'cancelled'}>} done   never rejects
+ * @property {(scope:{source:'outline'|'slide'|'combined', n?:number, writer:string}, text:string, final:boolean) => PushResult} push  host engine only
+ * @property {() => void} finish    host engine only: missing slides become fallbacks
+ * @property {() => void} cancel
+ * @property {() => DeckSpec} deck
+ */
+/** @typedef {{ok:true, accepted:number, skipped:Array<{line:number, reason:string}>}|{ok:false, code:'no-outline'|'slide-busy'|'unknown-slide'|'not-host'|'too-large'}} PushResult */
+
+// http.mjs
+/** Does not listen. @param {{engine:Engine, notice?:{code:string,message:string}|null, token:string, instanceId:string, getPort:()=>number, skillRoot:string, store?:DeckStore|null, concurrency?:number, frameAncestors?:string, onRunDone?:(deck:DeckSpec)=>void, onShutdown?:()=>void}} options
+ * @returns {{handler:(req:object, res:object)=>void, startRun:(options:{topic:string, count:number, theme?:ThemeId})=>Run, restore:(deck:DeckSpec)=>Run, close:()=>Promise<void>}} */
+export function createApp(options) {}
+
+// listen.mjs
+/** @param {{flag?:string, env?:string}} input @returns {{port:number, source:'flag'|'env'|'default'}} throws UsageError */
+export function resolvePort(input) {}
+export class UsageError extends Error {}
+/** code 'listen-denied' (EPERM, EACCES) or 'no-free-port' */
+export class ListenError extends Error {}
+/** Tries port, then up to 20 following ports. EPERM and EACCES stop at once with ListenError.
+ * @param {{handler:Function, port:number, allowReuse:boolean, probe?:(port:number)=>Promise<object|null>, createServer?:Function}} options
+ * @returns {Promise<{server:object|null, port:number, reused:object|null}>} reused = health object of our own running server */
+export async function listen(options) {}
+
+// state.mjs: address and token of a running server, for `push` and `stop`
+/** @typedef {{url:string, port:number, token:string, instanceId:string, pid:number, startedAt:number}} ServerState */
+export async function writeState(state, env) {}
+export async function readStates(env) {}          // newest first, only live pids
+export async function removeState(instanceId, env) {}
+
+// store.mjs: saved decks
+/** @typedef {{dir:string, save:(runId:string, deck:DeckSpec)=>Promise<string>, saveHtml:(runId:string, html:string)=>Promise<string>, loadLatest:(maxAgeMs:number)=>Promise<DeckSpec|null>}} DeckStore */
+/** @param {{dir?:string, env:Record<string,string|undefined>, home:string}} options @returns {Promise<DeckStore|null>} null when no folder is writable */
+export async function openStore(options) {}
+
+// push-client.mjs, launch-config.mjs, doctor.mjs
+export async function pushLines(options) {}         // -> exit code
+export async function stopServer(options) {}        // in push-client.mjs -> exit code
+export async function writeLaunchConfig(options) {} // -> {status:'created'|'merged'|'unchanged'|'manual'|'printed', path:string, snippet:string}
+export async function runDoctor(options) {}         // -> {ok:boolean, checks:Array<{name:string, status:'ok'|'warn'|'fail', message:string}>}
+
+// cli.mjs
+/** @param {string[]} argv @param {{stdin:object, stdout:object, stderr:object, env:Record<string,string|undefined>, cwd:string}} io @returns {Promise<number>} exit code */
+export async function main(argv, io) {}
+```
+
+### 8.1 Engines
+
+All: spawn with an argument array, never a shell; a fresh empty temporary directory as cwd; no credential is read, copied or printed; stderr is kept to the last 4 KB and never sent to the browser; children end on abort, stop, SIGINT and SIGTERM.
+
+**claude**: one process per call:
+`claude -p --model sonnet --effort low --safe-mode --tools "" --strict-mcp-config --no-session-persistence --system-prompt <system> --output-format stream-json --include-partial-messages --verbose <prompt>`
+Text deltas: lines with `type === 'stream_event'` and text in `event.delta.text`. Never `--bare`. Binary: `UAS_CLAUDE_BIN`, PATH, then `~/Library/Application Support/Claude/claude-code/<version>/<hash>/claude.app/Contents/MacOS/claude` (newest version by numeric comparison). Model: `UAS_CLAUDE_MODEL`. Preflight in `start()`: `claude auth status --json`, 5 s limit; read **only** the boolean `loggedIn` and the exit code, because the output also holds personal data; never log or forward it. If an older binary does not know this subcommand, continue. A `Not logged in` text during generation also maps to `not-logged-in`.
+
+**codex**: one `codex app-server` process, JSON-RPC as one object per line over stdio: `initialize`, `initialized`, then per call `thread/start {model, ephemeral:true, approvalPolicy:"never", sandbox:"read-only", baseInstructions}` and `turn/start {threadId, effort:"low", input:[{type:"text", text}]}`; notifications `item/agentMessage/delta {threadId, delta}` and `turn/completed {threadId, turn.status}`. Threads for `warm` systems are created in `start()`. Requests from the server to the client are answered with an error so that nothing waits. Never `codex exec`. Binary: `UAS_CODEX_BIN`, PATH, then `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. Model ids differ between installs: use `UAS_CODEX_MODEL`; else the first entry of `UAS_CODEX_MODEL_ORDER` (default `gpt-6-luna,gpt-6.2-sol`) that appears in the app-server's model list; else leave `model` out, so that the server default applies. Effort `UAS_CODEX_EFFORT` (default `low`), extra arguments `UAS_CODEX_ARGS` as a JSON array.
+
+**host**: content arrives through `Run.push`.
+
+**mock**: canned, deterministic Korean content for every kind and any count 3-20, emitted in small chunks on a timer; `mockSpeed` 0 = no delays, 1 = like a real run (10 slides in about 8 s). `UAS_MOCK_FAIL=3` makes the first attempt of slide 3 fail, `3!` all attempts.
+
+If `start()` fails, the server prints the Korean reason, switches to host mode and reports it in `hello.notice`. `--strict-engine` exits with code 3 instead.
+
+### 8.2 Orchestration
+
+- The server forwards everything at once and never delays, groups or paces anything. Pacing is the UI's job (section 11.2).
+- Outline first. While it streams, the unfinished title goes out as `outline.partial` (at most every 80 ms). As soon as a `slide` outline line is accepted, its worker is queued. At most `concurrency` (default 10) slide workers.
+- Every accepted slide line -> `layout(..., {complete:false})` -> `diffScene` -> one `slide.patch`. Completion -> `layout(..., {complete:true})` -> `slide.done` with the full scene.
+- Limits: first text 20 s, slide 45 s, outline 60 s. A failed or unusable slide is reset and retried once, then becomes a fallback. A soft problem is retried only if another slide is still unfinished; if the retry is no better, the slide is accepted.
+- Outline problems: extra slides are ignored; if it ends with at least 3 but fewer than `count`, the deck gets shorter; with fewer than 3 it is retried once, but only if no slide has been accepted; otherwise the run continues with fallbacks up to 3 slides, or ends with `run.error` code `outline-failed` when there is no slide at all.
+- One active run per server.
+
+### 8.3 Prompt rules
+
+- Never invent figures, names, quotations, customers, sources or memories. Use only what the topic says. An assumed figure is allowed only when the slide itself says that it is an assumption. If the topic needs data the user did not give, the slide says what to fill in.
+- Numbers in the headline, sub, tiles and notes of a slide agree with each other. `equation` is used only when the topic has numbers or a clearly labelled assumption helps.
+- Headlines are claims, not subjects. One idea per slide, one speech level (합니다체) in the whole deck, concrete words, no slogans, no translated style, varied sentence patterns. The clichés in `QUALITY.md` section 3 are named in the prompt as forbidden.
+- The outline chooses kinds by content, theme by topic, and builds an argument. Its lines are short, because the first line decides when the user sees something.
+- Length targets are two thirds of `LIMITS`. Output is NDJSON only, `head` first, `end` last.
+
+### 8.4 Host mode and concurrent writers
+
+- `push --outline` creates a run (replacing a finished one) and sends outline lines. `push --slide 3` sends lines for one slide; the server forces the number. `push` alone sends a combined stream.
+- Several `push` processes may run at the same time, one slide each. Each process has a random writer id. The first request for a slide claims it; another writer gets `slide-busy` (409) until the claim ends by `final`, or after 60 s of silence.
+- A slide push that arrives before its outline line gets `no-outline` (409); the client retries every 500 ms for up to 30 s (`--wait <s>`).
+- Pushing to a completed slide replaces it, also after `run.done`; this is how the agent corrects a slide. The run then emits `slide.start`, `slide.patch`, `slide.done` and `run.done` again.
+- The run is done when the outline is final and every slide is complete, or after `push --finish`. A run with only 1 or 2 slides is accepted in host mode.
+
+### 8.5 Saved decks and server life
+
+- The desktop app may end the server between turns. After every `slide.done` the store rewrites `<data dir>/<yyyyMMdd-HHmmss>-<runId>/deck.ndjson` (temporary file, then rename); after `run.done` also `deck.html`. The combined NDJSON is valid input for `build`.
+- Data directory: `--data-dir`, then `UAS_DATA_DIR`, then `~/UltraAISlide/`, then `<os.tmpdir()>/ultra-ai-slide-decks/`. A directory with a path segment `.agents`, `.codex` or `.claude`, or inside the skill folder, is refused with exit code 2.
+- `serve` without `--topic` and without `--fresh` reopens the newest saved deck if it is less than 12 hours old, as a finished run with `restored: true`. Slides missing in it become fallbacks.
+- `stop` ends a running server. With `--idle-exit` (default 60 minutes) it ends by itself when there is no active run, no SSE client and no request for that time.
+
+---
+
+## 9. HTTP
+
+Listens on `127.0.0.1` only. JSON responses are UTF-8. Errors: `{"error":{"code":"busy","message":"..."}}` with a Korean message.
+
+| Method and path | Token | Purpose |
+|---|---|---|
+| `GET /` | | `ui/index.html` with `__UAS_TOKEN__` replaced |
+| `GET /ui/*`, `/lib/core/*`, `/vendor/pretendard/PretendardVariable.woff2` | | static, from an allow-list built at start; everything else is 404 |
+| `GET /api/health` | | `{"app":"ultra-ai-slide","version":"0.1.0","instanceId":"...","pid":1,"engine":"claude","run":{"id":"...","status":"running"}}`; `run` may be null |
+| `GET /api/events` | | Server-Sent Events (section 10) |
+| `POST /api/runs` | yes | body `{"topic":"...","count":10,"theme":"cobalt"}`; theme optional -> 202 `{"runId":"..."}`; 409 `busy` while a run is active; in host mode only accepted with header `X-UAS-Client: cli`, else 409 `host-mode` |
+| `POST /api/runs/:id/cancel` | yes | 202 |
+| `POST /api/runs/:id/lines?source=outline\|slide\|combined&n=3&final=1` | yes | NDJSON as `text/plain`, header `X-UAS-Writer`; 200 `{"accepted":4,"skipped":[]}`; 409 `no-outline`, `slide-busy`, `not-host` |
+| `POST /api/runs/:id/finish` | yes | 202 |
+| `POST /api/shutdown` | yes | 202, then the server ends |
+| `GET /api/runs/:id/deck.html` | | inline; `?download=1` as attachment; 409 `not-ready` before `run.done` |
+| `GET /api/runs/:id/deck.pptx` | | attachment |
+| `GET /api/runs/:id/spec.ndjson` | | attachment; input for `build` |
+
+The last 3 finished runs stay available in memory.
+
+### 9.1 Security rules
+
+1. `Host` must be `127.0.0.1:<port>` or `localhost:<port>` (the desktop preview uses `localhost`), else 403. This applies to every request.
+2. An `Origin` header, if present, must be one of these two with `http://`; `Sec-Fetch-Site: cross-site` is rejected on `/api/*`. No CORS headers are sent.
+3. POST needs `X-UAS-Token`, compared in constant time. The token is random per server process (32 bytes, base64url), or `UAS_TOKEN` if it has at least 32 characters. It appears only in `GET /` and in the state file, never in output or logs.
+4. Body limits: runs 8 KB, lines 256 KB per request and 2 MB per run; 10 s to receive a body. At most 16 SSE clients.
+5. The UI page sends `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`; `UAS_FRAME_ANCESTORS` changes the last value. The deck uses its own CSP from 7.1. All responses: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`. No Cross-Origin-Opener-Policy on the deck, because the presenter window needs `window.opener`.
+6. Model text is data: sanitised by the parser, escaped by the renderer, set with `textContent` in the UI. No model text reaches a file path, a shell, a URL or an attribute unescaped. Download names are built from the title with letters, digits, Hangul, space, `-` and `_` only.
+7. State files: `UAS_STATE_DIR`, default `<os.tmpdir()>/ultra-ai-slide-<uid>/`, directory 0700, files 0600, owner checked, no symlinks. If it cannot be written, the server still runs and says that `push` needs `UAS_TOKEN` and `--url`. `push` and `stop` send the token only after `/api/health` returned the `instanceId` from the state file.
+8. The topic reaches engines as data between delimiters, with tools disabled (claude) or a read-only sandbox (codex).
+
+---
+
+## 10. Server-Sent Events
+
+`GET /api/events`. On connect: `hello`, then every event of the current run again (or those after `Last-Event-ID`), then live events. Ids have the form `<runId>:<seq>`; `hello` has no id. Comment line `: ping` every 15 s. `data` is one JSON object; all events except `hello` contain `runId` and `t` (ms since the run started). Replayed events keep their original `t`; `hello.run.elapsedMs` lets the client join the timer. Superseded `outline.partial` events are not replayed.
+
+| Event | Data (besides `runId`, `t`) |
+|---|---|
+| `hello` | `{engine, version, notice:{code,message}\|null, limits:{min:3,max:20,default:10}, run:{id,status,elapsedMs}\|null}` |
+| `run.start` | `{topic, count, restored:boolean}` |
+| `deck.meta` | `{title, theme, footer}` |
+| `outline.partial` | `{n, title}`: the title as far as it has been written |
+| `outline.line` | `{n, kind, label, title, tone, color}`; title is plain text |
+| `outline.done` | `{count}`, the final number of slides |
+| `slide.start` | `{n, attempt}`; attempt 1 or 2; for a host correction it continues counting |
+| `slide.patch` | `{n, patch: ScenePatch}` |
+| `slide.retry` | `{n, reason}`; the client clears the slide |
+| `slide.done` | `{n, fallback, scene: Scene}`; replaces everything drawn so far |
+| `run.done` | `{elapsedMs, count, fallbacks:number[], urls:{html, pptx, spec}}`; may occur again after a host correction |
+| `run.error` | `{code, message}` |
+| `run.cancelled` | `{}` |
+
+Order: `run.start` < `deck.meta` < first `outline.line`; for each n: `outline.partial`* < `outline.line` < `slide.start` < `slide.patch`* < `slide.done`; `outline.done` may come before or after any `slide.*`; `run.done` is last.
+
+---
+
+## 11. UI rules (owner i04)
+
+### 11.1 Screens
+
+- Screens: start (logo and name, topic box, count 3-20 with default 10, `만들기`, four example chips), building, finished. A single page driven by the reducer in `state.mjs`. Everything works by keyboard with visible focus.
+- Example chips: `팀 회의, 절반만 해도 될까요?`, `중고 거래로 이사 비용 아끼기`, `전세 계약 전에 꼭 볼 서류`, `점심시간 20분 산책 제안`. They are ours and may be reworded within rules 9 and 10 of section 1.
+- Status text: `목차 짜는 중` until the first `outline.line`, then `3 / 10장`, then `10장 완성`. Timer `0:10.1`.
+- The slides are the hero: `chooseGrid` picks the number of columns that gives the largest 16:9 cards. At 1440x900 with 10 slides a card is at least 320 px wide (the reference's cards take one fifth of the width).
+- Buttons when finished, in this order: `HTML로 받기` (primary), `발표하기`, `PPT로 받기`, `PDF로 저장` (opens the deck with `#print`), `새 주제`. Clicking a finished card opens the deck at that slide.
+- Failure is visible: a fallback slide is marked, `run.error` and `hello.notice` show what happened and what to do.
+- Host mode (`hello.engine === 'host'`): the topic form is replaced by an explanation that the agent in the chat drives the build, for example `채팅창에 주제를 말씀해 주십시오. 에이전트가 만드는 과정이 이 화면에 실시간으로 나타납니다.` The board appears by itself on `run.start`.
+- A restored run (`restored: true`) and replayed events are shown at once, without the choreography.
+- UI brand: background #0B0C10, own accent mint #5CF2C0 with ink #06140F, own logo. Not the reference product's name, logo, yellow or cursor design.
+- The token is read from `<meta name="uas-token" content="__UAS_TOKEN__">`. No inline script or style in `index.html` (CSP). Styles from JavaScript only through `element.style` properties or classes.
+
+### 11.2 Who paces the reveal
+
+**The UI paces, the server never does.** The scheduler in `pacing.mjs` is a pure function of time and of the received events, so it can be tested without a browser.
+
+- Before the first model text: at `run.start` the outline cursor immediately types the user's own topic into card 1 as the working title and moves on over the empty cards. This is truthful: it is the user's text, and no invented title is shown. `outline.partial` then replaces it.
+- Reveal queue per slide: elements appear one at a time, the cursor moving to each; headlines are typed. Interval between elements `clamp(60 ms, 900 ms / backlog, 220 ms)`: a burst is spread out over about a second, a slow stream shows each element at once.
+- Nothing to place: cursors keep a slow drift near their next slot, and a light in the worker's colour runs around the card's edge until its first element arrives. No placeholder content is invented. There is always a visible change within any 1 s, not counting the timer.
+- Completions: checks that would fall together are placed at least 120 ms apart.
+- Finish: when `slide.done` arrives, the rest of that slide is shown within 400 ms; after `run.done` everything is on screen within 600 ms. The timer runs from the click on `만들기` (or from `run.start` in host mode) until the last element is visible, so it includes this lag. It is never slowed, paused or rounded down.
+- Cursor labels never cover text: `placeLabel` tries positions around the cursor and in the gutters against the boxes of all visible text, and hides the label for that moment if none is free.
+- `prefers-reduced-motion: reduce`: elements appear without movement, cursors stay at their card.
+
+---
+
+## 12. CLI
+
+`node scripts/ultra-ai-slide.mjs <command> [options]`. Messages for people are Korean and go to stderr, except the one result line of each command on stdout. `--json` makes the stdout line a JSON object.
+
+| Command | Options | stdout |
+|---|---|---|
+| `serve` | `--port <p>` `--engine auto\|claude\|codex\|host\|mock` (default auto) `--topic <text>` `--count <3-20>` `--theme <id>` `--out <deck.html>` (written on each `run.done`) `--once` (exit after the first run) `--fresh` `--data-dir <dir>` `--strict-engine` `--concurrency <1-10>` `--idle-exit <minutes>` (default 60, 0 = never) | `UltraAISlide http://127.0.0.1:4210/`; JSON: `{"event":"ready","url","port","engine","reused"}`, later `{"event":"done","url","out"}` |
+| `build <spec.ndjson\|->` | `--out <deck.html>` (required) `--pptx <file>` `--theme <id>` `--topic <text>` `--no-steps` `--transition fade\|push\|none` | path of the HTML; JSON: `{"html","pptx","slides","skipped","issues"}` |
+| `push [file\|-]` | `--outline` or `--slide <n>`; `--topic <text>` `--count <n>` `--finish` `--url <u>` `--port <p>` `--wait <s>` | `accepted 5, skipped 0` |
+| `stop` | `--url <u>` `--port <p>` | `stopped` |
+| `launch-config` | `--project <dir>` (required) `--engine <name>` `--print` | path, or the snippet |
+| `doctor` | `--engine <name>` `--deep` (one tiny real generation, opt-in because it uses the account) | one line per check |
+| `--help`, `--version` | | |
+
+Port: `--port`, then `PORT`, then 4210. If it is in use by our own server with the same version and a matching engine setting, reuse it: print its URL, start `--topic` there, exit 0. If the port came from `PORT` (a desktop preview supervises the process), stay in the foreground until the reused server is gone. If it is in use by anything else, take the next free port and say so.
+
+If listening is denied (EPERM, EACCES: the default Codex Desktop sandbox is expected to do this), exit at once with code 4 and a Korean message that names both ways on: approve this one server command, or use `build`.
+
+`launch-config` creates or merges `<dir>/.claude/launch.json`:
+```json
+{"version":"0.0.1","configurations":[{"name":"ultra-ai-slide","runtimeExecutable":"/abs/node","runtimeArgs":["/abs/skills/ultra-ai-slide/scripts/ultra-ai-slide.mjs","serve"],"port":4210,"autoPort":true}]}
+```
+Other entries, unknown keys and their order are kept; an existing `ultra-ai-slide` entry has only these fields updated. The file may contain comments: if strict `JSON.parse` fails, `configurations` is not an array, or the file is a symlink, nothing is written, the snippet is printed and the exit code is 8. Writes go through a temporary file and rename.
+
+Exit codes: 0 success; 1 unexpected error; 2 usage; 3 engine missing or not logged in (`--strict-engine`, `doctor`); 4 listening denied by a sandbox or permission; 5 no usable slide in the spec; 6 no running server found, or it refused the request; 7 output file cannot be written; 8 manual merge needed; 9 no free port.
+
+Environment: `UAS_ENGINE`, `UAS_ENGINE_ORDER`, `UAS_CLAUDE_BIN`, `UAS_CLAUDE_MODEL`, `UAS_CODEX_BIN`, `UAS_CODEX_MODEL`, `UAS_CODEX_MODEL_ORDER`, `UAS_CODEX_EFFORT`, `UAS_CODEX_ARGS`, `UAS_TOKEN`, `UAS_STATE_DIR`, `UAS_DATA_DIR`, `UAS_FRAME_ANCESTORS`, `UAS_MOCK_FAIL`, `PORT`. `build` reads none of them.
+
+---
+
+## 13. Import matrix
+
+Every cross-owner import. Nothing else may cross an owner boundary.
+
+| Importing file | Import | Exported by |
+|---|---|---|
+| `lib/core/measure.mjs` | `FONT_METRICS` | `vendor/pretendard/metrics.mjs` (claude) |
+| `lib/core/icons.mjs` | `ICONS` | `vendor/lucide/icons.mjs` (claude) |
+| `lib/deck/build-html.mjs` | `renderSceneSvg` | `lib/core/render.mjs` (i01) |
+| `lib/deck/build-html.mjs` | `escapeXml` | `lib/core/text.mjs` (i01) |
+| `lib/deck/build-html.mjs`, `lib/deck/build-pptx.mjs` | `APP_ID`, `APP_NAME`, `STAGE_W`, `STAGE_H` | `lib/core/constants.mjs` (i01) |
+| `lib/deck/build-html.mjs` | file read: `PretendardVariable.woff2` | `vendor/pretendard/` (claude) |
+| `lib/deck/build-pptx.mjs` | default (dynamic import, only without the `PptxGenJS` option) | `vendor/pptxgenjs/pptxgen.mjs` (claude) |
+| `lib/server/orchestrator.mjs` | `createLineSplitter`, `createDeckAssembler`, `peekOutlineTitle` | `lib/core/spec.mjs` (i01) |
+| `lib/server/orchestrator.mjs` | `getTheme` | `lib/core/themes.mjs` (i01) |
+| `lib/server/orchestrator.mjs` | `layout` | `lib/core/layout.mjs` (i01) |
+| `lib/server/orchestrator.mjs` | `diffScene` | `lib/core/scene.mjs` (i01) |
+| `lib/server/prompts.mjs` | `THEMES`, `THEME_IDS` | `lib/core/themes.mjs` (i01) |
+| `lib/server/prompts.mjs` | `ICON_NAMES` | `lib/core/icons.mjs` (i01) |
+| `lib/server/prompts.mjs` | `ART_NAMES` | `lib/core/art.mjs` (i01) |
+| `lib/server/*.mjs` | `APP_ID`, `APP_NAME`, `VERSION`, `KIND_INFO`, `KINDS`, `TONES`, `LIMITS`, `WORKER_COLORS`, `MIN_SLIDES`, `MAX_SLIDES`, `DEFAULT_SLIDES` | `lib/core/constants.mjs` (i01) |
+| `lib/server/*.mjs` | `sanitizeText`, `plainText` | `lib/core/text.mjs` (i01) |
+| `lib/server/cli.mjs`, `lib/server/http.mjs`, `lib/server/store.mjs` | `parseDeckText`, `serializeDeck` | `lib/core/spec.mjs` (i01) |
+| `lib/server/cli.mjs`, `lib/server/http.mjs` | `layoutDeck` | `lib/core/layout.mjs` (i01) |
+| `lib/server/cli.mjs` | `THEME_IDS` | `lib/core/themes.mjs` (i01) |
+| `lib/server/cli.mjs`, `lib/server/http.mjs` | `buildDeckHtml` | `lib/deck/build-html.mjs` (i02) |
+| `lib/server/cli.mjs`, `lib/server/http.mjs` | `buildPptx` | `lib/deck/build-pptx.mjs` (i02) |
+| `ui/app.mjs` | `renderElement`, `renderSceneSvg` | `lib/core/render.mjs` (i01) |
+| `ui/state.mjs`, `ui/app.mjs` | `applyScenePatch` | `lib/core/scene.mjs` (i01) |
+| `ui/*.mjs` | `APP_NAME`, `LIMITS`, `OUTLINE_LABEL`, `WORKER_COLORS`, `STAGE_W`, `STAGE_H`, `MIN_SLIDES`, `MAX_SLIDES`, `DEFAULT_SLIDES` | `lib/core/constants.mjs` (i01) |
+
+`THEMES` in `prompts.mjs` is used for `hint` only. The CLI imports server, engine and deck modules lazily, so that `build` loads no server code.
+
+---
+
+## 14. Tests and stubs
+
+- `node:test` and `node:assert/strict` only. Run from `projects/UltraAISlide`: `node --test tests/<area>/*.test.mjs` with real files, or `node --import ./tests/<area>/stubs/register.mjs --test tests/<area>/*.test.mjs` with stubs.
+- `register.mjs` installs a module resolution hook (`registerHooks` from `node:module` when it exists, otherwise `register`) that always replaces the listed sibling files by files in the same `stubs/` folder. Production code contains no stub switch.
+- Every test must pass in both modes, so tests never assert values that exist only in a stub.
+- Tests do not open ports, start real engines, use the network, or write outside a temporary directory.
+
+## 15. Acceptance checks
+
+| Id | Check | Owner |
+|---|---|---|
+| A1 | All examples of section 3.3 parse with no skip and give valid scenes in all themes, tones and variants, with no `truncated` issue | i01 |
+| A2 | Overlong Korean text, missing fields, broken JSON, 0 to max+3 items: no exception, `validateScene` empty | i01 |
+| A3 | Placement stability S4 for each kind, line by line; `diffScene`/`applyScenePatch` round trip | i01 |
+| A4 | Theme contrast limits; no `style`, `id` or unescaped text in renderer output | i01 |
+| A5 | `verifyDeckHtml` is ok for a built deck and fails for each forbidden construct | i02 |
+| A6 | Player logic: every row of table 7.2, hash round trip, presenter message validation and all failure cases of 7.3 | i02 |
+| A7 | PPTX: every element type is mapped, notes present, no picture used | i02 |
+| A8 | Mock run: event order of section 10, workers start before `outline.done`, retry then fallback | i03 |
+| A9 | Security rules 1-4 and path traversal, tested against the handler without listening | i03 |
+| A10 | Ten concurrent writers in host mode, one slide each; busy and no-outline cases; correction after `run.done` | i03 |
+| A11 | `build` works with HOME, PATH and the state directory unusable; every exit code; EPERM on listen gives 4 | i03 |
+| A12 | `launch-config`: new file, merge, comments, symlink, repeated call unchanged | i03 |
+| A13 | Saved decks: written after each slide, restored after a restart, incomplete deck, refused directories, `stop`, idle exit | i03 |
+| A14 | Reducer and pacing: normal run, replay after reconnect, retry, host mode, restored run | i04 |
+| A15 | `index.html` has no inline script or style and no external URL | i04 |
+| A16 | Full chain with real modules and engines in both desktop apps | claude |
+| A17 | Skill folder limits of section 2, licences present, `SKILL.md` valid | claude |
+
+Hard gates of `QUALITY.md`. The owner proves the middle column with `node:test`; the Claude agent then measures the gate itself in real browsers.
+
+| Gate | Owner and files | Proved by the owner without a browser |
+|---|---|---|
+| G1 offline | i02 `build-html`, `verify-html` | A5 |
+| G2 no overflow or overlap | i01 `layout`, `layouts/*` | S1, S2, S8 for all kinds, item counts, variants and text lengths, at every step |
+| G3 no console errors | i02 `player.client.js`, i04 `ui/*` | no unhandled rejection path; missing APIs (fullscreen, popup) are caught |
+| G4 contrast and size | i01 `themes`, `layouts/*`; i02 and i04 for their own interface text | contrast from palette values; minimum sizes S6 |
+| G5 keyboard and clicker | i02 `player.client.js`; i04 start screen | full walk forward and back reaches each step once; 20 fast presses lose none; no wrap |
+| G6 presenter in sync | i02 `player.client.js` | 50 mixed moves over a simulated message channel, close and reopen, null opener |
+| G7 same in Chromium and WebKit | i01 `measure`, `render`; vendor font | measured widths only, kerning off, `uncoveredChars` empty for all interface text |
+| G8 Korean line breaks | i01 `measure` | S7 on a list of difficult strings; notes and card titles use `word-break: keep-all` (i02, i04) |
+| G9 time budget | i03 `orchestrator`, `engines/*`, `prompts`; i04 `pacing` | server adds no wait; UI lag at most 600 ms in the scheduler test |
+| G10 print | i02 `player.css` | print rules present; all steps visible in the print state |
+
+## 16. Open points
+
+- O1. Codex Desktop: login reuse and an engine started from an approved server command are unverified in a real chat. `doctor --deep` tests it; if it fails there, host mode is the default for that app.
+- O2. A single slow slide at the end can cost seconds. A second parallel attempt for the last unfinished slide could help; decide after measuring G9.
+- O3. PPTX uses `Malgun Gothic`, because Pretendard cannot be embedded there. Check the look on Windows and in Keynote.
+- O4. Presenter sync from `file://` in Chrome, Edge and Safari needs a test in real browsers. The standalone mode is the fallback.
+- O5. The exported file has not been opened on a real Windows machine.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="184" viewBox="0 0 1120 184"
+     role="img" aria-labelledby="title desc">
+  <title id="title">프로젝트 01, UltraAISlide</title>
+  <desc id="desc">말풍선 속 한 줄에서 슬라이드 여러 장을 거쳐 HTML 파일 하나로 이어지는 구상도입니다.</desc>
+  <rect x="2" y="2" width="1116" height="180" rx="18" fill="#b39fff"/>
+
+  <!-- 연속 용지의 구멍과 프로젝트 번호 -->
+  <path d="M184 2H20Q2 2 2 20V164Q2 182 20 182H184Z" fill="#c0fa45"/>
+  <g fill="#191621">
+    <path stroke="#191621" stroke-width="4" stroke-dasharray="10 8" d="M184 6V182"/>
+    <circle cx="22" cy="32" r="6"/>
+    <circle cx="22" cy="62" r="6"/>
+    <circle cx="22" cy="92" r="6"/>
+    <circle cx="22" cy="122" r="6"/>
+    <circle cx="22" cy="152" r="6"/>
+    <path transform="translate(57 37) skewX(-8) scale(.97 1)" fill-rule="evenodd" d="
+      M0 32Q0 -2 33 -2Q66 -2 66 32V78Q66 112 33 112Q0 112 0 78Z
+      M27 30V80Q27 89 33 89Q39 89 39 80V30Q39 21 33 21Q27 21 27 30Z
+      M74 14L98 0H118V110H90V34L74 41Z"/>
+  </g>
+
+  <g stroke="#191621" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 주제 한 줄 -->
+    <g transform="rotate(-6 326 91)">
+      <path fill="#191621" d="M293 52H389Q410 52 410 73V106Q410 127 389 127H324L290 151V127Q269 127 269 106V73Q269 52 293 52Z"/>
+      <path fill="#fffdf3" d="M285 43H381Q402 43 402 64V97Q402 118 381 118H316L282 142V118Q261 118 261 97V64Q261 43 285 43Z"/>
+      <path d="M285 81H361M377 67V95" stroke-width="8"/>
+      <path fill="#191621" stroke="none" d="M244 89L215 84L219 74ZM246 72L215 52L224 41ZM256 54L238 30L249 25Z"/>
+    </g>
+    <path fill="#191621" stroke="none" d="M436 95Q462 82 497 86L486 69L528 92L485 115L497 98Z"/>
+
+    <!-- 슬라이드 세 장 -->
+    <g transform="rotate(-14 606 92)">
+      <rect x="551" y="46" width="120" height="89" rx="8" fill="#ff643e"/>
+      <path d="M567 106V87M581 106V75M595 106V65"/>
+    </g>
+    <g transform="rotate(13 694 100)">
+      <rect x="640" y="57" width="118" height="88" rx="8" fill="#c0fa45"/>
+      <path d="M699 80H742M699 96H729"/>
+    </g>
+    <g transform="rotate(3 654 91)">
+      <rect x="593" y="52" width="127" height="92" rx="9" fill="#191621"/>
+      <rect x="587" y="43" width="127" height="92" rx="9" fill="#fffdf3"/>
+      <path d="M632 68V82M650 66V80M668 68V82" stroke-width="10"/>
+      <path fill="none" d="M628 99Q651 122 674 99"/>
+    </g>
+    <path fill="#191621" stroke="none" d="M783 95Q809 82 844 86L833 69L875 92L832 115L844 98Z"/>
+
+    <!-- 단일 HTML 파일 -->
+    <g transform="rotate(7 962 91)">
+      <path fill="#191621" d="M923 38H992L1025 71V157H923Z"/>
+      <path fill="#fffdf3" d="M915 30H984L1017 63V149H915Z"/>
+      <path fill="#ff5835" d="M984 30V63H1017Z"/>
+      <path fill="none" stroke-width="8" d="M944 88L929 101L944 114M988 88L1003 101L988 114M960 120L972 82"/>
+    </g>
+    <path fill="#c0fa45" stroke-width="5" d="M1062 32Q1065 56 1086 59Q1065 62 1062 86Q1059 62 1038 59Q1059 56 1062 32Z"/>
+    <path fill="#191621" stroke="none" d="M1068 95Q1070 111 1084 113Q1070 115 1068 131Q1066 115 1052 113Q1066 111 1068 95Z"/>
+  </g>
+  <rect x="2" y="2" width="1116" height="180" rx="18" fill="none" stroke="#191621" stroke-width="4"/>
+</svg>
