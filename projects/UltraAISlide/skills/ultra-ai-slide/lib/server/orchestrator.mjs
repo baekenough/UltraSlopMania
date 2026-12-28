@@ -13,7 +13,7 @@ const leaseMs = 60000;
 
 /** @typedef {import('../core/types.mjs').DeckSpec} DeckSpec */
 /** @typedef {import('./engines/common.mjs').Engine} Engine */
-/** @typedef {{ok:true,accepted:number,skipped:Array<{line:number,reason:string}>}|{ok:false,code:'no-outline'|'slide-busy'|'unknown-slide'|'not-host'|'too-large'}} PushResult */
+/** @typedef {{ok:true,accepted:number,skipped:Array<{line:number,reason:string}>,unused:Array<{line:number,reason:'unused-text',detail:string}>}|{ok:false,code:'no-outline'|'slide-busy'|'unknown-slide'|'not-host'|'too-large'}} PushResult */
 /**
  * @typedef {Object} Run
  * @property {string} id
@@ -159,13 +159,13 @@ async function revisions(engine, input, signal, draft) {
 }
 
 // Distinguish a thank-you speech from an audit (also 감사 in Korean).
-function isThanks(text) {
-  if (typeof text !== 'string') return false;
-  if (/고마(?:움|워|운)|고맙|thank[- ]?you (?:speech|note|address)|speech of thanks/i.test(text)) return true;
-  // 감사 can mean an audit. Remove that usage before looking for a personal address.
-  const words = text.replace(/(?:회계|세무|정기|종합|내부|외부|재무|국정|행정|업무|보안|특별)\s*감사|감사\s*(?:인사팀|대상|보고서|절차|결과|계획|실시|점검|의견|위원회)/g, '');
-  return /감사\s*(?:(?:의|하는)\s*)?(?:인사|말|메시지|편지|연설|발표|카드|마음|한마디|글|드립니다|합니다)|감사(?:를|의 뜻을)\s*(?:드|전|표)/.test(words) ||
-    /(?:께|에게|한테|드리는|전하는|노고에).{0,20}감사(?:$|[ ,.!]|해|드리|하는|장)/.test(words);
+function isThanks(...sources) {
+  const fields = sources.filter(text => typeof text === 'string');
+  const audit = /회계|내부|외부|상반기|하반기|지적\s*사항|(?:세무|정기|종합|재무|국정|행정|업무|보안|특별)\s*감사|감사\s*(?:팀|대응|자료|결과|인사팀|대상|보고|절차|계획|실시|점검|의견|위원회|업무|준비|시정|증빙|요청|담당|수감|부서|일정|기준|항목|대비|질의|처분|조치|착수|부문|감독|교육)/;
+  if (fields.some(text => audit.test(text))) return false;
+  const gratitude = /감사\s*(?:인사|편지|드립니다|합니다|의\s*(?:말|마음|뜻|편지|인사))|감사를\s*(?:드리|전하|전합|표하)|노고에\s*감사|고마(?:움|워|운)|고맙|thank[- ]?you (?:speech|note|address)|speech of thanks/i;
+  return fields.some(text => gratitude.test(text) ||
+    /(?:께|에게).{0,24}감사(?:$|[\s,.!]|해|드리|하는|를|장)/.test(text));
 }
 
 function speechLine(row, line, previous) {
@@ -443,7 +443,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
         if (thanks && row?.t === 'slide') line = speechLine(row, line, assembler.deck().slides);
         const change = assembler.push(line, { source: 'outline' });
         if (change.type === 'deck') {
-          thanks = isThanks(topic) || isThanks(row?.title) || isThanks(row?.voice);
+          thanks = isThanks(topic, row?.title, row?.voice);
           selected = theme ?? modelTheme(topic, row?.theme);
           // Editorial context stays out of deck files and arrives before the first worker.
           if (typeof row?.voice === 'string') voice = sanitizeText(row.voice, 48) || voice;
@@ -451,7 +451,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
           if (variant !== 'b') shared = row?.shared;
         }
         if (change.type === 'outline') {
-          const hint = { artNames: pickArt(assembler.slide(change.n)) };
+          const hint = {};
           if (variant === 'b') {
             if (typeof row?.point === 'string') hint.point = sanitizeText(row.point, 40) || undefined;
           } else if (variant === 'c') {
@@ -460,6 +460,8 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
               .find(value => typeof value === 'string' && value.trim());
             if (brief) hint.outlineBrief = sanitizeText(brief, LIMITS.brief);
           }
+          const slide = assembler.slide(change.n);
+          hint.artNames = pickArt({ ...slide, brief: hint.outlineBrief ?? slide.brief, point: hint.point });
           hints.set(change.n, hint);
           announce(change.n);
           queue.push(change.n);
@@ -503,7 +505,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
     if (targets.some(busy)) return refuse('slide-busy');
     if (!sealed && source !== 'slide') watchOutline();
     consumed += size;
-    const result = { ok: true, accepted: 0, skipped: [] };
+    const result = { ok: true, accepted: 0, skipped: [], unused: [] };
     const claim = number => {
       const prior = claims.get(number);
       clearTimeout(prior?.timer);
@@ -543,7 +545,12 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
       }
       result.accepted++;
       if (change.type === 'outline') announce(change.n);
-      if (change.type === 'slide') patch(change.n);
+      if (change.type === 'slide') {
+        for (const detail of change.unused ?? []) {
+          result.unused.push({ line: i + 1, reason: 'unused-text', detail });
+        }
+        patch(change.n);
+      }
       if (change.type === 'end' && change.n != null) completeHost(change.n);
     }
     if (final) {

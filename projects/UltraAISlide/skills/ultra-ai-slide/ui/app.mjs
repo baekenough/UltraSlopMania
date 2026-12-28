@@ -12,6 +12,8 @@ import { createCursors, cursorPlan, edgeLight, project } from './cursors.mjs';
 const $ = id => document.getElementById(id);
 const forbidden = Symbol('forbidden');
 const draftKey = 'ultra-ai-slide:reload';
+const handoffKey = 'ultra-ai-slide:host-topic';
+const handoffRunKey = handoffKey + ':run';
 
 // Consume the draft once. Never store the server token or repeat a POST on load.
 function readDraft() {
@@ -40,6 +42,15 @@ function hide(node, hidden) {
 function message(id, value) {
   put($(id), value);
   hide($(id), !value);
+}
+
+function engineNotice(state) {
+  // The engine's failure message also arrives as a notice on successful runs.
+  // An actual interruption is reported separately by run.error.
+  if (state.engine === 'host' && state.notice.startsWith('Codex의 MCP 서버 차단을 확인할 수 없어 생성을 중단했습니다')) {
+    return 'Codex의 MCP 서버 차단을 확인할 수 없습니다. 다음 발표는 채팅창에서 만듭니다.';
+  }
+  return state.notice;
 }
 
 /** @param {KeyboardEvent} event */
@@ -281,6 +292,7 @@ export function runApp() {
   let state = initialState();
   const form = $('form');
   const topic = $('topic');
+  const hostTopic = $('host-topic');
   const count = $('count');
   const board = $('board');
   const workspace = $('workspace');
@@ -301,6 +313,27 @@ export function runApp() {
   let compositionTimer;
   const restored = readDraft();
   let refreshed = Boolean(restored);
+
+  // A draft belongs to the tab and can outlive a replay of the previous deck.
+  // It is only for copying, never an automatic host submission.
+  function handoff(keep, runId = '') {
+    try {
+      const storage = window.sessionStorage;
+      if (keep && topic.value.trim()) {
+        if (runId) storage?.setItem(handoffRunKey, runId);
+        else storage?.removeItem(handoffRunKey);
+        storage?.setItem(handoffKey, topic.value);
+      } else if (keep && (!runId || storage?.getItem(handoffRunKey) === runId)) {
+        const saved = storage?.getItem(handoffKey);
+        if (saved && saved.length <= LIMITS.topic) topic.value = saved;
+      } else {
+        storage?.removeItem(handoffKey);
+        storage?.removeItem(handoffRunKey);
+      }
+    } catch {
+      // Copying the text on this page still works without session storage.
+    }
+  }
 
   function refreshToken(value, amount) {
     if (!refreshed && window.location?.reload) {
@@ -398,7 +431,7 @@ export function runApp() {
       if (result) root.href = result.html + '#' + (i + 1);
       else root.removeAttribute('href');
     });
-    if (result && state.engine !== 'host' && document.activeElement === $('status')) {
+    if (result && state.runEngine !== 'host' && document.activeElement === $('status')) {
       $('download').focus({ preventScroll: true });
     }
   }
@@ -458,8 +491,9 @@ export function runApp() {
     const elapsed = now - (sweepStart ?? now);
     const sweeping = celebrate && elapsed < actionDelay(slides.length);
     if (fresh) {
+      message('notice', '');
       switchScreen(false, !state.replay);
-      if (!error && !state.replay && state.engine !== 'host') $('status').focus({ preventScroll: true });
+      if (!error && !state.replay && state.runEngine !== 'host') $('status').focus({ preventScroll: true });
     }
     workspace.classList.toggle('finished', finished);
     workspace.classList.toggle('celebrate', celebrate);
@@ -475,14 +509,21 @@ export function runApp() {
     const back = $('back');
     const showBack = error && (fresh || back.hidden);
     hide(back, !error);
-    if (showBack && state.engine !== 'host') back.focus({ preventScroll: true });
+    if (showBack && state.runEngine !== 'host') back.focus({ preventScroll: true });
     const retry = slides.find(s => s.retry);
     message('activity', retry ? `${retry.n}장을 다시 만듭니다.` :
       active && view.done === slides.length ? '발표 파일을 준비하고 있습니다.' : '');
     const fallback = slides.filter(s => s.final && s.fallback).map(s => s.n);
-    message('notice', state.connection !== 'online' || state.interrupted ? '' : [state.notice, fallback.length ?
+    const reason = state.notice === state.error ? '' : engineNotice(state);
+    const notice = state.connection !== 'online' || state.interrupted ? '' : [reason, fallback.length ?
       `${fallback.join(', ')}장에 대체 슬라이드를 넣었습니다. 발표 전에 내용을 확인해 주십시오.` : ''
-    ].filter(Boolean).join(' '));
+    ].filter(Boolean).join(' ');
+    const line = $('board-notice');
+    if (line.textContent !== notice || resized) {
+      message('board-notice', notice);
+      line.title = notice;
+      line.tabIndex = notice && line.scrollWidth > line.clientWidth ? 0 : -1;
+    }
     arrange(slides.length);
     if (celebrate && state.frozen === null) {
       cards.forEach((card, i) => {
@@ -556,10 +597,15 @@ export function runApp() {
       clearTimeout(compositionTimer);
     }
     if (event.type === 'run.start' && previous.submitted !== null) refreshed = false;
+    if (event.type === 'run.start' && !(state.replay && (host || state.starting))) handoff(false);
+    if (event.type === 'hello' && !state.starting && state.status === 'start' &&
+        (previous.starting || previous.engine !== state.engine)) {
+      handoff(host, event.run?.id ?? state.id);
+    }
     hide(form, host);
     hide($('host'), !host);
     const online = state.connection === 'online';
-    $('create').disabled = !online || state.submitted !== null || state.status !== 'start';
+    $('create').disabled = host || !online || state.submitted !== null || state.status !== 'start';
     message('connection', state.connection === 'reconnecting' ? '서버에 다시 연결하고 있습니다.' :
       state.connection === 'gone' ? '서버 연결이 끊겼습니다. 채팅창에서 서버를 다시 시작하면 자동으로 연결합니다.' : '');
     message('error', online ? state.error : '');
@@ -571,7 +617,8 @@ export function runApp() {
       if (!workspace.hidden) switchScreen(true, true);
       showEdit(false);
       const resumed = refreshed && !host && !state.error && state.submitted === null;
-      message('notice', online ? state.notice || (resumed ? '주제와 장수를 복원했습니다. 확인한 뒤 만들기를 눌러 주십시오.' : '') : '');
+      const replayPending = event.type === 'hello' && event.run && !state.id;
+      message('notice', online && !replayPending ? engineNotice(state) || (resumed ? '주제와 장수를 복원했습니다. 확인한 뒤 만들기를 눌러 주십시오.' : '') : '');
       if (event.type === 'hello' && !previous.engine && !event.run && !host &&
           (!document.activeElement || document.activeElement === document.body)) {
         topic.focus({ preventScroll: true });
@@ -584,6 +631,7 @@ export function runApp() {
         const retry = event.type === 'back';
         topic.value = retry ? previous.topic : '';
         if (retry) count.value = String(previous.requestedCount);
+        else handoff(host, previous.id);
         updateInput();
         document.title = APP_NAME;
         if (!host) {
@@ -591,7 +639,9 @@ export function runApp() {
           if (retry) topic.select();
         }
       }
-      message('host-topic', host ? topic.value.trim() : '');
+      const copy = host && topic.value.trim() ? topic.value : '';
+      if (hostTopic.value !== copy) hostTopic.value = copy;
+      hide(hostTopic, !copy);
       if (event.type === 'hello' && !state.starting && !host) {
         if (previous.queued) sendTopic();
         else if (pendingComposition && (previous.starting || previous.connection !== 'online')) scheduleCommit();
@@ -647,6 +697,7 @@ export function runApp() {
   }
 
   options();
+  hostTopic.addEventListener('focus', () => hostTopic.select());
   topic.maxLength = LIMITS.topic;
   if (restored) {
     topic.value = restored.topic;

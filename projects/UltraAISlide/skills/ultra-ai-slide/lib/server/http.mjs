@@ -401,7 +401,7 @@ export function createApp(options) {
       const result = run.push({ source, n, writer }, text, query.get('final') === '1');
       if (correcting && run.status === 'running') options.idle?.run(run);
       if (!result.ok) return error(res, result.code === 'too-large' ? 413 : 409, result.code);
-      return json(res, 200, { accepted: result.accepted, skipped: result.skipped });
+      return json(res, 200, { accepted: result.accepted, skipped: result.skipped, unused: result.unused });
     }
     json(res, 202, {});
   }

@@ -44,7 +44,21 @@ export function uncoveredChars(text) {
 }
 
 // Match a counter and its particles as one token, avoiding partial matches such as 원인.
-const unit = /^(?:[%‰℃°₩$€]|(?:초|분|시간|일|주|개월|달|년|시|원|만원|억원|달러|엔|유로|위안|명|인|개|건|대|장|곳|회|번|차|배|점|쪽|줄|잔|권|통|단계|분기|월|주일|살|세|팀|종|부|병|박|층|위|톤|미터|킬로|퍼센트|[kcmμ]?m|[km]?g|m?l|[kmgt]?b|ms|px|pt|kg|hz|fps|kw|kwh|usd|krw)(?:[은는이가을를의에와과도씩만당로]|부터|까지|으로|이나|입니다|이면|보다|에서|마다|짜리|간|인데|이라|이며|정도|에게|째|였다|이고|뿐)*[.,!?…:;”’"')\]}]*)$/iu;
+const unit = /^(?:[%‰℃°₩$€]|(?:초|분|시간|일|주|개월|달|년|시|원|[천만억조]+원?|달러|엔|유로|위안|명|인|개|건|대|장|곳|회|번|차|배|점|쪽|줄|잔|권|통|단계|분기|월|주일|살|세|팀|종|부|병|박|층|위|톤|미터|킬로|퍼센트|[kcmμ]?m|[km]?g|m?l|[kmgt]?b|ms|px|pt|kg|hz|fps|kw|kwh|usd|krw)(?:[은는이가을를의에와과도씩만당로]|부터|까지|으로|이나|입니다|이면|보다|에서|마다|짜리|간|인데|이라|이며|정도|에게|째|였다|이고|뿐)*[.,!?…:;”’"')\]}]*)$/iu;
+const amountEnd = /\d[천만억조]*$/u;
+const scaleOnly = /^[천만억조]+$/u;
+const scaleThenUnit = /^[천만억조]+(?=.)/u;
+const shortWord = /^(?=.*[가-힣])[가-힣\d]{1,4}[.,!?…’”]*$/u;
+
+// First and second nouns in a common compound. Permit the second noun
+// to carry a particle. Avoid tying a postposition to the next subject.
+function nounPair(prev,next) {
+  if (!/^[가-힣]{1,6}$/u.test(prev) || /[은는이가을를의와과에신린운던할]$/u.test(prev)) return false;
+  if (/^(?:장기|단기|신규|기존|예상|실제|누적|추가|평균|최대|최소|최종)$/u.test(prev))
+    return /^[가-힣]{2,}/u.test(next);
+  return /^(?:폭|가치|권한|배정|비중|방식|비율|규모|비용|금액|단가|기간|목표|범위|기한|수량|가격|기준|차이|속도|부담|시간|인상|인하|인력|일정)(?:[은는이가을를의에와과도만로]|으로|에서|마다|보다|부터|까지|입니다|이면)*[.,!?…]*$/u.test(next);
+}
+
 const closer = /^[,.:;!?%…。，、？！〉》」』】〕”’)\]}›»]/u;
 // These are preferences, unlike the required numeric-unit and punctuation
 // constraints. Allow the break if the line would otherwise overflow.
@@ -57,8 +71,9 @@ const duration = /^(?:동안|동안은|동안에|동안에도|동안의|동안�
 const timeWord = /^(?:\d+(?:\.\d+)?)?(?:초|분|시간|일|주|주일|달|개월|년)$/u;
 function predicate(prev, word) {
   if (/[아어해여가와줘워봐려춰켜돼내써펴쳐둬서겨러]$/u.test(prev) &&
-      /^(?:주[다기고는실신시어었세셔십]|줄|준|줘|줍|줬|보[다기고는실신시세셔십]|볼|본|봐|봅|봤)/u.test(word)) return true;
+      /^(?:주[다기고는실신시어었세셔십]|줄|준|줘|줍|줬|보[다기고는실신시세셔십]|볼|본|봐|봅|봤|오[다기고는실신시셨세셔십며]|온|올|왔|옵니다|드리[다기고는며]|드린|드릴|드렸|드려|드립니다|드림)/u.test(word)) return true;
   if (/고$/u.test(prev) && /^싶/u.test(word)) return true;
+  if (/^(?:못|안|잘)$/u.test(prev)) return true;
   if (/(?:고|아|어|해|돼|수|수가)$/u.test(prev) && /^있/u.test(word)) return true;
   if (/(?:야|려고|기로|게|고)$/u.test(prev) && /^(?:하[다기고는실신시세셔십]|할|한|합|해|했)/u.test(word)) return true;
   return /[이가]$/u.test(prev) && /(?:지면|되면|나면)$/u.test(word);
@@ -81,8 +96,9 @@ function tokenize(runs, tracking) {
   for (const run of runs) {
     // The layout knows which spans were marked. Direct callers supply only
     // styled runs, so protect an interior run or a short edge run as well.
+    const shortRun = run.text.trim().split(/\s+/u).length<=3;
     const emphasis = run.em ?? (runs.length>1 && !run.text.includes('\n') &&
-      ((run!==runs[0] && run!==runs.at(-1)) || run.text.trim().split(/\s+/u).length<=3));
+      ((run!==runs[0] && run!==runs.at(-1)) || shortRun));
     for (const token of run.text.match(/\s+|\S+/gu) ?? []) {
       if (/^\s/u.test(token)) {
         space = { run, breaks:(space?.breaks ?? 0)+(token.match(/\r\n|[\r\n]/g)?.length ?? 0) };
@@ -94,7 +110,7 @@ function tokenize(runs, tracking) {
         words.push({
           text: '', pieces: [], preceding: gap, gap: ems(' ', gap.weight, tracking),
           width: 0, preferred: before ? space?.breaks ?? 0 : 0,
-          inside: !!before && gap === run && before.lastRun === run && emphasis
+          inside: !!before && gap === run && before.lastRun === run && emphasis && shortRun
         });
       }
       space = null;
@@ -108,10 +124,20 @@ function tokenize(runs, tracking) {
   words.forEach((word, i) => {
     const prev = words[i - 1]?.text ?? '';
     word.phrase = i>0 && ((duration.test(word.text) && timeWord.test(prev)) || predicate(prev,word.text));
-    word.attached = i>0 && (word.phrase || boundNoun.test(word.text) ||
+    const numbered = /^[가-힣A-Za-z]+$/u.test(prev) && /^[+-]?\d/u.test(word.text) &&
+      !word.phrase && !(timeWord.test(word.text) && duration.test(words[i+1]?.text ?? ''));
+    word.pair = i>0 && nounPair(prev,word.text);
+    word.attached = i>0 && (numbered || word.pair || word.phrase || boundNoun.test(word.text) ||
       (nativeNumber.test(prev) && (unit.test(word.text) || nativeCounter.test(word.text))));
+    // Keep "33만 원에서", "3 천 만 원" and "2억 3천만 원" intact,
+    // including across emphasis runs and explicit newline characters.
+    const afterNumber = !!words[i-1]?.amount;
+    const continued = afterNumber && (unit.test(word.text) ||
+      unit.test(word.text.replace(scaleThenUnit,'')) ||
+      (/[천만억조]$/u.test(prev) && /^[+-]?[\d,.]+[천만억조]+/u.test(word.text)));
+    word.amount = amountEnd.test(word.text) || (afterNumber && scaleOnly.test(word.text));
     word.blocked = i > 0 && (closer.test(word.text) || /[(\[{'‘“〈《「『【]$/u.test(prev) ||
-      (/\d$/.test(prev) && unit.test(word.text)) || (/^[“‘"']$/.test(prev)));
+      continued || (/^[“‘"']$/.test(prev)));
   });
   return words;
 }
@@ -133,8 +159,10 @@ function breakLines(words, width, maxLines, forced, protect = false) {
         const after = words[end + 1];
         if (after?.blocked || (protect && after?.inside) || (!after && start && start === end && single.test(word.text))) continue;
         const loneVerb = start>0 && start===end && (after ? shortCondition : shortVerb).test(word.text);
-        const cost = state.cost + (1 - length / width) ** 2 + (after?.inside ? 2 : 0) +
-          (after?.attached ? 1 : 0) + (loneVerb ? 0.45 : 0);
+        const orphan = start===end && (start>0 || after) && shortWord.test(word.text);
+        const isolated = line===1 && !after && start===end && start>=3 && /^[가-힣]{3,}니다[.!?…]*$/u.test(word.text);
+        const cost = state.cost + (isolated ? 2 : 0) + (1 - length / width) ** 2 + (after?.inside ? 2 : 0) +
+          (after?.phrase || after?.pair ? 2.6 : after?.attached ? 1.6 : 0) + (orphan ? 0.7 : 0) + (loneVerb ? 1 : 0);
         const old = next.get(end + 1);
         if (!old || cost < old.cost) {
           next.set(end + 1, { cost, lines: [...state.lines, { start, end, length }] });
@@ -206,15 +234,20 @@ export function fitText(options) {
           const last = parts.at(-1);
           const lone = parts.some(p=>p.start>0 && p.start===p.end &&
             (p===last ? shortVerb : shortCondition).test(words[p.start].text));
-          const poor = lone || parts.some(p=>words[p.start].attached);
+          const orphan = parts.some(p=>p.start===p.end && shortWord.test(words[p.start].text));
+          const isolated = parts.length===2 && last.start===last.end && last.start>=3 &&
+            /^[가-힣]{3,}니다[.!?…]*$/u.test(words[last.start].text);
+          const poor = isolated || orphan || lone || parts.some(p=>words[p.start].attached);
           if (poor) {
-            fallback ??= {parts,s};
+            const penalty = parts.reduce((sum,p)=>sum + (words[p.start].phrase || words[p.start].pair ? 4 :
+              words[p.start].attached ? 2 : 0) + Number(p.start===p.end && shortWord.test(words[p.start].text)),lone ? 2 : 0);
+            if (!fallback || penalty<fallback.penalty) fallback={parts,s,penalty,initial:fallback?.initial ?? s};
             // A large three-line title can give up some size to recover
             // two complete lines without splitting the emphasized run.
-            const split = parts.some(p=>words[p.start].phrase ||
+            const split = parts.some(p=>words[p.start].pair || words[p.start].phrase ||
               (words[p.start].attached && words[p.start-1]?.phrase));
-            const floor = size<88 ? 0.88 : split ? 0.62 : lone && parts.length>2 ? 0.65 : 0.88;
-            if (s>Math.max(minSize,fallback.s*floor)) continue;
+            const floor = size<88 ? (orphan || split ? 0.8 : 0.88) : split || lone ? 0.62 : orphan && parts.length>2 ? 0.7 : 0.88;
+            if (s>Math.max(minSize,fallback.initial*floor)) continue;
             break;
           }
         }

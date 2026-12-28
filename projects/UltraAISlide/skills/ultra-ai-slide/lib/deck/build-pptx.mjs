@@ -153,6 +153,7 @@ export async function buildPptx(deck, options = {}) {
   pptx.layout = 'LAYOUT_WIDE';
   pptx.author = APP_NAME;
   pptx.title = deck.title;
+  pptx.subject = 'Icons: Lucide, ISC License';
   for (const scene of deck.scenes) {
     const slide = pptx.addSlide();
     slide.background = { color: color(scene.bg) };

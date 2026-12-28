@@ -339,10 +339,11 @@ test('A8 · claims, spoken notes, roles, figures, complete chips and NDJSON star
     assert.match(outline,/감사 인사.*dialog, checklist 없이.*약속, 제안, 바람/);
     assert.match(outline,/voice.*화자→청중/);
     assert.match(system,/구체적인 예는 화면/);
-    assert.match(system,/부제는 앞에 없던 내용만, 없으면 생략.*개인 인사 부제에 진행 지시 금지.*dialog만 부제에 예시 상황/);
+    assert.match(system,/부제는 새 내용만, 없으면 생략.*개인 인사 부제에 진행 지시 금지.*dialog만 부제에 예시 상황/);
     assert.match(system,/가정.*첫 등장 때만 부제에/);
     assert.match(system,/notes는 청중에게/);
-    assert.match(system,/3개 이상/);
+    assert.match(system,/목록과 비교 3개 이상 권장.*짧은 두 줄은 원문 수치로 보강/);
+    assert.match(system,/제목40.*statement는 가급적 22자 이내/);
     assert.match(system,/부정만 x[\s\S]*dialog.*(?:중립|동료)[\s\S]*예시 상황/);
     assert.match(system,/칩.*16자.*완결/);
     if (variant==='a') {
@@ -353,7 +354,7 @@ test('A8 · claims, spoken notes, roles, figures, complete chips and NDJSON star
       assert.match(outline,/개인 인사는 한 말투.*근속 등 사실은 한 번/);
       assert.match(system,/가정과 수치는 brief 우선.*shared.*필요한 값만/);
       assert.match(system,/전제, 한계, 근속.*한 번만.*notes는 청중에게 한두 문장/);
-      assert.match(system,/제목 뒤 물음.*무엇과 비교.*언제 바뀌나.*안 되면.*답하고 빼도 뜻이 같으면 삭제/);
+      assert.match(system,/제목 뒤 물음.*무엇과 비교.*언제 바뀌나.*안 되면.*답하고 군말 삭제/);
       assert.match(system,/같은 조건에서 언제 어느 쪽을 고를지 한 문장/);
       assert.match(system,/질문, 부탁, 감사.*절차 대신 말하듯 한 문장/);
       assert.match(system,/steps.*결정.*동료 역할만.*이름과 임시 표기 금지.*checklist.*예가 양호/);
@@ -374,6 +375,8 @@ test('A8 · claims, spoken notes, roles, figures, complete chips and NDJSON star
     assert.equal(points.length,2);
     assert.ok(points.every(r=>r.text.length<=12));
   }
+  assert.match(rows[0].sub,/6장.*가정/);
+  assert.ok(rows.some(r=>r.t==='point' && r.text.includes('6장')));
   const data=p=>JSON.parse(p.match(/<data>(.*)<\/data>/)[1]);
   assert.deepEqual(data(result.prompt),{topic,deck:'실',claim:slide.outlineTitle,otherTitles:['실을 모읍니다','실을 감습니다']});
   assert.match(result.prompt,/<\/data>\n.*claim.*정확히.*otherTitles.*겹치지/);
@@ -549,7 +552,7 @@ test('A8 · variant selection, fixed warm systems and prompt lengths',t=>{
     const slide=buildSlidePrompt({...sample,variant});
     assert.deepEqual(buildOutlinePrompt({topic,count}),outline);
     assert.deepEqual(buildSlidePrompt(sample),slide);
-    assert.ok(outline.system.length<1777 && slide.system.length<2134);
+    assert.ok(outline.system.length<1777 && slide.system.length<({a:1240,b:1262,c:1162})[variant]);
     if(variant==='c') {
       const a=buildSlidePrompt({...sample,variant:'a'});
       // Cap the cost of title variety and optional subtitles in the warm systems.
@@ -681,7 +684,7 @@ test('A8 · C shows a conditional choice, a follow-up answer and a spoken reques
   const sample=(kind,voice)=>buildSlidePrompt({variant:'c',topic:'공방',voice,deck:{count:10,slides:[]},slide:{n:1,kind}});
   const compare=examples(sample('compare').prompt);
   assert.equal(compare[0].title,'무늬로 찾을 땐 *펼쳐 둡니다*');
-  assert.equal(compare[0].sub,'같은 천과 서랍을 씁니다');
+  assert.equal(compare[0].sub,'천 6장으로 가정합니다');
   assert.deepEqual(compare.filter(row=>row.t==='side').map(row=>row.title),['쌓기','펼치기']);
   assert.equal(compare.at(-2).text,'한 겹으로 안 들어갑니까?\n무늬가 보이게 끝만 겹치십시오');
   const closing=examples(sample('closing').prompt);
@@ -738,5 +741,24 @@ test('A8 · C gives the local assumption priority over an inconsistent shared va
     assert.equal(data.brief,'신규 고객 없이 계산');
     assert.equal(data.shared,'신규 고객 매월 30명');
     assert.match(system,/가정과 수치는 brief 우선, shared는 필요한 값만/);
+  }
+});
+
+test('A8 · closing alone offers a short optional chip description without growing the prompt',()=>{
+  for(const variant of ['a','b','c']) {
+    const opts={topic:'공방',deck:{count:10,slides:[]},slide:{n:10,kind:'closing',outlineTitle:'공방을 나갑니다'},
+      voice:'강사→수강생',artNames:['emblem'],variant};
+    const {system,prompt}=buildSlidePrompt(opts);
+    assert.ok(prompt.length<=(variant==='c'?368:511));
+    assert.match(prompt,/chip\.desc 선택, 새 내용 한 문장 32자 이내/);
+    assert.match(buildSlidePrompt({...opts,retryReason:'empty'}).prompt,/chip\.desc 선택/);
+    const other=buildSlidePrompt({...opts,slide:{...opts.slide,kind:'statement'}});
+    assert.equal(other.system,system);
+    assert.doesNotMatch(other.prompt,/chip\.desc/);
+    const chips=examples(prompt).filter(r=>r.t==='chip');
+    if (variant!=='c') {
+      assert.ok(chips.some(r=>!r.desc));
+      assert.ok(chips.some(r=>r.desc && r.desc.length<=32 && r.desc!==r.text));
+    }
   }
 });

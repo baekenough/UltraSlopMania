@@ -136,3 +136,12 @@ export function fixture(mode, count = 10) {
   }
   return [{ at: 0, event: hello }, ...records];
 }
+
+/** @param {{id:string,status:string,seq:number,elapsedMs:number}|null} run */
+export function hostChange(run = null) {
+  return {
+    type: 'hello', engine: 'host', starting: false, version: '0.1.0', run,
+    limits: { min: 3, max: 20, default: 10 },
+    notice: { code: 'start-failed', message: 'Codex에서 MCP 서버를 끌 수 없습니다. 다음 발표 주제는 채팅창에 말씀해 주십시오.' },
+  };
+}

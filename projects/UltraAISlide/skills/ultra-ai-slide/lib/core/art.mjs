@@ -1,11 +1,13 @@
+import { resolveIcon } from './icons.mjs';
 import { Canvas } from './layouts/shared.mjs';
 
-/** @typedef {import('./types.mjs').Art} Art */
+/** @typedef {import('./types.mjs').Art & {cast?:'family'|'team', parent?:'father'|'mother'|'both', child?:'neutral'|'daughter'|'son'}} Art */
 /** @typedef {import('./types.mjs').SceneElement} SceneElement */
 /** @typedef {import('./themes.mjs').Palette} Palette */
 
-export const ART_NAMES = ['emblem', 'people', 'desk', 'document', 'phone', 'storefront',
-  'board', 'path', 'balance', 'clock', 'stack', 'calendar'];
+const illustrations = { emblem, people, desk, document:documentPage, phone, storefront,
+  board, path:route, balance, clock, stack, calendar, chart, target, coins, handshake };
+export const ART_NAMES = Object.keys(illustrations);
 
 // The first accepted line after the heading fixes the picture. A chip cut
 // down to nothing still counts. Derive this from snapshots so reset, copies
@@ -49,17 +51,127 @@ function studio(c, art, box) {
       /^[MLCZ]$/.test(token) ? token : (i++ % 2 ? Y(dy+Number(token)) : X(dx+direction*Number(token))));
     c.path(id,points,fill,edge,edge ? width*scale : 0,fill ? 'grow' : 'draw');
   };
-  const sign = (x,y,size,color) => c.icon('subject',art.icon,X(x),Y(y),size*scale,color,null,'draw',1.65);
+  const sign = (x,y,size,color,name=art.icon) => c.icon('subject',name,X(x),Y(y),size*scale,color,null,'draw',1.65);
   const detail = (n,x,y,size,color) => {
     const name = art.extras?.[n];
     if (name) c.icon('extra-'+n,name,X(x),Y(y),size*scale,color,null,'draw',1.9);
   };
   const foot = (x,y,w) => oval('shadow',x,y,w,12,c.p.decor);
-  return { ...c.p, extras:art.extras?.length ?? 0, paper, pen, shade, mid, fold, rect, oval, stroke, path, sign, detail, foot };
+  return { ...c.p, art, extras:art.extras?.length ?? 0, paper, pen, shade, mid, fold, rect, oval, stroke, path, sign, detail, foot };
+}
+
+// Draw the same parent on either side of the table, facing inwards.
+function parentPortrait(s, x, y, mother, direction = 1) {
+  const {paper,pen,mid,path} = s;
+  const suffix = direction===1 ? '-a' : '-b';
+  const parent = (id,d,fill,edge=pen,width=4) => path(id+suffix,d,fill,edge,width,x,y,direction);
+  parent('collar',mother
+    ? 'M -29 46 C -43 83 20 84 18 50 Z'
+    : 'M -32 43 L 20 48 L 30 67 L 6 65 L -10 76 L -45 63 Z',paper);
+  parent('head','M -56 -3 C -55 -69 41 -79 54 -23 L 58 -3 L 68 9 L 59 14 C 56 68 -16 76 -35 33 C -67 37 -76 6 -56 4 Z',paper);
+  parent('hair',mother
+    ? 'M -54 4 C -83 13 -87 -20 -71 -36 C -76 -62 -49 -79 -28 -75 C -10 -96 18 -87 25 -78 C 57 -82 77 -40 53 -24 C 30 -24 8 -34 1 -53 C 0 -23 -31 -37 -34 9 Z'
+    : 'M -55 6 C -82 -37 -49 -77 -21 -69 C 6 -86 39 -64 51 -75 C 65 -45 42 -36 24 -38 C -2 -41 -17 -56 -23 -24 L -33 11 Z',mid);
+  parent('silver',mother
+    ? 'M -60 -36 C -64 -49 -48 -63 -37 -60 M -19 -65 C -11 -74 3 -73 11 -65'
+    : 'M -47 -34 C -41 -59 -20 -66 6 -56 M -58 -24 L -55 -12',null,paper,5);
+  parent('glasses','M -18 0 C -21 -23 12 -25 15 -4 C 19 19 -15 22 -18 0 Z M 23 -5 C 20 -27 50 -29 53 -9 C 57 12 26 14 23 -5 Z M -18 -4 L -44 5 M 15 -5 L 23 -6',null,pen,3.5);
+  parent('eyes','M -2 -2 L -2 1 M 39 -8 L 39 -5',null,pen,7);
+  parent('smile','M 9 30 C 16 40 35 39 42 24 M -20 16 L -26 22',null,pen,4);
+}
+
+function parents(s, tea) {
+  const {paper,pen,ink,shade,accent,onAccent,path,sign,detail,stroke,foot} = s;
+  const [ax,ay,bx,by] = tea ? [89,178,306,188] : [126,180,277,198];
+  foot(200,363,178);
+  if (tea) {
+    path('coat-a','M 14 350 C 20 269 40 231 90 231 C 144 231 166 268 173 350 Z',shade,pen);
+    path('coat-b','M 225 350 C 237 268 252 241 305 241 C 358 241 376 273 386 350 Z',accent,pen);
+  } else {
+    path('coat-a','M 16 352 C 21 265 59 226 123 230 C 203 235 243 247 309 246 C 344 245 348 262 350 300 L 189 352 Z',shade,pen);
+    path('coat-b','M 175 352 C 188 274 217 249 277 248 C 349 247 374 285 380 352 Z',accent,pen);
+  }
+  parentPortrait(s,ax,ay,false);
+  parentPortrait(s,bx,by,true,-1);
+  sign(198,56,94,accent);
+  if (tea) {
+    path('sleeves','M 42 306 C 53 319 70 320 87 315 L 94 350 M 358 306 C 347 319 330 320 313 315 L 306 350',null,pen,4);
+    path('handles','M 130 307 C 98 296 97 330 133 331 M 270 307 C 302 296 303 330 267 331',null,pen,7);
+    path('cups','M 124 293 L 182 293 L 179 335 C 178 353 128 353 127 335 Z M 218 293 L 276 293 L 273 335 C 272 353 222 353 221 335 Z',paper,pen,4);
+    path('steam','M 167 281 C 160 265 187 253 175 231 M 233 281 C 240 265 213 253 225 231',null,ink,5);
+    stroke('table',10,350,390,350,ink,8);
+    detail(0,153,319,39,pen);
+    detail(1,247,319,39,pen);
+  } else {
+    path('shoulder','M 313 254 C 315 239 343 237 361 255 C 378 274 366 290 347 283 C 337 281 332 277 332 271 C 323 269 313 265 313 254 Z',paper,pen,4);
+    path('fingers','M 332 271 L 344 273',null,pen,3);
+    path('sleeve-a','M 54 317 C 67 333 100 335 119 328',null,pen,4);
+    path('sleeve-b','M 330 320 C 311 337 280 339 260 333',null,onAccent,4);
+    detail(0,114,299,41,pen);
+    detail(1,273,302,41,onAccent);
+  }
+}
+
+// Only the title and heading can affect the cast, never a later line of dialogue.
+function family(s, tea) {
+  if (s.art.parent !== 'father' && s.art.parent !== 'mother') return parents(s,tea);
+  const {ink,accent,onAccent,pen,paper,shade,path,stroke,sign,detail,foot} = s;
+  const mother = s.art.parent === 'mother';
+  const son = s.art.child === 'son';
+  const daughter = s.art.child === 'daughter';
+  const [ax,ay] = tea ? [91,185] : [142,194];
+  const [bx,by] = tea ? [300,146] : [271,114];
+  const child = (id,d,fill,edge=pen,width=4) => path(id+'-b',d,fill,edge,width,bx,by);
+  foot(201,tea ? 359 : 362,178);
+  if (daughter) child('tail','M 40 -35 C 94 -52 62 29 91 46 C 79 74 28 64 32 10 Z',pen,ink);
+  path('coat-b',tea
+    ? 'M 217 350 C 235 250 222 211 302 200 C 366 190 379 254 385 350 Z'
+    : 'M 39 273 C 36 222 122 217 174 197 C 214 182 240 160 287 168 C 341 180 364 246 377 352 L 83 352 Z',accent,pen);
+  if (son) child('collar','M -26 34 L 29 21 L 42 64 L 21 83 L 8 67 L -7 83 L -29 66 Z',shade);
+  else if (daughter) child('collar','M -21 34 L 29 21 L 36 59 C 34 88 -12 94 -17 64 Z',shade);
+  else {
+    child('nape','M 22 7 L 63 -17 C 64 16 77 20 68 40 L 60 36 C 58 46 40 54 28 51 Z',pen,ink);
+    child('neck','M -23 34 L 30 23 L 34 60 C 24 75 -10 77 -21 62 Z',shade);
+  }
+  child('head','M -54 -17 C -47 -72 51 -73 52 -4 L 48 6 C 75 15 57 43 33 35 C 20 68 -51 76 -55 23 L -65 17 L -58 4 Z',paper);
+  child('hair',son
+    ? 'M -59 -19 C -76 -29 -76 -49 -70 -62 C -43 -50 -20 -91 15 -71 C 38 -76 47 -63 48 -50 C 71 -41 65 -6 53 6 L 43 6 L 33 15 L 25 -17 C 17 -20 9 -26 4 -35 C -7 -18 -27 -17 -37 -18 L -29 -29 C -41 -22 -50 -19 -59 -19 Z'
+    : daughter
+      ? 'M -58 -12 C -83 -68 12 -104 49 -52 C 65 -32 61 -7 48 8 L 34 13 C 20 -4 20 -25 0 -36 C -7 -20 -30 -10 -58 -12 Z'
+      : 'M -59 -10 C -70 -38 -53 -69 -21 -72 C -12 -74 -1 -71 5 -68 C 39 -78 72 -41 63 -5 L 51 6 L 36 12 C 25 0 10 -6 4 -30 C -3 -16 -21 -12 -33 -13 L -24 -25 C -35 -17 -47 -11 -59 -10 Z',pen,ink);
+  child('eyes','M -49 5 C -46 -1 -41 -2 -37 3 M -15 -1 C -12 -7 -6 -8 -2 -3',null,pen,5);
+  child('smile','M -40 31 C -30 42 -17 37 -12 25',null,pen,5);
+  path('coat-a',tea
+    ? 'M 14 350 C 16 274 36 242 91 239 C 156 236 153 272 170 350 Z'
+    : 'M 20 352 C 24 283 42 245 126 243 C 193 240 216 271 219 352 Z',shade,pen);
+  parentPortrait(s,ax,ay,mother);
+  if (tea) {
+    // Leave the hands on the table, with a small cup between them.
+    path('sleeves','M 42 307 C 54 318 78 319 103 312 L 110 350 M 350 286 C 335 307 317 313 304 312 L 295 350',null,pen);
+    path('hands','M 104 313 C 123 304 143 310 154 327 C 164 342 156 350 143 350 L 110 350 Z M 304 313 C 281 303 257 323 251 336 C 248 343 252 350 262 350 L 295 350 Z ' +
+      'M 126 326 C 135 328 143 337 143 349 M 279 327 C 271 331 265 339 265 349',paper,pen,4);
+    path('steam','M 186 275 C 169 256 203 245 189 220 M 208 276 C 199 264 222 255 215 240',null,ink,5);
+    path('handle','M 220 305 C 256 287 260 331 219 333',null,pen,7);
+    path('cup','M 166 291 L 226 291 L 223 332 C 222 354 171 354 169 332 Z',accent,pen,4);
+    stroke('table',10,350,390,350,ink,8);
+    sign(176,55,95,accent);
+    detail(0,75,285,38,pen);
+    detail(1,303,262,44,onAccent);
+  } else {
+    path('shoulder','M 31 277 C 20 258 56 226 77 238 C 87 242 84 254 76 258 C 82 265 74 276 66 276 C 61 294 35 291 31 277 Z',paper,pen,4);
+    path('hand','M 185 325 C 152 335 115 320 104 302 C 99 294 106 285 117 290 C 118 276 134 283 151 290 C 139 271 156 265 169 279 L 197 293 Z',paper,pen,4);
+    path('fingers','M 76 258 L 58 267 M 66 276 L 53 281 M 117 290 L 136 298 M 106 305 L 127 314',null,pen,3);
+    path('sleeve','M 333 255 C 326 299 249 296 184 278 L 163 331 C 237 367 380 359 367 290',accent,pen);
+    path('cuff','M 184 279 L 210 285 L 191 342 L 163 331 Z',paper,pen,4);
+    sign(70,57,102,accent);
+    detail(0,68,320,40,pen);
+    detail(1,282,235,44,onAccent);
+  }
 }
 
 // The same two speakers turn towards one another or hold a message together.
 function people(s, shared) {
+  if (s.art.cast === 'family') return family(s,shared);
   const {ink,bg,accent,onAccent,pen,paper,shade,fold,path,sign,detail,foot} = s;
   foot(201,355,180);
   const a = shared ? [127,138] : [102,199];
@@ -99,8 +211,8 @@ function people(s, shared) {
     detail(0,126,287,37,pen);
     detail(1,276,273,37,pen);
   } else {
-    path('bubble','M 128 90 C 115 10 266 5 274 70 C 282 120 233 137 207 132 L 169 158 L 176 128 C 150 121 133 106 128 90 Z',accent,pen,4);
-    sign(201,78,81,onAccent);
+    path('bubble','M 119 89 C 111 4 282 6 282 77 C 282 126 234 141 207 138 L 171 162 L 177 134 C 142 127 122 110 119 89 Z',accent,pen,4);
+    sign(201,80,94,onAccent);
     path('gesture','M 132 346 L 164 299 C 170 285 170 264 180 264 C 190 265 186 286 192 284 L 211 273 C 228 265 231 280 220 289 C 233 299 201 317 187 321 L 172 346 Z',paper,pen,5);
     path('fingers','M 220 289 L 204 298',null,pen,4);
     path('cuff','M 121 350 L 151 305 L 190 327 L 180 350 Z',fold,pen,4);
@@ -108,23 +220,23 @@ function people(s, shared) {
 }
 
 function desk(s, laptop) {
-  const {ink,accent,onAccent,pen,paper,shade,mid,fold,rect,path,oval,stroke,sign,detail,foot} = s;
+  const {ink,accent,pen,paper,shade,mid,fold,rect,path,oval,stroke,sign,detail,foot} = s;
   foot(200,345,176);
   if (laptop) {
-    rect('monitor',58,67,309,224,pen,19,ink);
-    rect('glass',70,79,285,193,paper,9);
-    path('deck','M 58 289 L 366 289 L 387 329 L 34 329 Z',shade,pen,5);
-    path('lip','M 34 329 L 387 329 C 386 339 382 343 371 343 L 51 343 C 40 343 35 337 34 329 Z',pen,ink,3);
-    path('keys','M 101 298 L 330 298 L 335 309 L 96 309 Z',mid);
-    rect('pad',180,314,64,10,mid,4);
-    oval('camera',211,73,3,3,paper);
-    sign(212,175,131,pen);
-    detail(0,107,132,41,pen);
-    detail(1,316,222,41,pen);
-    path('leaves','M 62 280 C 58 232 14 253 10 192 C 59 198 56 218 62 236 C 56 190 89 175 100 170 C 108 211 84 226 76 246 C 88 232 110 233 119 239 C 104 271 84 258 73 280 Z',accent,pen);
-    path('vein','M 65 285 C 62 248 76 221 86 205 M 60 255 L 37 228',null,pen,4);
-    path('pot','M 21 275 L 111 275 L 100 336 L 34 336 Z',paper,pen);
-    path('glaze','M 26 290 L 106 290 L 99 334 L 35 334 Z',fold);
+    path('leaves','M 44 255 C 44 216 7 214 8 159 C 32 162 41 178 44 193 C 40 154 58 127 83 117 C 93 157 71 181 60 214 C 69 200 83 194 94 195 C 91 236 61 224 55 255 Z',accent,pen);
+    path('vein','M 49 248 C 45 203 60 164 70 147 M 49 228 L 27 187',null,pen,4);
+    path('pot','M 12 244 L 88 244 L 78 315 L 24 315 Z',paper,pen);
+    path('glaze','M 18 261 L 83 261 L 76 312 L 26 312 Z',fold);
+    rect('monitor',106,65,269,215,pen,19,ink);
+    rect('glass',118,78,245,184,paper,9);
+    path('deck','M 106 278 L 375 278 L 392 320 L 89 320 Z',shade,pen,5);
+    path('lip','M 89 320 L 392 320 C 391 331 387 335 376 335 L 105 335 C 94 335 90 330 89 320 Z',pen,ink,3);
+    path('keys','M 135 287 L 345 287 L 349 300 L 131 300 Z',mid);
+    rect('pad',209,305,63,10,mid,4);
+    oval('camera',240,72,3,3,paper);
+    sign(240,170,s.extras ? 124 : 146,pen);
+    detail(0,148,112,39,pen);
+    detail(1,333,227,39,pen);
   } else {
     path('stand','M 140 238 L 220 238 L 232 318 L 126 318 Z',mid,pen);
     rect('base',95,310,168,17,paper,8,pen);
@@ -135,25 +247,27 @@ function desk(s, laptop) {
     path('controls','M 54 87 L 55 87 M 69 87 L 70 87 M 84 87 L 85 87',null,pen,7);
     detail(0,69,138,40,pen);
     detail(1,69,200,40,pen);
-    sign(s.extras ? 199 : 183,155,131,pen);
-    path('cursor','M 250 195 L 296 216 L 276 223 L 269 243 Z',accent,pen,4);
+    sign(s.extras ? 217 : 183,155,142,pen);
     stroke('desk',13,330,386,330,ink,6);
     path('handle','M 342 257 C 393 240 392 310 345 301',null,accent,11);
     path('mug','M 268 243 L 352 243 L 348 304 C 346 332 276 332 273 304 Z',accent,pen,4);
-    oval('coffee',310,244,41,8,onAccent);
-    path('steam','M 309 218 C 289 199 329 189 311 165',null,pen,5);
+    oval('coffee',310,244,41,8,pen);
   }
 }
 
 function documentPage(s, clipboard) {
   const {ink,accent,pen,paper,shade,mid,fold,rect,path,oval,stroke,sign,detail} = s;
+  const icon = resolveIcon(s.art.icon).name;
+  const writing = ['pencil','signature'].includes(s.art.icon) || ['pencil','signature'].includes(icon);
+  // Use the writing tool if the installed icon set lacks a signature glyph.
+  const subject = writing && icon==='circle' ? 'pencil' : s.art.icon;
   if (clipboard) {
     rect('back',74,42,267,323,accent,25,pen);
     rect('paper',89,62,236,282,paper,9,pen,4);
     path('fold','M 143 88 L 143 48 L 179 48 C 179 7 238 7 238 48 L 272 48 L 272 88 Z',mid,pen);
     oval('hole',208,44,9,9,paper,pen,4);
     path('binding','M 161 75 L 254 75',null,pen,5);
-    sign(207,169,s.extras ? 110 : 124,pen);
+    sign(207,169,s.extras ? 110 : 124,pen,subject);
     detail(0,120,132,37,pen);
     detail(1,293,132,37,pen);
   } else {
@@ -162,13 +276,24 @@ function documentPage(s, clipboard) {
     path('fold','M 223 28 L 223 102 L 299 102 Z',shade,pen);
     path('hole','M 76 98 L 76 99 M 76 177 L 76 178 M 76 256 L 76 257',null,mid,10);
     stroke('binding',94,31,94,345,shade,4);
-    sign(171,166,116,pen);
+    sign(171,166,116,pen,subject);
     detail(0,130,73,38,pen);
     detail(1,259,145,38,pen);
   }
-  const x = clipboard ? 0 : -10;
-  path('signature',`M ${125+x} 280 C ${174+x} 273 ${198+x} 208 ${157+x} 243 C ${128+x} 270 ${148+x} 301 176 270 C 192 251 180 285 197 277 C 204 273 212 262 221 268`,null,pen,5);
-  if (clipboard) {
+  if (clipboard || writing) {
+    const x = clipboard ? 0 : -10;
+    path('signature',`M ${125+x} 280 C ${174+x} 273 ${198+x} 208 ${157+x} 243 C ${128+x} 270 ${148+x} 301 176 270 C 192 251 180 285 197 277 C 204 273 212 262 221 268`,null,pen,5);
+  } else {
+    path('lines','M 119 248 L 220 248 M 119 274 L 201 274 M 119 300 L 168 300',null,mid,7);
+  }
+  if (writing) {
+    // Turn the corner instead of adding another writing tool.
+    const x = clipboard ? 325 : 299;
+    const y = clipboard ? 344 : 349;
+    stroke('baseline',113,297,230,297,mid,3);
+    path('curl','M 0 -56 L 0 0 L -56 0 Z',clipboard ? accent : fold,pen,4,x,y);
+    path('turn','M 0 -56 C -6 -42 -26 -40 -44 -42 C -41 -24 -45 -9 -56 0 C -28 -6 -7 -27 0 -56 Z',shade,pen,4,x,y);
+  } else if (clipboard) {
     path('pencil','M 31 100 L 63 96 L 84 283 L 52 287 Z',paper,pen);
     path('facet','M 51 99 L 62 98 L 82 280 L 68 284 Z',mid);
     path('tip','M 52 287 L 84 283 L 72 326 Z',shade,pen);
@@ -184,22 +309,22 @@ function documentPage(s, clipboard) {
 }
 
 function phone(s, wide) {
-  const {ink,accent,onAccent,pen,paper,shade,mid,rect,path,oval,stroke,sign,detail} = s;
+  const {ink,accent,onAccent,pen,paper,shade,rect,path,oval,stroke,sign,detail} = s;
   if (wide) {
-    rect('cast',28,116,356,194,s.decor,33);
-    rect('shell',19,97,359,198,pen,34,ink);
-    rect('screen',31,109,335,174,paper,23);
-    rect('speaker',40,171,9,49,pen,5);
-    sign(197,183,107,pen);
-    path('play','M 70 233 L 70 255 L 86 244 Z',pen);
-    stroke('track',102,244,328,244,mid,6);
-    stroke('played',102,244,222,244,pen,6);
-    oval('knob',222,244,11,11,accent,pen,4);
-    path('finger','M 256 378 L 220 339 L 180 320 C 157 307 169 288 190 294 L 221 303 L 207 265 C 201 241 227 236 235 256 L 254 296 C 255 281 270 278 278 289 C 279 274 296 273 304 285 C 316 268 329 284 335 301 C 348 330 335 349 337 378 Z',shade,pen);
-    path('cuff','M 245 383 L 241 358 L 344 335 L 354 383 Z',accent,pen);
-    oval('button',321,362,6,6,onAccent);
-    detail(0,95,164,51,pen);
-    detail(1,307,164,51,pen);
+    rect('cast',24,82,367,223,s.decor,37);
+    rect('shell',12,66,375,223,pen,36,ink);
+    rect('screen',24,78,351,199,shade,25);
+    rect('speaker',35,152,9,49,pen,5);
+    path('volume','M 92 61 L 129 61 M 148 61 L 185 61',null,ink,8);
+    path('message','M 96 91 L 180 91 C 202 91 215 104 215 126 L 215 197 C 215 219 202 232 180 232 L 115 232 L 66 257 L 75 225 C 65 218 61 210 61 195 L 61 126 C 61 104 74 91 96 91 Z',paper,pen,4);
+    sign(138,161,125,pen);
+    path('reply','M 258 177 L 315 177 C 359 177 363 236 332 240 L 340 261 L 298 243 L 258 243 C 217 243 217 177 258 177 Z',accent,pen,4);
+    path('typing','M 262 210 L 263 210 M 287 210 L 288 210 M 312 210 L 313 210',null,onAccent,11);
+    path('finger','M 265 362 L 221 326 C 209 315 220 301 233 308 L 253 319 L 265 256 C 269 241 288 246 286 261 L 280 299 C 286 289 297 294 300 303 C 307 294 317 301 318 310 C 331 302 338 318 333 336 L 326 362 Z',paper,pen,4);
+    path('cuff','M 250 382 L 255 347 L 334 359 L 331 389 Z',accent,pen,4);
+    oval('button',270,365,5,5,onAccent);
+    detail(0,s.extras===2 ? 258 : 287,130,46,pen);
+    detail(1,317,130,46,pen);
   } else {
     rect('cast',104,37,204,343,s.decor,37);
     rect('shell',89,19,207,350,pen,38,ink);
@@ -229,8 +354,8 @@ function storefront(s, cart) {
       oval('wheel-'+i,x,319,36,36,pen,ink,4);
       oval('hub-'+i,x,319,19,19,shade,accent,6);
     }
-    oval('panel',198,263,58,58,paper,pen);
-    sign(198,262,88,pen);
+    oval('panel',198,260,65,65,paper,pen);
+    sign(198,260,94,pen);
     detail(0,113,174,51,ink);
     detail(1,275,174,51,ink);
     path('flag','M 195 78 L 195 14 L 276 30 L 195 53 Z',accent,ink,4);
@@ -243,7 +368,7 @@ function storefront(s, cart) {
     sign(143,235,108,pen);
     rect('sill',57,298,171,13,accent,4,pen,4);
     rect('fascia',47,48,308,41,accent,12,pen);
-    detail(0,109,66,31,onAccent);
+    detail(0,109,67,30,onAccent);
     detail(1,287,224,46,pen);
     path('leaves','M 50 320 C 44 291 2 305 11 255 C 28 256 42 273 46 284 C 45 269 49 242 66 234 C 77 271 69 282 61 294 C 68 287 78 283 91 289 C 82 310 67 317 50 320 Z',accent,pen,4);
     path('pot','M 21 305 L 80 305 L 72 353 L 29 353 Z',paper,pen);
@@ -286,7 +411,7 @@ function board(s, easel) {
       detail(1,283,192,47,pen);
     }
     const x = s.extras ? 133 : 195;
-    sign(x,149,135,paper);
+    sign(x,142,128,paper);
     path('chalk',`M ${x-72} 222 C ${x-48} 213 ${x+46} 206 ${x+72} 215`,null,lightChalk(s),6);
     rect('marker',250,231,44,12,paper,5);
     rect('eraser',302,218,51,24,lightChalk(s),7);
@@ -300,7 +425,7 @@ function lightChalk(s) {
 }
 
 function route(s, map) {
-  const {accent,onAccent,pen,paper,shade,mid,fold,path,oval,sign,detail} = s;
+  const {accent,onAccent,pen,paper,shade,mid,path,oval,sign,detail} = s;
   let track, start, stops;
   if (map) {
     path('shadow','M 20 157 L 141 126 L 258 168 L 375 134 L 394 337 L 258 381 L 139 339 L 25 370 Z',s.decor);
@@ -312,47 +437,56 @@ function route(s, map) {
     start=[336,276];
     stops=[[262,213],[137,266]];
   } else {
-    oval('sun',98,114,61,61,fold);
-    path('ridge','M 15 232 L 105 90 L 172 164 L 194 133 L 306 240 Z',mid);
-    path('snow','M 68 148 L 105 90 L 153 143 L 119 128 L 106 148 L 90 134 Z',paper);
-    path('hill','M 14 235 C 94 229 152 175 215 167 C 283 156 336 163 385 180 L 385 340 C 323 369 69 364 14 340 Z',shade,pen,4);
-    track='M 106 337 C 146 295 333 338 324 271 C 317 214 95 303 96 247 C 97 206 219 222 292 181';
-    start=[106,337];
-    stops=[[284,304],[157,253]];
+    // Keep the original layer ids for the shadow, arrows and starting marker.
+    track='M 60 332 L 292 332 C 374 332 374 239 292 239 L 131 239 C 26 239 28 77 116 77 C 187 77 181 178 292 178';
+    start=[60,332];
+    stops=[[270,332],[116,77]];
+    path('hill',track,null,s.decor,39,1,8);
   }
-  path('trail',track,null,paper,map ? 18 : 30);
-  path('track',track,null,pen,5);
-  oval('start',...start,13,13,accent,pen,5);
+  path('trail',track,null,map ? paper : pen,map ? 18 : 40);
+  path('track',track,null,map ? pen : accent,map ? 5 : 30);
+  if (!map) {
+    path('ridge','M 168 325 L 176 332 L 168 339 M 220 232 L 212 239 L 220 246',null,onAccent,5);
+    oval('sun',...start,43,43,paper,pen,5);
+    path('start','M 39 308 L 87 332 L 39 356 L 48 332 Z',pen,pen,4);
+    path('snow','M 45 350 L 50 332 L 78 332 Z',accent);
+  } else oval('start',...start,13,13,accent,pen,5);
   stops.forEach(([x,y],i) => {
-    if (s.extras<=i) return;
-    oval('stop-'+i,x,y,31,31,paper,pen,4);
+    if (map && s.extras<=i) return;
+    const r = s.extras>i ? 31 : 23;
+    oval('stop-'+i,x,y,r,r,paper,pen,5);
     detail(i,x,y,40,pen);
   });
   const x = map ? 100 : 292;
-  oval('cast',x,183,42,7,mid);
+  if (map) oval('cast',x,183,42,7,mid);
+  else oval('cast',x,181,31,16,paper,pen,4);
   path('pin',`M ${x} 185 C ${x-19} 153 ${x-72} 131 ${x-72} 83 C ${x-72} 2 ${x+72} 2 ${x+72} 83 C ${x+72} 131 ${x+19} 153 ${x} 185 Z`,accent,pen,4);
-  sign(x,85,92,onAccent);
+  sign(x,85,100,onAccent);
 }
 
 function balance(s, dial) {
   const {ink,bg,accent,onAccent,pen,paper,shade,mid,rect,path,oval,stroke,sign,detail,foot} = s;
-  foot(200,353,153);
+  foot(200,dial ? 373 : 353,153);
   if (dial) {
-    path('body','M 126 135 L 273 135 L 322 340 L 79 340 Z',accent,pen);
-    rect('base',61,325,280,23,ink,10,pen,4);
-    rect('stem',173,118,54,54,mid,5,pen);
-    oval('case',200,235,99,99,pen,ink,4);
-    oval('face',200,235,87,87,paper);
-    path('ticks','M 134 228 L 145 228 M 149 195 L 156 202 M 200 166 L 200 176 M 250 195 L 243 202 M 266 228 L 255 228',null,pen,5);
-    path('needle','M 194 222 L 228 175 L 205 230 Z',accent,pen,3);
-    oval('hub',200,225,9,9,pen);
-    sign(200,273,75,pen);
-    path('weights','M 80 101 L 91 44 L 159 44 L 172 101 Z M 190 101 L 202 19 L 298 19 L 314 101 Z',paper,pen);
-    path('grips','M 113 44 L 113 29 L 137 29 L 137 44 M 232 19 L 232 7 L 266 7 L 266 19',null,ink,7);
-    path('facets','M 94 47 L 108 47 L 102 99 L 83 99 Z M 204 22 L 221 22 L 211 99 L 193 99 Z',shade);
-    detail(0,126,72,40,pen);
-    detail(1,249,59,57,pen);
-    path('tray','M 39 101 L 360 101 L 324 142 L 76 142 Z',shade,pen);
+    path('body','M 120 155 L 280 155 L 335 357 L 65 357 Z',accent,pen);
+    rect('base',47,348,306,23,ink,10,pen,4);
+    rect('stem',173,133,54,54,mid,5,pen);
+    oval('case',200,254,105,105,pen,ink,4);
+    oval('face',200,254,94,94,paper);
+    path('ticks','M 123 244 L 135 244 M 146 200 L 154 208 M 200 173 L 200 184 M 254 200 L 246 208 M 277 244 L 265 244',null,pen,5);
+    path('needle','M 193 228 L 230 185 L 206 235 Z',accent,pen,3);
+    oval('hub',200,230,9,9,pen);
+    sign(200,286,94,pen);
+    path('tray','M 38 129 L 362 129 L 333 158 L 67 158 Z',shade,pen);
+    // The raised, solid knobs sit on the top ellipses of two calibration masses.
+    path('weights','M 87 75 L 87 121 C 87 135 176 135 176 121 L 176 75 Z M 196 51 L 196 119 C 196 136 313 136 313 119 L 313 51 Z',paper,pen);
+    path('facets','M 90 76 L 107 81 L 107 126 C 98 125 90 123 90 120 Z M 199 51 L 221 58 L 221 127 C 208 125 199 123 199 119 Z',shade);
+    oval('lid-0',131.5,75,44.5,10,mid,pen,4);
+    oval('lid-1',254.5,51,58.5,12,mid,pen,4);
+    path('grips','M 122 74 L 122 58 L 115 56 L 115 44 C 120 40 142 40 148 44 L 148 56 L 141 58 L 141 74 Z M 243 50 L 243 32 L 233 29 L 233 13 C 241 8 268 8 276 13 L 276 29 L 266 32 L 266 50 Z',shade,pen,4);
+    path('knurls','M 123 57 L 140 57 M 244 31 L 265 31',null,pen,4);
+    detail(0,136,106,38,pen);
+    detail(1,260,96,53,pen);
   } else {
     path('column','M 192 117 L 208 117 L 219 318 L 181 318 Z',ink,pen,4);
     path('base','M 96 347 C 96 298 177 344 187 287 L 213 287 C 223 344 304 298 304 347 Z',ink,pen);
@@ -367,28 +501,28 @@ function balance(s, dial) {
       detail(i,x,y+71,51,ink);
     }
     oval('pivot',200,105,74,74,accent,pen,5);
-    oval('rim',200,105,61,61,null,onAccent,3);
-    sign(200,104,95,onAccent);
+    oval('rim',200,105,65,65,null,onAccent,3);
+    sign(200,105,95,onAccent);
   }
 }
 
 function clock(s, watch) {
   const {ink,accent,onAccent,pen,paper,shade,fold,path,oval,stroke,sign,detail,foot} = s;
-  const x = watch ? 219 : 179, y = watch ? 228 : 207, radius = watch ? 134 : 140;
+  const x = watch ? 232 : 159, y = watch ? 220 : 192, radius = watch ? 132 : 127;
   if (watch) {
-    path('stem','M 174 105 L 158 55 L 197 42 L 214 94 Z M 279 121 L 298 85 L 321 99 L 300 136 Z',shade,pen);
-    path('button','M 130 41 L 201 18 L 213 47 L 140 70 Z M 294 71 L 333 95 L 324 110 L 285 86 Z',accent,pen);
-    path('grooves','M 149 42 L 154 56 M 165 37 L 170 51 M 181 32 L 186 46 M 197 27 L 202 41',null,onAccent,4);
+    path('stem','M 187 105 L 171 55 L 210 42 L 227 94 Z M 292 121 L 311 85 L 334 99 L 313 136 Z',shade,pen);
+    path('button','M 143 41 L 214 18 L 226 47 L 153 70 Z M 307 71 L 346 95 L 337 110 L 298 86 Z',accent,pen);
+    path('grooves','M 162 42 L 167 56 M 178 37 L 183 51 M 194 32 L 199 46 M 210 27 L 215 41',null,onAccent,4);
     path('motion','M 48 143 C 59 114 82 88 112 72 M 26 125 C 36 102 50 84 69 69',null,ink,6);
   } else {
-    foot(187,363,155);
-    path('feet','M 103 304 L 76 355 M 257 304 L 284 355 M 91 60 L 110 96 M 270 60 L 247 96',null,ink,13);
-    path('bell','M 15 112 C 6 37 71 7 127 43 Z M 232 43 C 288 7 353 37 344 112 Z',accent,pen,5);
-    path('hammer','M 179 82 L 179 44 M 157 44 L 201 44',null,ink,10);
+    foot(180,353,152);
+    path('feet','M 96 290 L 69 346 M 215 290 L 236 346 M 80 60 L 99 96 M 238 60 L 219 96',null,ink,13);
+    path('bell','M 12 107 C 5 40 61 11 112 42 Z M 206 42 C 257 11 313 40 306 107 Z',accent,pen,5);
+    path('hammer','M 159 78 L 159 42 M 139 42 L 179 42',null,ink,10);
   }
   oval('case',x,y,radius+6,radius+6,pen,ink,5);
   oval('face',x,y,radius-7,radius-7,paper);
-  if (watch) path('sector','M 219 228 L 188 110 C 239 96 299 126 324 166 Z',fold);
+  if (watch) path('sector','M 232 220 L 201 104 C 252 90 310 120 335 159 Z',fold);
   const ticks = [];
   for (let i=0;i<12;i++) {
     const dx=Math.cos(i*Math.PI/6), dy=Math.sin(i*Math.PI/6);
@@ -397,21 +531,21 @@ function clock(s, watch) {
   }
   path('ticks',ticks.join(' '),null,pen,5);
   if (watch) {
-    stroke('minute',x-12,y+7,303,180,pen,7);
-    stroke('origin',x,y,195,137,pen,4);
-    detail(0,162,193,41,pen);
-    detail(1,261,282,45,pen);
+    stroke('minute',x-12,y+7,312,173,pen,7);
+    stroke('origin',x,y,208,130,pen,4);
+    detail(0,175,185,41,pen);
+    detail(1,274,274,45,pen);
   } else {
-    stroke('hour',x,y,123,169,pen,12);
-    stroke('minute',x,y,251,148,pen,9);
-    stroke('seconds',x-10,y-16,221,279,fold,5);
-    detail(0,111,233,37,pen);
-    detail(1,161,276,37,pen);
+    stroke('hour',x,y,109,158,pen,12);
+    stroke('minute',x,y,225,138,pen,9);
+    stroke('seconds',x-10,y-16,198,258,fold,5);
+    detail(0,98,216,37,pen);
+    detail(1,143,254,37,pen);
   }
   oval('hub',x,y,12,12,accent,pen);
-  const sx=watch ? 91 : 305, sy=watch ? 293 : 283;
-  oval('dial',sx,sy,70,70,accent,pen,5);
-  sign(sx,sy,94,onAccent);
+  const sx=watch ? 68 : 314, sy=watch ? 328 : 305;
+  oval('dial',sx,sy,63,63,accent,pen,5);
+  sign(sx,sy,92,onAccent);
 }
 
 function stack(s, shelf) {
@@ -427,11 +561,11 @@ function stack(s, shelf) {
       oval('rivets-'+i,x+40,285,10,10,mid);
       detail(i,x+40,171,50,pen);
     }
-    path('spine-2','M 194 62 L 310 33 L 379 303 L 263 331 Z',accent,pen);
-    path('binding','M 200 86 L 315 57 M 255 299 L 371 270',null,onAccent,6);
+    path('spine-2','M 194 62 L 318 31 L 387 301 L 263 331 Z',accent,pen);
+    path('binding','M 200 86 L 323 55 M 255 299 L 379 268',null,onAccent,6);
     oval('pull-2',314,249,18,18,onAccent);
     oval('rivets-2',314,249,11,11,fold);
-    sign(277,147,83,onAccent);
+    sign(281,147,94,onAccent);
   } else {
     // Offset books show both the labelled spines and the unbound page edges.
     for (let i=0;i<3;i++) {
@@ -442,7 +576,7 @@ function stack(s, shelf) {
       path('end-'+i,`M ${end} ${y} L ${end+53} ${y-24} C ${end+44} ${y-16} ${end+44} ${y+h-32} ${end+53} ${y+h-24} L ${end} ${y+h} Z`,paper,pen,4);
       rect('spine-'+i,x,y,261,h,front,11,pen,4);
       path('bands-'+i,`M ${x+27} ${y+4} L ${x+27} ${y+h-4} M ${end-27} ${y+4} L ${end-27} ${y+h-4}`,null,marks,5);
-      if (i===2) sign(x+133,y+h/2,89,marks);
+      if (i===2) sign(x+133,y+h/2,94,marks);
       else {
         oval('pull-'+i,x+208,y+h/2,13,13,pen);
         oval('rivets-'+i,x+208,y+h/2,7,7,mid);
@@ -494,21 +628,191 @@ function calendar(s, hanging) {
   }
 }
 
+// An unlabelled diagram on a pull-down chart or on a sheet of graph paper.
+function chart(s, sheet) {
+  const {ink,accent,onAccent,pen,paper,shade,mid,fold,rect,path,oval,stroke,sign,detail,foot} = s;
+  if (sheet) {
+    foot(202,367,158);
+    path('back','M 14 86 L 304 36 L 353 317 L 62 366 Z',fold,pen);
+    path('page','M 64 21 L 299 21 L 372 94 L 372 350 L 64 350 Z',paper,pen);
+    path('fold','M 299 21 L 299 94 L 372 94 Z',shade,pen,4);
+    path('grid','M 90 95 L 270 95 M 90 145 L 346 145 M 90 195 L 346 195 M 111 57 L 111 195 M 170 57 L 170 195 M 229 57 L 229 195 M 288 113 L 288 195',null,shade,3);
+    path('area','M 90 195 L 90 151 L 170 83 L 229 146 L 288 119 L 346 161 L 346 195 Z',shade);
+    path('line','M 90 151 L 170 83 L 229 146 L 288 119 L 346 161',null,pen,7);
+    for (const [i,[x,y]] of [[90,151],[170,83],[229,146],[288,119],[346,161]].entries()) {
+      oval('point-'+i,x,y,i===1?16:10,i===1?16:10,i===1?accent:paper,pen,4);
+    }
+    rect('band',66,211,304,137,accent);
+    sign(218,279,116,onAccent);
+    detail(0,115,279,45,onAccent);
+    detail(1,321,279,45,onAccent);
+  } else {
+    foot(200,362,159);
+    path('legs','M 118 278 L 79 361 M 200 273 L 200 344 M 282 278 L 321 361',null,ink,13);
+    rect('sheet',36,51,328,236,paper,3,pen);
+    rect('roll',16,33,368,27,ink,13,pen,4);
+    rect('rail',25,280,350,15,mid,7,pen,4);
+    for (const [i,y] of [191,213,143,99].entries()) {
+      rect('bar-'+i,71+i*68,y,49,254-y,i===3?accent:i===1?shade:mid,5,pen,4);
+    }
+    stroke('axis',57,254,342,254,pen,6);
+    sign(112,124,108,pen);
+    detail(0,195,101,39,pen);
+    detail(1,246,101,39,pen);
+  }
+}
+
+// The second target lies flat. Keep the entire diagonal shaft exposed.
+function target(s, flat) {
+  const {ink,accent,pen,paper,mid,fold,path,rect,oval,stroke,sign,detail,foot} = s;
+  if (flat) {
+    foot(198,354,178);
+    path('rim','M 16 225 L 380 225 L 380 262 C 380 388 16 388 16 262 Z',mid,pen);
+    oval('edge',198,225,182,103,paper,pen);
+    oval('ring',198,225,144,79,accent,pen,4);
+    oval('inner',198,225,100,55,paper,pen,4);
+    oval('bull',198,225,53,30,accent,pen,4);
+    // Both vanes have a notch at the nock and a sloping shoulder.
+    path('fletching','M 117 121 L 36 96 L 9 30 L 52 43 L 58 6 L 121 53 Z',accent,pen);
+    path('vanes','M 31 61 L 85 78 L 86 35 M 44 82 L 101 99 L 103 52',null,pen,3);
+    stroke('arrow',39,26,180,202,pen,22);
+    stroke('shaft',39,26,180,202,paper,11);
+    path('point','M 198 225 L 138 195 L 162 183 L 178 158 Z',pen,paper,4);
+    path('facet','M 193 219 L 162 183 L 177 165 Z',accent);
+    oval('score',306,305,78,78,paper,pen,5);
+    sign(306,305,112,pen);
+    for (let i=0;i<Math.min(2,s.extras);i++) {
+      const [x,y] = i ? [133,326]:[58,288];
+      oval('marker-'+i,x,y,32,32,paper,pen,4);
+      detail(i,x,y,41,pen);
+    }
+  } else {
+    foot(181,367,162);
+    path('stand','M 96 247 L 57 358 M 185 249 L 189 345 M 246 243 L 294 350',null,ink,16);
+    oval('back',173,168,145,145,mid,pen);
+    oval('edge',160,168,145,145,paper,pen);
+    oval('ring',160,168,112,112,accent,pen,4);
+    oval('inner',160,168,78,78,paper,pen,4);
+    oval('bull',160,168,39,39,accent,pen,4);
+    path('fletching','M 284 84 L 315 22 L 368 8 L 353 41 L 391 47 L 341 82 Z',accent,pen);
+    stroke('arrow',179,156,362,35,pen,15);
+    stroke('shaft',179,156,362,35,paper,6);
+    path('point','M 160 168 L 181 129 L 203 162 Z',pen,paper,3);
+    rect('card',231,216,147,152,paper,15,pen);
+    rect('clip',279,205,51,24,fold,7,pen,4);
+    sign(304,296,116,pen);
+    if (s.extras) {
+      rect('base',45,322,164,48,paper,10,pen,4);
+      detail(0,s.extras===1?127:96,346,38,pen);
+      detail(1,158,346,38,pen);
+    }
+  }
+}
+
+// The same die appears on the note in the first view and a standing coin in the second.
+function coins(s, standing) {
+  const {accent,onAccent,pen,paper,shade,mid,fold,path,oval,sign,detail,foot} = s;
+  const pile = (x,y,count) => {
+    const bottom = y+(count-1)*27;
+    path('edge','M -79 0 L 79 0 L 79 27 C 79 56 -79 56 -79 27 Z',fold,pen,4,x,bottom);
+    for (let i=count-1;i>0;i--) {
+      path('coin-'+i,'M -79 -27 L 79 -27 L 79 0 C 79 27 -79 27 -79 0 Z',accent,pen,4,x,y+i*27);
+    }
+    oval('top',x,y,79,21,accent,pen,4);
+    oval('die',x,y,56,12,null,onAccent,3);
+    const ridges = [];
+    for (let i=0;i<count;i++) for (let j=0;j<3;j++) {
+      const h=i*27+j*3;
+      ridges.push('M',-63+j*8,h+16,'L',-63+j*8,h+32);
+    }
+    path('milling',ridges.join(' '),null,onAccent,3,x,y);
+  };
+  foot(199,355,181);
+  if (standing) {
+    path('back','M 56 83 L 201 14 L 342 259 L 197 337 Z',shade,pen);
+    path('bill','M 205 21 L 378 53 L 329 316 L 148 297 Z',paper,pen);
+    path('border','M 245 46 L 331 62 C 328 79 340 92 356 95 L 317 306 L 171 279 L 210 68 C 229 72 240 64 245 46 Z',shade,pen,4);
+    oval('stamp',279,137,45,54,paper,pen,4);
+    detail(0,279,126,51,pen);
+    detail(1,133,96,46,pen);
+    pile(99,154,7);
+    oval('depth',250,260,96,96,fold,pen);
+    oval('face',264,260,96,96,accent,pen);
+    oval('rim',264,260,81,81,null,onAccent,4);
+    sign(264,260,118,onAccent);
+  } else {
+    path('back','M 51 41 L 360 74 L 339 272 L 31 239 Z',mid,pen);
+    path('bill','M 11 99 L 322 36 L 362 233 L 51 296 Z',paper,pen);
+    path('border','M 66 105 L 267 64 C 271 84 287 89 312 86 L 332 189 C 308 194 300 209 303 225 L 100 267 C 96 244 78 238 61 241 L 39 140 C 61 135 69 124 66 105 Z',shade,pen,4);
+    oval('stamp',164,167,72,73,paper,pen,4);
+    sign(164,167,104,pen);
+    detail(0,71,170,34,pen);
+    detail(1,281,142,43,pen);
+    pile(307,198,5);
+    path('loose','M 39 316 L 192 316 L 192 337 C 192 365 39 365 39 337 Z',fold,pen,4);
+    oval('single',115.5,316,76.5,21,accent,pen,4);
+    oval('die-front',115.5,316,53,11,null,onAccent,3);
+  }
+}
+
+// The nearer thumb crosses the far palm. Each set of curled fingers shares
+// one silhouette, with short creases ending inside the hand at the knuckles.
+function handshake(s, signed) {
+  const {ink,accent,onAccent,pen,paper,shade,decor,line,fold,path,oval,sign,detail,foot} = s;
+  const lift = signed ? 34 : 0;
+  const cut = (id,d,fill,edge=pen,width=5) => path(id,d,fill,edge,width,0,lift);
+  if (signed) {
+    path('agreement','M 95 236 L 95 24 C 95 18 99 14 105 14 L 254 14 L 304 64 L 304 236 Z',decor,line,4);
+    path('fold','M 254 15 L 254 64 L 303 64 Z',line);
+    sign(191,87,114,ink);
+    path('rule','M 123 157 L 276 157',null,line,5);
+  } else {
+    path('word','M 121 30 C 121 18 129 10 142 10 L 258 10 C 271 10 279 18 279 30 L 279 104 C 279 117 271 124 258 124 L 226 124 L 197 144 L 201 124 L 142 124 C 129 124 121 117 121 104 Z',paper,pen);
+    sign(200,67,98,pen);
+  }
+  foot(201,351+lift,140);
+  cut('palm-l','M 65 210 C 112 201 128 175 157 163 C 173 157 192 161 207 174 L 284 235 C 305 253 299 274 278 272 ' +
+    'C 282 287 269 301 252 296 C 248 311 238 319 222 315 C 209 338 191 328 175 319 L 108 277 L 58 261 Z',paper);
+  cut('knuckles','M 278 272 C 264 266 246 248 234 242 M 252 296 C 239 291 222 275 211 269 M 222 315 C 213 312 203 304 193 297',null,pen,4);
+  cut('thumb','M 336 153 C 295 175 282 177 250 167 C 214 154 200 154 175 180 L 142 207 C 130 216 145 234 165 232 ' +
+    'C 184 231 197 212 213 207 C 235 215 261 233 287 250 L 335 225 Z',shade);
+  cut('crease','M 213 207 C 226 209 240 203 246 191 M 144 207 C 153 204 162 211 163 219 L 152 226',null,pen,3);
+  cut('fingers','M 100 249 L 112 238 C 122 228 139 234 139 248 C 152 234 169 244 168 259 C 180 252 197 261 194 278 ' +
+    'C 206 275 216 286 211 299 L 198 318 C 189 332 174 332 163 321 L 139 309 C 128 302 122 297 115 288 L 98 271 C 92 264 93 255 100 249 Z',shade);
+  cut('joints','M 139 248 C 128 258 118 269 115 280 M 168 259 C 154 271 143 284 139 296 M 194 278 C 181 289 171 304 169 313',null,pen,4);
+
+  // A ribbed knit sleeve on the left and a shirt cuff under a jacket on the right.
+  cut('sleeve-l','M 9 199 L 45 181 L 84 283 L 9 319 Z',accent);
+  cut('cuff-l','M 40 184 L 67 171 L 105 267 L 78 280 Z',fold,pen,4);
+  cut('ribbing','M 47 197 L 71 186 M 54 213 L 78 202 M 60 229 L 84 218 M 66 245 L 90 234 M 73 261 L 97 250',null,pen,3);
+  cut('cuff-r','M 284 166 L 338 144 L 370 229 L 313 260 Z',paper,pen,4);
+  cut('sleeve-r','M 308 145 L 391 115 L 391 243 L 347 263 Z',pen,ink,4);
+  cut('seam-r','M 386 228 L 356 240 L 348 218',null,paper,3);
+  oval('stud-r',322,235+lift,6,6,pen);
+  detail(0,35,249+lift,38,onAccent);
+  detail(1,359,175+lift,39,paper);
+}
+
 function emblem(s, banner) {
   const {ink,bg,accent,onAccent,pen,paper,mid,fold,rect,path,oval,sign,detail} = s;
   if (banner) {
-    path('cord','M 74 93 L 200 19 L 324 93',null,ink,5);
-    oval('hook',200,22,12,12,accent,ink,4);
-    path('cloth','M 62 83 L 337 83 L 337 285 L 200 372 L 62 285 Z',accent,pen);
-    path('hem','M 79 101 L 79 275 L 200 352 L 320 275 L 320 101',null,onAccent,4);
-    rect('rod',30,72,340,17,paper,8,pen,4);
-    path('loops','M 91 66 L 121 66 L 121 106 L 91 106 Z M 279 66 L 309 66 L 309 106 L 279 106 Z',fold,pen,4);
-    oval('mount',200,198,85,85,paper,pen);
-    path('fringe','M 167 355 L 167 370 M 183 365 L 183 381 M 200 374 L 200 391 M 217 365 L 217 381 M 233 355 L 233 370',null,ink,6);
-    path('stitch','M 178 305 L 200 319 L 222 305',null,onAccent,5);
-    sign(200,198,117,pen);
-    detail(0,111,261,39,onAccent);
-    detail(1,289,261,39,onAccent);
+    // A presentation pennant, with a cord, a turned hem and laurel branches.
+    path('cord','M 54 79 L 200 17 L 346 79',null,ink,5);
+    oval('hook',200,20,10,10,accent,ink,4);
+    rect('rod',31,67,338,17,paper,7,pen,4);
+    path('finials','M 9 75 L 26 58 L 43 75 L 26 92 Z M 391 75 L 374 58 L 357 75 L 374 92 Z',accent,pen,4);
+    path('cloth','M 57 72 C 57 63 61 58 70 58 L 330 58 C 339 58 343 63 343 72 L 343 380 L 200 313 L 57 380 Z',accent,pen);
+    rect('fold',59,74,282,25,fold);
+    path('hem','M 59 97 L 341 97 M 73 99 L 73 354 L 200 296 L 327 354 L 327 99',null,onAccent,4);
+    oval('mount',200,190,76,76,paper,pen);
+    const branch = 'M 32 284 C 59 274 94 246 98 217 C 84 223 80 238 81 250 C 97 247 114 236 118 222 C 119 240 103 253 77 255 C 64 277 44 281 32 284 Z ' +
+      'M 100 211 C 85 199 89 182 91 172 C 102 181 104 191 100 211 Z M 104 211 C 104 193 111 183 119 181 C 121 194 116 204 104 211 Z ' +
+      'M 70 260 C 58 269 45 272 32 269 C 40 260 56 257 70 260 Z M 64 269 C 71 263 86 263 98 266 C 83 275 72 276 64 269 Z';
+    path('laurel-l',branch,onAccent,null,0,200,0,-1);
+    path('laurel-r',branch,onAccent,null,0,200,0,1);
+    sign(200,190,112,pen);
+    detail(0,104,304,37,onAccent);
+    detail(1,296,304,37,onAccent);
   } else {
     path('left','M 37 137 L 178 204 L 139 347 L 84 288 L 9 293 L 69 231 Z',ink,pen,4);
     path('right','M 363 137 L 222 204 L 261 347 L 316 288 L 391 293 L 331 231 Z',ink,pen,4);
@@ -520,13 +824,10 @@ function emblem(s, banner) {
     path('pin','M 147 282 L 174 332 L 200 311 L 226 332 L 253 282 C 220 298 180 298 147 282 Z',fold,pen,4);
     sign(200,161,132,onAccent);
     path('stitch','M 94 282 L 127 308 M 306 282 L 273 308',null,bg,4);
-    detail(0,66,260,39,bg);
-    detail(1,334,260,39,bg);
+    detail(0,76,261,34,bg);
+    detail(1,324,261,34,bg);
   }
 }
-
-const illustrations = { emblem, people, desk, document:documentPage, phone, storefront,
-  board, path:route, balance, clock, stack, calendar };
 
 /** @param {Art} art @param {{x:number,y:number,w:number,h:number}} box
  * @param {Palette} palette @param {number} [variant] @returns {SceneElement[]} */

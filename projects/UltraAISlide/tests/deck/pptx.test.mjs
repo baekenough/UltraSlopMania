@@ -97,7 +97,7 @@ test('A7 | custom face and scale, opacity, reversed lines, and no shared option 
   assert.equal(objects.length, new Set(objects).size);
 });
 
-/* Read only the native slide and notes XML from the zip central directory. */
+/* Read the XML parts from the zip central directory. */
 function entries(bytes) {
   const zip = Buffer.from(bytes);
   const end = zip.lastIndexOf(Buffer.from([80, 75, 5, 6]));
@@ -124,6 +124,9 @@ test('A7 | vendored PPTX contains native shapes, Korean notes and zero slide pic
   const result = await buildPptx(deck);
   assert.ok(result instanceof Uint8Array);
   const files = entries(result);
+  const credit = 'Icons: Lucide, ISC License';
+  assert.ok(files.get('docProps/core.xml').includes('<dc:subject>' + credit + '</dc:subject>'));
+  assert.deepEqual([...files.keys()].filter(path => files.get(path).includes(credit)), ['docProps/core.xml']);
   assert.match(files.get('ppt/presentation.xml'), /cx="12192000" cy="6858000"/);
   for (const scene of deck.scenes) {
     const xml = files.get('ppt/slides/slide' + scene.n + '.xml');

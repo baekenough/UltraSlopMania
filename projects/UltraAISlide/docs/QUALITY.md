@@ -150,7 +150,7 @@ Each one found costs half a point on the axis shown, once per deck.
 - Three equal cards with icon, title and two lines, used where there is no real set of three (A3)
 - Rounded box inside a rounded box, or a coloured stripe down the left of every card (A3)
 - A pill label above every headline, such as "핵심 포인트" or "OVERVIEW" (A3)
-- Rocket, light bulb, target, handshake or gear as a stand-in for an idea (A5)
+- Rocket, light bulb, target, handshake or gear as a stand-in for an idea (A5). Exception: `target` for a stated goal, `handshake` for an agreement between two sides
 - Emoji as icons; robots, brains or circuits for anything about AI (A5)
 - Decorative circles or dot grids that repeat on every slide and mean nothing (A5)
 - Charts without real data behind them (A7)

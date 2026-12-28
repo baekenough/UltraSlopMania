@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { APP_ID, APP_NAME, STAGE_W, STAGE_H } from '../core/constants.mjs';
 import { renderSceneSvg } from '../core/render.mjs';
 import { escapeXml } from '../core/text.mjs';
-import { verifyDeckHtml } from './verify-html.mjs';
+import { licenceBlock, verifyDeckHtml } from './verify-html.mjs';
 
 const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'";
 
@@ -121,6 +121,7 @@ export async function buildDeckHtml(deck, options = {}) {
 :root{--ratio:${STAGE_W}/${STAGE_H}}
 ${css}
 </style>
+${licenceBlock()}
 </head>
 <body>
 <main id="stage">

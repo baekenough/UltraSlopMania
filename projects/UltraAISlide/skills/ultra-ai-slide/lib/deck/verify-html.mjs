@@ -1,3 +1,25 @@
+import { readFileSync } from 'node:fs';
+
+/* A template in the head holds plain text outside the rendered document.
+   Preserve literal ampersands (e.g. "PERMISSION & CONDITIONS"), escaping
+   only possible character references and the start of any tag. */
+function licenceText(path) {
+  const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  if (!text.trim()) throw new Error('라이선스 원문이 비어 있습니다.');
+  return text.replace(/&(?=[a-zA-Z#])/g, '&amp;').replaceAll('<', '&lt;');
+}
+
+/** @internal Shared by the writer and the static check. @returns {string} */
+export function licenceBlock() {
+  const text = [
+    '아래 라이선스는 플레이어, 글꼴, 아이콘에만 적용되며 슬라이드 내용에는 적용되지 않습니다',
+    '[UltraAISlide 플레이어]\n' + licenceText('LICENSE'),
+    '[Pretendard 글꼴]\n' + licenceText('vendor/pretendard/LICENSE.txt'),
+    '[Lucide 아이콘]\n' + licenceText('vendor/lucide/LICENSE.txt'),
+  ].join('\n\n');
+  return '<template id="uas-licences">' + text + '</template>';
+}
+
 const entities = {
   colon: ':', sol: '/', bsol: '\\', tab: '\t', newline: '\n', nbsp: ' ', num: '#', equals: '=',
   lpar: '(', rpar: ')', commat: '@', quot: '"', apos: "'", period: '.', lt: '<', gt: '>',
@@ -44,7 +66,17 @@ function hasPolicy(html) {
 export function verifyDeckHtml(html) {
   const problems = [];
   if (Buffer.byteLength(html) > 4_000_000) problems.push('HTML 파일이 4MB를 초과합니다.');
-  const source = withoutContent(html);
+  // Match the complete serialized block before ignoring any user-supplied text.
+  let stripped = html;
+  try {
+    stripped = html.replace(licenceBlock() + '\n</head>', '</head>');
+    if (stripped === html || /<\/?template\b/i.test(stripped)) {
+      problems.push('라이선스 고지문이 없거나 원문과 다릅니다.');
+    }
+  } catch {
+    problems.push('라이선스 원문을 확인할 수 없습니다.');
+  }
+  const source = withoutContent(stripped);
   if (!hasPolicy(source)) problems.push('콘텐츠 보안 정책을 확인하십시오.');
 
   // Remove base64 before looking for protocol-relative addresses inside long payloads.

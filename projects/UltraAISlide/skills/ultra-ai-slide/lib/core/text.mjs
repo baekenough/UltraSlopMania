@@ -37,3 +37,45 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 export function escapeXml(text) {
   return text.replace(/[&<>"']/g, ch => entities[ch]);
 }
+
+// Keep the independent cues from the locked deck title. A later headline
+// can add a second parent or child, but a note or an art descriptor cannot.
+export function familyContext(title) {
+  const text = plainText(title);
+  const parents = /부모(?!\s*(?:프로세스|클래스|요소|노드|객체|폴더))|어버이|\b(?:grand)?parents\b/iu.test(text);
+  const mother = parents || /어머니|어머님|엄마|할머[님니]|조모|모친|\b(?:mother|mum|mom|grandmother|grandma)\b/iu.test(text);
+  const father = parents || /아버지|아버님|아빠|부친|할아버지|조부|\b(?:father|dad|grandfather|grandpa)\b/iu.test(text);
+  // Keep the left boundary for 받아들인 and the right one for 딸기.
+  const son = /(?:^|[^가-힣]|우리|외|맏|큰|작은|첫|둘째|막내)(?:아들|아드님)들?(?=(?:인|입니다)?(?![가-힣])|[은는이가을를과와에의도께아야한님딸로만])|\bsons?\b/iu.test(text);
+  const daughter = /(?:^|[^가-힣]|우리|외|맏|큰|작은|첫|둘째|막내|아들)(?:딸|따님)들?(?=(?:인|입니다)?(?![가-힣])|[은는이가을를과와에의도께아야한님로만])|\bdaughters?\b/iu.test(text);
+  if (father || mother || son || daughter ||
+      /가족|자녀|남편|부부|손녀|손주|손자(?!병법)|\b(?:famil(?:y|ies)|parent|grandparent|children|kids?|child)\b/iu.test(text) ||
+      /(?:^|[^가-힣]|우리)(?:아내|아이|동생|누나|언니|오빠|형제|자매|남매)(?:들)?(?=$|[^가-힣]|[은는이가을를과와에의도께아야한님])/u.test(text)) {
+    return {father,mother,son,daughter};
+  }
+}
+
+export function pictureCast(slide) {
+  const deck = slide.family;
+  const head = familyContext(slide.title);
+  const named = key=>!!(deck?.[key] || head?.[key]);
+  const father = named('father'), mother = named('mother');
+  const son = named('son'), daughter = named('daughter');
+  return {
+    cast:deck || head ? 'family' : 'team',
+    parent:father===mother ? 'both' : father ? 'father' : 'mother',
+    child:son===daughter ? 'neutral' : son ? 'son' : 'daughter'
+  };
+}
+
+// Both the deck-wide heading axis and the sequence of compositions are
+// functions of the same locked, serialized string.
+export function titleHash(title) {
+  let hash = 2166136261;
+  for (const ch of title) hash = Math.imul(hash ^ ch.codePointAt(0),16777619);
+  return hash;
+}
+
+export function headingAlignment(title) {
+  return titleHash(title)<0 ? 'center' : 'left';
+}

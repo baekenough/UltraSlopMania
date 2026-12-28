@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,16 +11,33 @@ import { openStore } from './store.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const required = [
-  'SKILL.md', 'scripts/ultra-ai-slide.mjs', 'ui/index.html', 'ui/app.mjs', 'ui/styles.css',
+  'SKILL.md', 'LICENSE', 'vendor/pretendard/LICENSE.txt', 'vendor/lucide/LICENSE.txt',
+  'scripts/ultra-ai-slide.mjs', 'ui/index.html', 'ui/app.mjs', 'ui/styles.css',
   'lib/core/layout.mjs', 'lib/core/spec.mjs', 'lib/core/render.mjs', 'lib/core/themes.mjs',
   'lib/deck/build-html.mjs', 'lib/deck/build-pptx.mjs', 'lib/deck/player.css', 'lib/deck/player.client.js',
   'vendor/pretendard/PretendardVariable.woff2', 'vendor/pretendard/metrics.mjs',
   'vendor/lucide/icons.mjs', 'vendor/pptxgenjs/pptxgen.mjs'
 ];
 
+// The CLI can stop parsing @path at the first space. A spaced alias may
+// still resolve to an unambiguous location in the same temporary directory.
+async function markerFolder(env) {
+  for (const root of new Set([env.TMPDIR || tmpdir(), env.TMP, env.TEMP])) {
+    if (!root) continue;
+    try {
+      const base = /\s/.test(resolve(root)) ? await realpath(root) : resolve(root);
+      if (!/\s/.test(base)) return await mkdtemp(join(base, 'uas-attachment-'));
+    } catch {
+      // Try the next temporary directory; never infer safety from a missing probe.
+    }
+  }
+  return null;
+}
+
 // The marker occurs only in the file, never in the prompt or the diagnostic.
-async function probeAttachments(adapter, input) {
-  const dir = await mkdtemp(resolve(tmpdir(), 'uas-attachment-'));
+async function probeAttachments(adapter, input, env) {
+  const dir = await markerFolder(env);
+  if (!dir) return null;
   try {
     const path = join(dir, 'marker.txt');
     const marker = 'uas' + randomBytes(20).toString('hex');
@@ -98,7 +115,12 @@ export async function runDoctor(options) {
         const input = { system, prompt: '확인이라고만 쓰십시오.', onText() {}, signal: AbortSignal.timeout(20000),
           meta: { stage: 'slide', topic: '확인', count: 3, n: 1, kind: 'cover' } };
         if (name === 'claude') {
-          if (!await probeAttachments(adapter, input)) {
+          const safe = await probeAttachments(adapter, input, env);
+          if (safe === null) {
+            add('claude-deep', 'fail', '공백 없는 임시 경로가 없어 Claude의 자동 첨부 차단을 확인하지 못했습니다. TMPDIR을 공백 없는 폴더로 지정해 다시 검사하십시오.');
+            continue;
+          }
+          if (!safe) {
             add('claude-deep', 'fail', 'Claude가 @경로의 파일을 자동 첨부했습니다. Claude를 사용하지 마시고 호스트 모드(--engine host)로 실행하십시오.');
             continue;
           }

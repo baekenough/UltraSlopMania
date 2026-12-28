@@ -140,6 +140,7 @@ function protocol(env={},modes={}) {
           else if(params.cursor) reply({data:[{id:'gpt-6-luna'}]});
           else reply({data:[{model:'gpt-6.2-sol'}],nextCursor:'next'});
         } else if(method==='thread/start') {
+          if(modes.internal?.(procs.length)) return send({id,error:{code:-32603,message:'internal error'}});
           if(params.config && modes.rejectConfig) return send({id,error:modes.rejectConfig});
           reply({thread:{id:'t'+(++count)}});
         }
@@ -321,6 +322,7 @@ test('A8 · Codex refills once per run, falls back on unknown flags, and shares 
     for(let i=1;i<=2;i++) {
       const run=createRun({engine,count:4,edit:false,topic:'실을 감습니다',emit(){}});
       assert.equal((await run.done).status,'done');
+      await until(()=>of('thread/start').length>=5+i*4);
       assert.equal(of('thread/start').length,5+i*4);
     }
     const lost=procs[1].proc;
@@ -414,7 +416,7 @@ test('Codex · only discovered names are sent, disabled on warm, on-demand, refi
   await engine.generate({...input(),system:warm[1].system});
   engine.afterRun();
   await engine.generate(input());
-  assert.equal(of('config/read').length,1);
+  assert.equal(of('config/read').length,2);
   assert.equal(of('thread/start').length,7);
   for(const {params} of of('thread/start')) {
     assert.deepEqual(params.config,{mcp_servers:{'team.docs':{enabled:false},'local-tool':{enabled:false}}});
@@ -426,7 +428,7 @@ test('Codex · only discovered names are sent, disabled on warm, on-demand, refi
   await new Promise(resolve=>previous.once('close',resolve));
   modes.servers={'next-server':{command:'private command'}};
   await engine.generate(input());
-  assert.equal(of('config/read').length,2);
+  assert.equal(of('config/read').length,4);
   assert.equal(of('thread/start').length,13);
   for(const {params} of of('thread/start').slice(7)) {
     assert.deepEqual(params.config,{mcp_servers:{'next-server':{enabled:false}}});
@@ -1167,4 +1169,270 @@ test('A8 · stop during a restart sends no prompt and cannot repopulate the pool
   const fresh=await restartFixture(t);
   assert.equal((await fresh.draw()).text,'우산 t1');
   fresh.verify();
+});
+
+test('N1 · additions and removals invalidate old slots, edits and parallel callers share one refresh',async t=>{
+  const {engine,modes,procs,requests,release,draw}=await restartFixture(t);
+  const edit={meta:{stage:'edit'}};
+  modes.servers={p1:{},added:{}};
+  modes.hold='config/read';
+  engine.afterRun();
+  const jobs=[draw(edit),draw(edit),draw({system:'다른 지시'})];
+  await until(()=>modes.pending.length===1);
+  assert.equal(requests('config/read').length,2);
+  assert.equal(requests('thread/start').length,1);
+  assert.equal(requests('turn/start').length,0);
+  release();
+  await Promise.all(jobs);
+  assert.equal(requests('config/read').length,2);
+  assert.equal(requests('thread/start').length,5);
+  for(const msg of requests('thread/start').slice(1)) {
+    assert.deepEqual(msg.params.config,{mcp_servers:{p1:{enabled:false},added:{enabled:false}}});
+  }
+  assert.equal((await draw()).text,'우산 t2');
+  assert.equal(requests('config/read').length,2);
+  engine.afterRun();
+  await until(()=>requests('thread/start').length===6);
+  modes.servers={added:{}};
+  await draw(edit);
+  assert.deepEqual(requests('thread/start').at(-1).params.config,{mcp_servers:{added:{enabled:false}}});
+  assert.equal((await draw()).text,'우산 t8');
+  modes.servers={};
+  engine.afterRun();
+  await until(()=>requests('thread/start').length===9);
+  assert.equal(requests('thread/start').at(-1).params.config,undefined);
+  assert.equal(procs.length,1);
+  assert.ok(requests('turn/start').every(r=>!['t1','t6'].includes(r.params.threadId)));
+});
+
+test('N1 · failed refresh at refill or on demand disables all threads before any prompt',async t=>{
+  for(const refill of [false,true]) {
+    const {engine,modes,procs,requests,draw}=await restartFixture(t);
+    modes.noConfig=true;
+    if(refill) engine.afterRun();
+    await assert.rejects(draw({meta:{stage:'edit'}}),{code:'start-failed'});
+    await assert.rejects(draw(),{code:'start-failed'});
+    assert.equal(requests('config/read').length,3);
+    assert.equal(requests('thread/start').length,1);
+    assert.equal(requests('turn/start').length,0);
+    assert.ok(procs[0].proc.stopped);
+  }
+});
+
+test('N1 · a slot still opening during a change of names cannot supply a turn',async t=>{
+  const {engine,modes,requests,draw,release}=await restartFixture(t);
+  await draw();
+  modes.hold='thread/start';
+  engine.afterRun();
+  await until(()=>modes.pending.length===1);
+  const pending=draw();
+  modes.servers={p2:{}};
+  modes.hold=undefined;
+  const edit=await draw({meta:{stage:'edit'}});
+  release();
+  assert.equal(edit.text,'우산 t3');
+  assert.equal((await pending).text,'우산 t4');
+  assert.deepEqual(requests('turn/start').map(m=>m.params.threadId),['t1','t3','t4']);
+  assert.deepEqual(requests('thread/start').at(-1).params.config,{mcp_servers:{p2:{enabled:false}}});
+});
+
+test('N2 · -32603 on warmup, refill or edit gets exactly one fresh verified process',async t=>{
+  for(const where of ['warmup','refill','edit']) for(const twice of [false,true]) {
+    const modes={servers:{first:{}}};
+    const {engine,context,procs,of}=protocol({},modes);
+    t.after(()=>engine.stop());
+    const checks=[];
+    context.securityCheck=(name,status)=>checks.push(status);
+    const options={warm:where==='edit'?[]:[{system:'공통',count:1}]};
+    if(where!=='warmup') {
+      await engine.start(options);
+      if(where==='refill') await engine.generate(input());
+    }
+    modes.internal=id=>{
+      if(id===1) modes.servers={second:{}};
+      return twice || id===1;
+    };
+    const attempts=of('turn/start').length;
+    if(where==='refill') {
+      engine.afterRun();
+      await until(()=>procs.length===2 && (twice?checks.includes('fail'):checks.length===2));
+    } else {
+      const pending=where==='warmup'?engine.start(options):engine.generate({...input(),meta:{stage:'edit'}});
+      if(twice) await assert.rejects(pending,{code:'start-failed'});
+      else await pending;
+    }
+    assert.equal(procs.length,2);
+    assert.equal(checks.includes('fail'),twice);
+    assert.equal(procs[0].proc.stopped,true);
+    assert.equal(of('turn/start').length,attempts+Number(!twice && where==='edit'));
+    for(const [i,p] of procs.entries()) {
+      const firstRead=p.sent.findIndex(r=>r.method==='config/read');
+      assert.ok(firstRead>=0 && firstRead<p.sent.findIndex(r=>r.method==='thread/start'));
+      for(const r of p.sent.filter(r=>r.method==='thread/start')) {
+        assert.deepEqual(r.params.config,{mcp_servers:{[i?'second':'first']:{enabled:false}}});
+      }
+    }
+    if(twice) await assert.rejects(engine.generate(input()),{code:'start-failed'});
+    else assert.match((await engine.generate(input())).text,/우산/);
+    assert.equal(procs.length,2);
+  }
+});
+
+test('N2 · a closed stream, thrown write or callback failure is transport loss, never an MCP refusal',async t=>{
+  for(const failure of ['closed','throw','callback']) {
+    const {engine,context,procs,of}=protocol({},{servers:{one:{}}});
+    t.after(()=>engine.stop());
+    const checks=[];
+    context.securityCheck=(name,status)=>checks.push(status);
+    await engine.start();
+    const inputStream=procs[0].proc.stdin;
+    const write=inputStream.write.bind(inputStream);
+    if(failure==='closed') inputStream.destroy();
+    else inputStream.write=(data,callback)=>{
+      if(JSON.parse(data).method!=='thread/start') return write(data,callback);
+      const error=Object.assign(new Error('closed'),{code:'EPIPE'});
+      if(failure==='throw') throw error;
+      queueMicrotask(()=>callback(error));
+      return false;
+    };
+    await assert.rejects(engine.generate(input()),{code:'failed'});
+    assert.match((await engine.generate(input())).text,/우산/);
+    assert.equal(procs.length,2);
+    assert.equal(of('turn/start').length,1);
+    assert.ok(!checks.includes('fail'));
+  }
+});
+
+test('N3 · a spaced marker path needs an unambiguous alternative or a failed deep check',async t=>{
+  const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
+  const root=await temp(t);
+  const spaced=join(root,'with space');
+  await mkdir(spaced);
+  const alias=join(root,'spaced alias');
+  await symlink(root,alias);
+  for(const mode of ['unavailable','alternative','alias']) {
+    const ctx=io(root);
+    Object.assign(ctx.env,{UAS_CLAUDE_BIN:process.execPath,TMPDIR:mode==='alias'?alias:spaced});
+    if(mode==='alternative') ctx.env.TMP=root;
+    const paths=[];
+    ctx.spawn=(file,args)=>{
+      const proc=child();
+      if(args[0]==='auth') setImmediate(()=>{proc.chunks(ndjson({loggedIn:true}));proc.end();});
+      else proc.stdin.on('data',chunk=>{
+        const prompt=JSON.parse(chunk).message.content;
+        const path=prompt.match(/\n@(.+)$/)[1];
+        assert.doesNotMatch(path,/\s/);
+        assert.ok(existsSync(path));
+        paths.push(path);
+        setImmediate(()=>{proc.chunks(ndjson({type:'result',result:'없음'}));proc.end();});
+      });
+      return proc;
+    };
+    const code=await main(['doctor','--engine','claude','--deep','--json'],ctx);
+    const check=JSON.parse(ctx.stdout.text).checks.find(c=>c.name==='claude-deep');
+    if(mode==='unavailable') {
+      assert.equal(code,3);
+      assert.equal(check.status,'fail');
+      assert.match(check.message,/공백.*확인하지 못했습니다.*TMPDIR/);
+      assert.equal(paths.length,0);
+    } else {
+      assert.equal(code,0);
+      assert.equal(check.status,'ok');
+      assert.equal(paths.length,1);
+      assert.ok(!existsSync(dirname(paths[0])));
+    }
+    assert.deepEqual(readdirSync(spaced),[]);
+  }
+});
+
+test('N4 · obsolete stdout and close cannot affect a replacement, stop waits for every retiring child',async t=>{
+  for(const delayUntilStop of [false,true]) {
+    const {engine,procs,of}=protocol({},{servers:{one:{}}});
+    await engine.start({warm:[{system:'공통',count:1}]});
+    const old=procs[0].proc;
+    let kills=0;
+    old.kill=()=>{kills++;return true;};
+    t.after(async()=>{old.end();await engine.stop();});
+    old.stdin.destroy();
+    old.chunks(ndjson({id:'denied',method:'request'}));
+    assert.ok(kills>0);
+    assert.equal((await engine.generate(input())).text,'우산 t2');
+    const current=procs[1].proc;
+    old.chunks(ndjson({id:'late',method:'request'}));
+    assert.ok(!procs[1].sent.some(msg=>msg.id==='late'));
+    if(!delayUntilStop) {
+      const closed=new Promise(resolve=>old.once('close',resolve));
+      old.end(1);
+      await closed;
+      assert.equal((await engine.generate(input())).text,'우산 t3');
+    }
+    assert.equal(procs.length,2);
+    assert.equal(of('initialize').length,2);
+    let finished=false;
+    const stop=engine.stop().then(()=>{finished=true;});
+    if(delayUntilStop) {
+      await until(()=>current.stopped);
+      assert.equal(finished,false);
+      assert.ok(kills>=2);
+      old.end(1);
+    }
+    await stop;
+    assert.ok(procs.every(p=>p.proc.stopped && !existsSync(p.opts.cwd)));
+  }
+});
+
+test('N2 · a second internal failure is terminal even with an empty list of servers',async t=>{
+  const {engine,of,procs}=protocol({},{internal:()=>true,servers:{}});
+  t.after(()=>engine.stop());
+  await engine.start();
+  await assert.rejects(engine.generate(input()),{code:'start-failed'});
+  await assert.rejects(engine.generate(input()),{code:'start-failed'});
+  assert.equal(of('thread/start').length,2);
+  assert.equal(of('turn/start').length,0);
+  assert.equal(procs.length,2);
+});
+
+test('N1 A8 · a failed post-run lookup preserves the finished deck, with no automatic return to Codex',async t=>{
+  const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
+  for(const strict of [true,false]) {
+    const ctx=io(await temp(t));
+    let handler;
+    ctx.createServer=fakeServer(null,h=>{handler=h;});
+    const modes={deck:true,servers:{one:{}}};
+    const {context,of,procs}=protocol({},modes);
+    const args=['serve','--engine','codex','--no-edit','--fresh','--json'];
+    const service=main(strict?[...args,'--strict-engine']:args,
+      {...ctx,env:{...ctx.env,...context.env,UAS_TOKEN:token},spawn:context.spawn});
+    await until(()=>ctx.stdout.text);
+    const pages=await Promise.all([call(handler,'/api/events'),call(handler,'/api/events')]);
+    const headers={'x-uas-token':token};
+    const body=JSON.stringify({topic:'천과 실',count:3});
+    modes.noConfig=true;
+    const response=await call(handler,'/api/runs',{method:'POST',headers,body});
+    assert.equal(response.status,202);
+    const {runId}=response.data();
+    await until(()=>ctx.stderr.text.includes('MCP'));
+    modes.noConfig=false;
+    if(!strict) {
+      for(const page of pages) {
+        const hello=page.events().filter(e=>e.type==='hello').at(-1).data;
+        assert.equal(hello.engine,'host');
+        assert.equal(hello.notice.code,'start-failed');
+        assert.ok(page.events().some(e=>e.type==='run.done'));
+      }
+      const health=(await call(handler,'/api/health')).data();
+      assert.equal(health.engine,'host');
+      assert.deepEqual(health.run,{id:runId,status:'done'});
+      assert.equal((await call(handler,'/api/runs/'+runId+'/deck.html')).status,200);
+      assert.equal((await call(handler,'/api/runs',{method:'POST',headers,body})).data().error.code,'host-mode');
+      await call(handler,'/api/shutdown',{method:'POST',headers});
+    }
+    assert.equal(await service,strict?3:0);
+    assert.equal(of('config/read').length,3);
+    assert.equal(of('turn/start').length,4);
+    assert.equal(procs.length,1);
+    const folder=readdirSync(ctx.env.UAS_DATA_DIR).find(f=>f.endsWith(runId));
+    const lines=readFileSync(join(ctx.env.UAS_DATA_DIR,folder,'deck.ndjson'),'utf8').trim().split('\n');
+    assert.equal(lines.map(JSON.parse).filter(row=>row.t==='slide').length,3);
+  }
 });

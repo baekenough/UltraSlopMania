@@ -67,7 +67,10 @@ export function validateScene(scene) {
     }
     if (el.type !== 'text') continue;
     const label = el.group === 'header' || /\.(?:who|speaker|caption)$/.test(id);
-    if (!(el.size >= (label ? 18 : 20))) errors.push('S6 size ' + id);
+    const min = label ? 18 : /\.desc$/.test(id) ? 26 : 20;
+    if (!(el.size >= min)) errors.push('S6 size ' + id);
+    if (item && /\.(title|label|text)$/.test(id) && ids.get('head.title')?.size<1.35*el.size)
+      errors.push('S6 hierarchy ' + id);
     if (el.lineHeight <= 0 || el.lines.length * el.lineHeight > el.h + eps) errors.push('S2 height ' + id);
     el.lines.forEach((line, i) => {
       if (!(line.w >= 0 && line.w <= el.w + 0.5)) errors.push('S2 width ' + id);

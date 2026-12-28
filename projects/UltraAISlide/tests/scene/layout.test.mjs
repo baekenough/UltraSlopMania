@@ -184,7 +184,8 @@ test('A3 — patch insertion, removal, move and replacement without mutating inp
 });
 
 test('G2 — all illustrations, with and without embedded symbols', () => {
-  assert.equal(new Set(ART_NAMES).size,12);
+  assert.equal(new Set(ART_NAMES).size,ART_NAMES.length);
+  assert.equal(ART_NAMES.length,16);
   for (const name of ART_NAMES) for (const extras of [[],['key','users']]) {
     const box = {x:17,y:54,w:599,h:512};
     const elements = buildArt({ name,icon:'house',extras },box,theme.tones.tint);

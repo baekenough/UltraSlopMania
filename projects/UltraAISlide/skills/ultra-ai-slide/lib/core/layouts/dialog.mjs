@@ -1,4 +1,4 @@
-import { bottom, count, end, margin, standardHead, uniform, visible, width } from './shared.mjs';
+import { bottom, count, end, levels, margin, rhythm, standardHead, uniform, visible, width } from './shared.mjs';
 import { measureText } from '../measure.mjs';
 
 // Keep the contour of the head unbroken. A bun and a pair of round
@@ -29,18 +29,18 @@ export function dialog(c, slide) {
   const n = count(c,slide);
   const items = visible(c,slide);
   const inset = slide.variant%2;
-  const top = standardHead(c,slide,inset ? 'center' : 'left');
+  const top = standardHead(c,slide);
   const row = (bottom-top)/n;
-  const style = { size:n<=2 ? 40 : n===3 ? 38 : n===4 ? 32 : 27, weight:700, leading:1.18, lines:2 };
+  const style = { size:levels(c,n<=2 ? 48 : n===3 ? 44 : n===4 ? 36 : 30).title, weight:700, leading:1.18, lines:2 };
   const nameSize = n<=3 ? 24 : n===4 ? 21 : 18;
   const r = Math.min(n<=3 ? 37 : 29,(row-nameSize*1.2-10)/2);
-  const pad = n<=3 ? 34 : 22;
+  const pad = n<=3 ? 26 : 22;
   const slots = items.map(item => {
     const nameW = measureText(item.who,{size:nameSize,weight:700});
     const who = Math.ceil(Math.max(2*r+8,nameW+4));
     const max = width-who-34-pad*2;
     const h = row-(n<=3 ? 46 : 24);
-    const preferred = Math.min(inset ? 588 : 744,max);
+    const preferred = Math.min(Math.floor(rhythm.bubble*1280)-pad*2,max);
     const w = c.fit(item.text,preferred,h,style).truncated ? max : preferred;
     return { who,w,h,fit:c.fit(item.text,w,h,style) };
   });
@@ -52,7 +52,7 @@ export function dialog(c, slide) {
     const body = c.fit(item.text,w,h,{...style,size,fill});
     const bw = Math.min(w,Math.max(0,...body.lines.map(l=>l.w)))+pad*2;
     const bh = Math.min(row-10,Math.max(Math.min(row*0.74,124),body.height+row*0.22));
-    const offset = Math.min(inset ? 138 : n<=3 ? 41 : 8,Math.max(0,width-who-34-bw));
+    const offset = slide.headingAlign==='left' ? (right && inset ? Math.min(48,Math.max(0,width-who-34-bw)) : 0) : Math.min(inset ? 138 : n<=3 ? 41 : 8,Math.max(0,width-who-34-bw));
     const avatarX = right ? end-offset-who/2 : margin+offset+who/2;
     const x = right ? end-offset-who-34-bw : margin+offset+who+34;
     const cy = top+row*(i+0.5);

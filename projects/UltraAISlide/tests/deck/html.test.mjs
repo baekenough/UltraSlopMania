@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rmdir, unlink } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { buildDeckHtml } from '../../skills/ultra-ai-slide/lib/deck/build-html.mjs';
 import { verifyDeckHtml } from '../../skills/ultra-ai-slide/lib/deck/verify-html.mjs';
@@ -10,6 +11,7 @@ import { fixture, fontBytes } from './fixture.mjs';
 const html = await buildDeckHtml(fixture(), { fontBytes });
 const check = snippet => verifyDeckHtml(html.replace('</body>', () => snippet + '</body>'));
 const metadata = source => source.match(/<script type="application\/json" id="uas-deck">([\s\S]*?)<\/script>/)[1];
+const notices = html.match(/<template id="uas-licences">([\s\S]*?)<\/template>/);
 
 test('A5 | sample script writes a standalone deck at its argument, including Korean paths', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'uas-deck-'));
@@ -47,6 +49,64 @@ test('A5 G1 | static SVG, one classic player, one font and one JSON block', () =
   assert.equal(data.clickSteps, true);
   assert.deepEqual(data.slides.map(slide => slide.steps), [0, 3, 2]);
   assert.doesNotMatch(html, /BroadcastChannel|localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
+});
+
+test('A5 | all three notices appear verbatim in one inert template outside the body', async () => {
+  assert.equal(html.match(/<template\b/g).length, 1);
+  assert.ok(html.includes('</style>\n' + notices[0] + '\n</head>'));
+  assert.doesNotMatch(notices[1], /</);
+  assert.match(notices[1].split('\n')[0], /플레이어.*글꼴.*아이콘.*슬라이드 내용에는 적용되지 않습니다/);
+  const body = html.slice(html.indexOf('<body>'));
+  let last = 0;
+  for (const [part, path] of [['UltraAISlide 플레이어', 'LICENSE'], ['Pretendard 글꼴', 'vendor/pretendard/LICENSE.txt'],
+    ['Lucide 아이콘', 'vendor/lucide/LICENSE.txt']]) {
+    const text = await readFile(new URL('../../skills/ultra-ai-slide/' + path, import.meta.url), 'utf8');
+    const at = notices[1].indexOf('[' + part + ']\n' + text);
+    assert.ok(at > last, part);
+    assert.equal(notices[1].split(text).length, 2);
+    assert.ok(!body.includes(text));
+    last = at + text.length;
+  }
+  assert.match(notices[1], /https:\/\//);
+  assert.equal(verifyDeckHtml(html).ok, true);
+  for (const [address] of notices[1].matchAll(/https?:\/\/[^\s)]+/g)) {
+    assert.equal(check(address).ok, false, address);
+  }
+});
+
+test('A5 | missing, damaged, duplicated or expanded notices are rejected before text exemptions', () => {
+  const block = notices[0];
+  for (const replacement of ['', block + block, block.replace('적용', '적 용'), block.replace('MIT', 'mit'),
+    block.replace('OFL', 'OFL2'), block.replace('Cole Bemis', ''), block.replace('Lucide', 'LUCIDE'),
+    block.replace('https://', 'https://other.invalid/'), block.replace('template ', 'template hidden '),
+    block.replace('</template>', '<text>hidden</text></template>'),
+    block.replace('</template>', 'https://added.invalid/</template>')]) {
+    const result = verifyDeckHtml(html.replace(block, () => replacement));
+    assert.equal(result.ok, false);
+    assert.match(result.problems.join(' '), /라이선스/);
+  }
+});
+
+test('A5 | a changed source is read again and cannot close the template or create a tag', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'uas-licences-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const local = join(root, 'lib/deck/verify-html.mjs');
+  await mkdir(join(root, 'lib/deck'), { recursive: true });
+  await copyFile(new URL('../../skills/ultra-ai-slide/lib/deck/verify-html.mjs', import.meta.url), local);
+  const isolated = await import(pathToFileURL(local).href);
+  assert.equal(isolated.verifyDeckHtml(html).ok, false);
+  for (const part of ['pretendard', 'lucide']) {
+    await mkdir(join(root, 'vendor', part), { recursive: true });
+    await writeFile(join(root, 'vendor', part, 'LICENSE.txt'), part);
+  }
+  await writeFile(join(root, 'LICENSE'), '</TemPlate></head><img src="https://example.invalid/"> &lt; &#60;');
+  const block = isolated.licenceBlock();
+  assert.equal(block.match(/</g).length, 2);
+  assert.match(block, /&lt;\/TemPlate>&lt;\/head>&lt;img .* &amp;lt; &amp;#60;/);
+  const updated = html.replace(notices[0], () => block);
+  assert.equal(isolated.verifyDeckHtml(updated).ok, true);
+  await writeFile(join(root, 'LICENSE'), 'revised');
+  assert.equal(isolated.verifyDeckHtml(updated).ok, false);
 });
 
 test('A5 | user data remains inert, with literal URLs, markup, JSON delimiters and separators', async () => {

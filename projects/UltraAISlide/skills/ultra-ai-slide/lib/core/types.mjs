@@ -1,17 +1,17 @@
 /** @typedef {'cover'|'statement'|'dialog'|'flow'|'equation'|'compare'|'steps'|'timeline'|'checklist'|'closing'} Kind */
 /** @typedef {'dark'|'accent'|'light'|'tint'} Tone */
 /** @typedef {'harbor'|'forest'|'cobalt'|'clay'|'plum'|'honey'|'graphite'} ThemeId */
-/** @typedef {{name:string, icon:string, extras:string[]}} Art */
+/** @typedef {{name:string, icon:string, extras:string[], cast?:'family'|'team', parent?:'father'|'mother'|'both', child?:'daughter'|'son'|'neutral'}} Art */
 
 /** @typedef {{t:'say', who:string, side:'left'|'right', text:string}} SayItem */
 /** @typedef {{t:'node', icon:string, label:string, accent:boolean}} NodeItem */
 /** @typedef {{t:'term', op:string, value:string, unit:string, label:string, accent:boolean}} TermItem  op is '' on the first term */
 /** @typedef {{t:'side', side:'left'|'right', title:string, icon:string, mark:'check'|'x'|'dot', accent:boolean}} SideItem */
 /** @typedef {{t:'point', side:'left'|'right', text:string}} PointItem */
-/** @typedef {{t:'step', icon:string, title:string, desc:string}} StepItem */
+/** @typedef {{t:'step', icon:string, title:string, desc:string, accent?:boolean}} StepItem */
 /** @typedef {{t:'moment', label:string, desc:string, icon:string, accent:boolean}} MomentItem */
-/** @typedef {{t:'check', icon:string, title:string, desc:string}} CheckItem */
-/** @typedef {{t:'chip', icon:string, text:string}} ChipItem */
+/** @typedef {{t:'check', icon:string, title:string, desc:string, accent:boolean}} CheckItem */
+/** @typedef {{t:'chip', icon:string, text:string, desc:string}} ChipItem  desc is '' if there is none */
 /** @typedef {SayItem|NodeItem|TermItem|SideItem|PointItem|StepItem|MomentItem|CheckItem|ChipItem} Item */
 
 /**
@@ -20,12 +20,14 @@
  * @property {Kind} kind
  * @property {number} variant        composition index from the deck title and earlier slides of the same kind (S10)
  * @property {Tone} tone
+ * @property {'left'|'center'} [headingAlign]  derived from the locked deck title
  * @property {string} outlineTitle   plain text from the outline
  * @property {string} brief
  * @property {string} title          may contain *emphasis* and \n; equals outlineTitle until a head line arrives
  * @property {string} sub
  * @property {number} plannedItems   from head.items or the kind default, clamped to min..max
  * @property {Item[]} items          arrival order
+ * @property {{father:boolean,mother:boolean,son:boolean,daughter:boolean}} [family]  derived from the locked deck title, never serialized
  * @property {Art|null} art
  * @property {string} notes
  * @property {boolean} hasHead
@@ -47,7 +49,7 @@
  * @property {Array<{code:'duplicate-title'|'unit-mismatch'|'non-numeric-result', n:number, detail:string}>} issues  soft issues of the whole deck; not written by serializeDeck
  */
 
-/** @typedef {{type:'deck'}|{type:'outline', n:number}|{type:'slide', n:number, part:'head'|'item'|'art'|'notes'}|{type:'end', n:number|null}|{type:'skip', reason:string, n?:number}} Change */
+/** @typedef {{type:'deck'}|{type:'outline', n:number}|{type:'slide', n:number, part:'head'|'item'|'art'|'notes', unused?:string[], unusedOmitted?:number}|{type:'end', n:number|null}|{type:'skip', reason:string, n?:number}} Change */
 
 /** @typedef {string} Color  always '#RRGGBB' in upper case; transparency only through `opacity` */
 /** @typedef {'none'|'fade'|'rise'|'grow'|'draw'|'from-left'|'from-right'} Anim */

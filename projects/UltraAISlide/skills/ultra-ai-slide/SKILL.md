@@ -10,6 +10,7 @@ description: >-
   "피치덱 필요해", "프레젠테이션 준비해 줘", "make slides about", "build a pitch deck", "turn this into a
   presentation", and also when they want to correct a slide of a deck made with this skill. Do not
   use it for editing an existing PPTX or Keynote file, or for documents, posters and web pages.
+license: MIT
 compatibility: Needs Node.js 20 or newer and a shell. The live view also needs a local session on the user's own computer.
 metadata:
   version: "0.1.0"
@@ -135,7 +136,7 @@ You and your subagents write the slides, and the page shows them as they arrive.
 
    - **With subagents** (preferred): one slide per subagent, as many at the same time as the app allows, the rest in a queue. Never two writers for the same slide.
    - **Without subagents**: write and push slide 1, then slide 2, and so on. Push each slide as soon as it is written, so that the user sees progress.
-5. Read each result. If lines were skipped, correct them and push that complete slide again.
+5. Read each result. Correct everything listed in `issues`, also when `skipped` is 0, and push that complete slide again.
 6. When every slide is pushed, read the whole deck once as the audience, before you `fetch`. Correct at most 4 slides, and only for one of these reasons: a wrong figure, a contradiction in assumptions, contacts or terms between slides, a cell that does not say what to do, empty words, mixed speech level. Keep the claim, the kind, the picture and the number of items, and add no facts. Push each corrected slide completely with `--slide <n> --run <runId>`. If nothing is wrong, change nothing.
 7. Get the deck with `fetch` (section 2, step 4) and check `fallbacks` (section 5). Use `push --finish --run <runId> --port <port>` only to give up on missing slides.
 
@@ -145,7 +146,7 @@ Give each subagent exactly this:
 - the topic, the audience and all facts the user supplied that matter for this slide
 - the path of the outline file, and the number and kind of its own slide
 - the path of the file to write, and the exact `push` command with slide number, `runId` and port filled in
-- the instruction to push only its own slide, to correct skipped lines, to change no other files and to return one line: slide number, accepted, skipped, exit code
+- the instruction to push only its own slide, to correct everything in `issues`, to change no other files and to return one line: slide number, accepted, skipped, exit code
 
 ## 4. Build mode
 
@@ -163,7 +164,7 @@ Works with nothing but Node: no server, no port, no account.
 4. Read the JSON `{"html","pptx","slides","skipped","issues","fallbacks"}`. Exit code 0 alone does not mean that the deck is good:
    - `slides` is the number you wrote.
    - `skipped`: correct these lines.
-   - `issues`: shorten a text marked `truncated`, replace characters marked `uncovered`, reword the headline of a slide marked `duplicate-title`, check figures and units of a calculation marked `unit-mismatch`, and use either figures or words for all terms of one marked `non-numeric-result`.
+   - `issues`: shorten a text marked `truncated`, replace characters marked `uncovered`, reword the headline of a slide marked `duplicate-title`, check figures and units of a calculation marked `unit-mismatch`, use either figures or words for all terms of one marked `non-numeric-result`, and move a text marked `unused-text` to a field of the item or to `notes`.
    - `fallbacks`: see section 5.
 
    Build again with `--overwrite` until all three lists are empty.
@@ -203,7 +204,7 @@ If you no longer know the `runId`, compare title and slides in the saved decks w
 | 0 | Success | Continue, but check `fallbacks` |
 | 1 | Unexpected error | Show the user the message. Try once more, then use build mode |
 | 2 | Wrong usage, the output file exists, or `serve --run` does not know the id | Read the message. Correct the command, choose a new file name, or add `--overwrite` for a file of the same deck. Also given when the data folder is inside `.agents`, `.codex`, `.claude` or the skill folder |
-| 3 | Engine missing or not logged in, only from `doctor` and `serve --strict-engine` | Say so, and use host mode. The user can log in themselves |
+| 3 | Engine missing, not logged in or not usable, for example because Codex cannot switch off the user's MCP servers or Claude still attaches files. Only from `doctor` and `serve --strict-engine` | Say so in one sentence and go on in host mode with `serve --engine host` (section 3). The user can log in themselves |
 | 4 | Opening the port, or connecting to the server, was denied | Ask for approval of this one command. If it is refused, use build mode |
 | 5 | No usable slide in the file | Compare the lines with `references/spec-format.md`, correct them and build again |
 | 6 | No running server, or it refused the request, for example because a run is still active, `--run` names another run than the current one, or `fetch` found no finished run | This request changed nothing. Read the message. If `fetch` ran out of time, run it again. If another run is active or has replaced yours, leave that server alone: use another `--port` for a new deck, or reopen yours as in section 5 |
@@ -211,7 +212,7 @@ If you no longer know the `runId`, compare title and slides in the saved decks w
 | 8 | `launch.json` must be merged by hand | Nothing was written. Show the printed snippet and let the user decide, or start the server without the preview |
 | 9 | No free port | Try another `--port`, or use build mode |
 
-Do not repeat a refused command in another form. To find out why an engine does not start, run `doctor`, or `doctor --engine codex`. `doctor --deep` generates a little text with the user's account, so ask before you use it.
+Do not repeat a refused command in another form. If an engine is refused, with code 3 or in `notice`, never work around it by changing the user's configuration. To find out why an engine does not start, run `doctor`, or `doctor --engine codex`. `doctor --deep` generates a little text with the user's account, so ask before you use it.
 
 ## 7. Finish
 

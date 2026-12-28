@@ -79,7 +79,7 @@ export function cursorPlan(state, frame, boxes, carets, now, reduced) {
     const tip = reduced ? point(box, .87, .06) : workerPoint(slide, box, now);
     cursors.push({ key: slide.n, index: i, tip, label: slide.label, color: slide.color });
   }
-  const hostWaiting = state.engine === 'host' && !cursors.length;
+  const hostWaiting = state.runEngine === 'host' && !cursors.length;
   const i = (state.partial || 1) - 1;
   const slide = frame.slides[i];
   const draft = slide?.draft;

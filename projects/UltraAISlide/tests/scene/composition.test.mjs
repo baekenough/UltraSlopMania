@@ -95,7 +95,7 @@ function bounds(elements) {
     top:Math.min(...elements.map(e=>e.y)),base:Math.max(...elements.map(e=>e.y+e.h))};
 }
 
-test('A1 S8 — reserve a 48-unit gap before any of the twelve pictures arrives',()=>{
+test('A1 S8 — reserve a 48-unit gap before any registered picture arrives',()=>{
   for (const kind of ['cover','statement','closing']) for (const variant of variants(kind)) {
     for (const mode of ['short','spaced','solid','latin']) {
       const {slide}=sample(kind,kind==='closing'?2:0,mode,variant);
@@ -166,7 +166,10 @@ test('S6 S8 — short points gain scale, four rows retain hierarchy, four terms 
       assert.deepEqual(validateScene(sc),[]);
       const tiles=fields(sc,'tile');
       assert.equal(tiles.length,4);
-      assert.ok(tiles.every(e=>e.h<=230));
+      const heading=by(sc,'head.sub')??by(sc,'head.title');
+      const free=720-heading.y-heading.h;
+      assert.ok(tiles.every(e=>e.h>=free*0.54 && e.h<=free*0.72));
+      assert.ok(tiles.every(e=>Math.abs(e.y+e.h/2-(720-free/2))<1));
       assert.ok(tiles[3].h-tiles[0].h<=24);
     }
   }

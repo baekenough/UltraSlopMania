@@ -37,7 +37,7 @@ function blank(n) {
 
 export function initialState() {
   return {
-    connection: 'connecting', engine: '', notice: '', error: '', interrupted: false, detached: false, cancelling: false,
+    connection: 'connecting', engine: '', runEngine: '', notice: '', error: '', interrupted: false, detached: false, cancelling: false,
     starting: false, queued: false, requestedCount: DEFAULT_SLIDES,
     limits: { min: MIN_SLIDES, max: MAX_SLIDES, default: DEFAULT_SLIDES },
     join: /** @type {Join|null} */ (null), seq: -1, id: '', status: 'start', topic: '', title: '',
@@ -98,7 +98,7 @@ function changeSlide(state, event, now, replay) {
       slide.retry = retry;
       slide.activeAt = now;
       if (state.result) {
-        state = { ...state, status: 'building', result: null, frozen: null, restored: false,
+        state = { ...state, status: 'building', runEngine: state.engine, result: null, frozen: null, restored: false,
           editing: false, pendingEdit: null, editedCount: 0, resultUsed: false };
       }
       break;
@@ -131,7 +131,9 @@ function runError(engine, event) {
   const name = engine === 'claude' ? 'Claude' : engine === 'codex' ? 'Codex' : '에이전트';
   const message = event.message?.trim();
   // Preserve an actionable server explanation, including account-specific details.
-  if (message?.includes(name) && /주십시오|하십시오|하세요|해 주세요/.test(message)) return message;
+  // A reload after a handoff only reports the server's new engine in hello.
+  if ((message?.includes(name) || (engine === 'host' && message?.includes('Codex'))) &&
+      /주십시오|하십시오|하세요|해 주세요/.test(message)) return message;
   switch (event.code) {
     case 'limit':
       return `${name} 사용 한도에 도달했습니다. 한도가 갱신된 뒤 다시 시도하거나 다른 엔진을 선택해 주십시오.`;
@@ -169,12 +171,17 @@ export function reduce(state, event, now) {
       const next = {
         ...state, engine: event.engine, limits: event.limits, starting,
         notice: starting ? '' : event.notice?.message ?? '',
+        error: host && state.status === 'start' ? '' : state.error,
         queued: starting && state.queued, submitted: host ? null : state.submitted,
         join, connection: 'online',
       };
-      // A readiness update on the same stream is metadata, not a replay boundary.
-      if (state.starting && state.connection === 'online') {
-        return { ...next, join: state.id ? state.join : join };
+      // Readiness and a switch to host mode on the open stream are metadata,
+      // not replay boundaries. The current run keeps its own engine and clock.
+      if (state.connection === 'online' && (state.starting || (host && (same || !join)))) {
+        return {
+          ...next, join: state.id ? state.join : join,
+          runEngine: state.starting && state.id ? event.engine : state.runEngine,
+        };
       }
       if ((state.status === 'building' || state.status === 'finished') && !same) {
         const reason = state.result
@@ -253,7 +260,7 @@ export function reduce(state, event, now) {
     slides[0].draft = typeTitle(event.topic, now, replay);
     return {
       ...initialState(), slides, join, seq, replay, status: 'building', id: event.runId, requestedCount: event.count,
-      topic: event.topic, restored: event.restored, engine: state.engine, starting: state.starting,
+      topic: event.topic, restored: event.restored, engine: state.engine, runEngine: state.engine, starting: state.starting,
       notice: state.notice, limits: state.limits, connection: state.connection, outlineAt: now,
       start: Math.min(state.submitted ?? now, now - (join?.elapsedMs ?? event.t)),
     };
@@ -288,7 +295,7 @@ export function reduce(state, event, now) {
     case 'run.cancelled':
       return {
         ...next, status: 'error', result: null, frozen: now - state.start, cancelling: false,
-        error: event.type === 'run.error' ? runError(state.engine, event)
+        error: event.type === 'run.error' ? runError(state.runEngine || state.engine, event)
           : '슬라이드 만들기를 중단했습니다.' + recovery(state.engine),
       };
     default:

@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod, mkdir, readFile, readdir, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, readdir, stat, symlink, unlink, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createDeckAssembler, parseDeckText } from '../../skills/ultra-ai-slide/lib/core/spec.mjs';
 import { main, parserIssues } from '../../skills/ultra-ai-slide/lib/server/cli.mjs';
 import { resolvePort, listen } from '../../skills/ultra-ai-slide/lib/server/listen.mjs';
 import { writeState, removeState, readStates } from '../../skills/ultra-ai-slide/lib/server/state.mjs';
 import { APP_ID, VERSION } from '../../skills/ultra-ai-slide/lib/core/constants.mjs';
-import { io, temp, fakeServer, token, spec, transport, until, call, child, outline, head } from './helpers.mjs';
+import { io, temp, fakeServer, token, ndjson, spec, transport, until, call, child, outline, head } from './helpers.mjs';
 
 const info = {app:APP_ID,version:VERSION,instanceId:'other',engine:'mock',run:null};
 const lines = ctx => ctx.stdout.text.trim().split('\n').map(s=>JSON.parse(s));
@@ -504,4 +504,58 @@ test('A8 A13 · the default C and selected variants use the warm systems and a l
     assert.equal(await main(resume,next),0);
     assert.equal(lines(next)[0].runId,runId);
   }
+});
+
+test('A11 · build lists unused fields once per slide and retains a closing description',async t=>{
+  const dir=await temp(t);
+  const input=spec.replace('"count":1','"count":2')+ndjson(
+    {t:'slide',n:2,kind:'closing',title:'마른 천을 보관합니다'},
+    {t:'head',title:'마른 천을 보관합니다',items:2},
+    {t:'chip',text:'서랍 열기',desc:'마른 천만 넣습니다',extra:'숨긴 문구',memo:'다른 문구'},
+    {t:'chip',text:'본 접기',extra:'같은 필드'},
+    {t:'notes',text:'천을 펼쳐 보십시오'},{t:'end'});
+  const parsed=parseDeckText(input);
+  assert.equal(parsed.deck.slides[1].items[0].desc,'마른 천만 넣습니다');
+  assert.deepEqual(parsed.unused.map(i=>[i.line,i.detail]),[[8,'chip.extra'],[8,'chip.memo'],[9,'chip.extra']]);
+  const ctx=io(dir,input);
+  assert.equal(await main(['build','-','--out','result.html','--json'],ctx),0);
+  const [result]=lines(ctx);
+  assert.deepEqual(result.skipped,[]);
+  assert.deepEqual(result.fallbacks,[]);
+  assert.deepEqual(result.issues.filter(i=>i.code==='unused-text'),['chip.extra','chip.memo'].map(detail=>(
+    {n:2,code:'unused-text',id:null,detail}
+  )));
+  assert.match(ctx.stderr.text,/8번째 줄.*chip\.memo/);
+  assert.match(ctx.stderr.text,/9번째 줄.*chip\.extra/);
+  assert.doesNotMatch(ctx.stderr.text+ctx.stdout.text,/건너뛰|숨긴 문구|다른 문구|같은 필드/);
+});
+
+test('A11 · doctor requires all three licenses used by build',async t=>{
+  const dir=await temp(t);
+  const skillRoot=join(dir,'skill');
+  const licenses=['LICENSE','vendor/pretendard/LICENSE.txt','vendor/lucide/LICENSE.txt'];
+  for(const name of [...licenses,'SKILL.md','scripts/ultra-ai-slide.mjs','ui/index.html','ui/app.mjs','ui/styles.css',
+    'lib/core/layout.mjs','lib/core/spec.mjs','lib/core/render.mjs','lib/core/themes.mjs',
+    'lib/deck/build-html.mjs','lib/deck/build-pptx.mjs','lib/deck/player.css','lib/deck/player.client.js',
+    'vendor/pretendard/PretendardVariable.woff2','vendor/pretendard/metrics.mjs',
+    'vendor/lucide/icons.mjs','vendor/pptxgenjs/pptxgen.mjs']) {
+    const path=join(skillRoot,name);
+    await mkdir(dirname(path),{recursive:true});
+    await writeFile(path,'test');
+  }
+  async function check(missing) {
+    const ctx={...io(dir),skillRoot};
+    assert.equal(await main(['doctor','--engine','host','--json'],ctx),missing?1:0);
+    const files=lines(ctx)[0].checks.find(c=>c.name==='files');
+    assert.equal(files.status,missing?'fail':'ok');
+    if(missing) assert.ok(files.message.startsWith(missing+' '),files.message);
+  }
+  await check();
+  for(const name of licenses) {
+    const path=join(skillRoot,name);
+    await unlink(path);
+    await check(name);
+    await writeFile(path,'test');
+  }
+  await check();
 });

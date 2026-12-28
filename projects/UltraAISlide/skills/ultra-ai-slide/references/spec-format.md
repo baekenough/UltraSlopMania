@@ -70,7 +70,7 @@ Order: `head`, `art` where allowed, then the items of the kind, `notes`, `end`.
 | `checklist` | What must not be forgotten | `check` | 2, 4, 5 |
 | `closing` | The first concrete action | `chip` | 0, 3, 3 |
 
-Items above the maximum are skipped. One example line per item type:
+Items above the maximum are skipped. `chip.desc` is optional: one short sentence that adds something to the chip. One example line per item type:
 
 ```json
 {"t":"say","who":"후임","side":"left","text":"이 파일이 최종본인가요?"}
@@ -81,10 +81,10 @@ Items above the maximum are skipped. One example line per item type:
 {"t":"step","icon":"pencil","title":"목록 적기","desc":"지금 맡은 일을 모두 적습니다"}
 {"t":"moment","label":"오전","desc":"업무 목록과 연락처 정리","icon":"list-todo"}
 {"t":"check","icon":"key","title":"계정과 권한","desc":"후임 이름으로 열리는지"}
-{"t":"chip","icon":"list","text":"맡은 일 적기"}
+{"t":"chip","icon":"list","text":"맡은 일 적기","desc":"작은 일도 빼지 않고 적습니다"}
 ```
 
-- `accent: true` is possible on `node`, `term`, `side` and `moment`. Use it once per slide, on the item that matters. In `compare` only one side can have it; if both ask for it, the first one keeps it.
+- `accent: true` is possible on `node`, `term`, `side`, `moment` and `check`. Use it once per slide, on the item that matters. In `compare` only one side can have it, in `checklist` only one row; if more ask for it, the first one keeps it. Without it, all rows of a `checklist` look the same.
 - `say.side` is `left` or `right`. One speaker keeps one side.
 - `side.mark` is `check`, `x` or `dot`. Send a `side` line before its points.
 - `term.op` is the sign in front of this term: `+ − × ÷ = ≈ →`. The first term has none.
@@ -104,7 +104,7 @@ Aim for the target. All numbers are characters including spaces. Text above the 
 | `who` | 6 | 10 |
 | `node.label`, `step.title`, `side.title` | 10 | none |
 | `term.label`, `moment.label`, `check.title` | 10 | 16 |
-| `desc` | 32 | 48 |
+| `desc`, also of a `chip` | 32 | 48 |
 | `point.text` | 21 | 32 |
 | `value` | 6 | 10 |
 | `unit` | 5 | 8 |
@@ -130,7 +130,7 @@ A line may have at most 8,192 bytes.
 
 **Tone** is the background of a slide: `dark`, `accent`, `light` or `tint`. Every kind has a suitable default, which is varied automatically when the previous slide has the same tone. A tone you set is kept, except for the third equal one in a row. Set it only for a reason.
 
-**Picture** (`art.name`): `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`. `icon` is the subject inside the picture, `extras` are up to 2 small related icons. Together they should fit only this topic. Use each name only once in a deck as long as there are unused ones.
+**Picture** (`art.name`): `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`, `chart`, `target`, `coins`, `handshake`. Choose the name that fits the title of the slide: `target` only for a stated goal, `handshake` only for an agreement between two sides. `icon` is the subject inside the picture, `extras` are up to 2 small related icons. Together they should fit only this topic. Use each name only once in a deck as long as there are unused ones.
 
 **Icons**: Lucide names. An unknown name becomes a plain circle. A safe selection:
 
@@ -143,7 +143,7 @@ A line may have at most 8,192 bytes.
 - Places and travel: `house` `building` `store` `factory` `school` `map` `map-pin` `compass` `globe` `car` `bus` `truck` `bike` `plane`
 - Life: `coffee` `utensils` `apple` `leaf` `sprout` `sun` `moon` `droplet` `mountain` `stethoscope` `pill` `dumbbell` `bed` `camera` `image` `music` `palette` `flask-conical` `recycle`
 
-Avoid pictures that stand for any idea at all: rocket, light bulb, target, handshake, gear. Avoid robots and circuits for topics about AI.
+Avoid pictures that stand for any idea at all: rocket, light bulb, gear, and `target` or `handshake` outside the two cases above. Avoid robots and circuits for topics about AI.
 
 ## 7. Writing rules
 
@@ -246,7 +246,7 @@ A six-slide deck for `build`. For host mode, the `deck` and `slide` lines plus o
 
 ## 9. Skipped lines
 
-A bad line never stops the deck. It is skipped. With `--json`, `build` lists line and reason in `skipped`, and `push` lists them in `issues`.
+A bad line never stops the deck. It is skipped. With `--json`, `build` lists line and reason in `skipped`, and `push` lists them in `issues`. `push` also reports `unused-text` there, which does not count as skipped.
 
 | Reason | Correction |
 |---|---|
@@ -272,6 +272,7 @@ A bad line never stops the deck. It is skipped. With `--json`, `build` lists lin
 | `duplicate-title` | An earlier slide has the same or nearly the same headline. Reword this one |
 | `unit-mismatch` | The result has another unit than every term, and the numbers do not match. Check figures and units |
 | `non-numeric-result` | Numbers and words are mixed in the calculation. Use figures everywhere, or words everywhere |
+| `unused-text` | The line has a text field that this item does not have, and the text is not on the slide. Move it to a field of the item or to `notes` |
 
 ## 10. Final check
 

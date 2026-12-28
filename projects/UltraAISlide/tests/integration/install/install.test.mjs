@@ -519,6 +519,7 @@ describe('failures', { skip: windows }, () => {
     for (const name of [
       'scripts/ultra-ai-slide.mjs', 'lib/core/constants.mjs', 'lib/core/measure.mjs', 'lib/server/engines/host.mjs',
       'lib/deck/player.css', 'ui/styles.css', 'ui/pacing.mjs', 'vendor/pretendard/PretendardVariable.woff2',
+      'LICENSE', 'vendor/pretendard/LICENSE.txt', 'vendor/lucide/LICENSE.txt',
     ]) {
       const file = path.join(from, 'skills', SKILL, name);
       fs.renameSync(file, path.join(from, 'aside'));

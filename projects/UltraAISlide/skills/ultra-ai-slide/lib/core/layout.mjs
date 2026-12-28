@@ -1,5 +1,5 @@
 import { getTheme } from './themes.mjs';
-import { plainText } from './text.mjs';
+import { familyContext, headingAlignment, plainText } from './text.mjs';
 import { Canvas, header } from './layouts/shared.mjs';
 import { cover } from './layouts/cover.mjs';
 import { statement } from './layouts/statement.mjs';
@@ -34,6 +34,8 @@ export function layoutDeck(deck) {
   const { title, topic, footer, lang } = deck;
   const theme = getTheme(deck.theme);
   const { accent, onAccent } = theme.tones.light;
-  const scenes = deck.slides.map(slide => layout(slide, theme, { footer, count: deck.count, complete: true }));
+  const family = familyContext(title);
+  const headingAlign = headingAlignment(title);
+  const scenes = deck.slides.map(slide => layout({ ...slide, family, headingAlign }, theme, { footer, count: deck.count, complete: true }));
   return { v: 1, title, topic, footer, lang, theme: theme.id, accent, onAccent, scenes };
 }

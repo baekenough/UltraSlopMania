@@ -121,6 +121,8 @@ test('G2 — validator rejects a broken scene for each invariant', () => {
   catches('S5 steps',d=>d.steps++);
   catches('S6 size',(_,e)=>e.size=19);
   catches('S6 size',(_,e,by)=>by('header.number').size=17);
+  catches('S6 size',(_,e,by)=>Object.assign(by('item-1.label'),{id:'item-1.desc',size:25}));
+  catches('S6 hierarchy',(_,e,by)=>by('item-1.label').size=e.size);
   catches('S8 container',(_,e)=>e.container='missing');
   catches('S8 container',(_,e)=>e.container='item-1.tile');
   catches('S8 overlap',(d,e)=>d.elements.push({...e,id:'new.label'}));

@@ -18,6 +18,14 @@ export function peekOutlineTitle(line) {
   return match ? { n: Number(match[1]), title: match[2] } : null;
 }
 const skip = reason => ({ type: 'skip', reason });
+// Exercise per-line diagnostics without reproducing the core's alias parser.
+function itemFields(row) {
+  const controls = ['t','n','side','icon','mark','op','accent'];
+  const fields = { chip:['text','desc'], node:['label'] }[row.t];
+  if (!fields) return [];
+  return Object.keys(row).filter(k=>!controls.includes(k) && !fields.includes(k) &&
+    typeof row[k]==='string' && row[k].trim());
+}
 export function createDeckAssembler(options = {}, mode = 'live') {
   const slides = [];
   const find = n => slides.find(s => s.n === n);
@@ -61,9 +69,18 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     }
     else {
       if (t === 'chip' && row.text?.length > 16) s.warnings.push('truncated', 'truncated:chip.text');
+      const unused=itemFields(row);
+      for (const key of unused) {
+        const field='unused-text:'+t+'.'+key;
+        if (!s.warnings.includes('unused-text')) s.warnings.push('unused-text');
+        if (!s.warnings.includes(field)) s.warnings.push(field);
+        delete row[key];
+      }
+      if (t==='chip') row.desc ??= '';
       s.items.push(row);
+      return {type:'slide', n, part:'item', ...(unused.length && {unused:unused.map(k=>t+'.'+k)})};
     }
-    return { type:'slide', n };
+    return { type:'slide', n, part:t };
   }
   function complete(n) {
     const s = find(n);
@@ -71,6 +88,7 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     const soft = s.kind === 'equation' && /99/.test(s.title);
     const ok = s.hasHead && s.items.length >= KIND_INFO[s.kind].min && !soft;
     if (ok) s.notes ||= s.title;
+    if (ok && s.warnings.includes('unused-text')) return {ok:false,soft:true,reason:'unused-text'};
     return { ok, soft, reason:ok ? null : soft ? 'headline-mismatch' : 'empty' };
   }
   function fallback(n) {
@@ -80,7 +98,10 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     return structuredClone(Object.assign(s, { complete:true, fallback:true, notes:s.title }));
   }
   function finish() {
-    for (let n = 1; n <= state.count; n++) if (!find(n) || !complete(n).ok) fallback(n);
+    for (let n = 1; n <= state.count; n++) {
+      const result=find(n) && complete(n);
+      if (!result?.ok && !result?.soft) fallback(n);
+    }
     const issues = [];
     for (const s of slides) {
       if (slides.some(p => p.n < s.n && p.title === s.title)) {
@@ -93,12 +114,13 @@ export function createDeckAssembler(options = {}, mode = 'live') {
 }
 export function parseDeckText(text, options) {
   const a = createDeckAssembler(options, 'file');
-  const skipped = [];
+  const skipped = [], unused = [];
   text.trimEnd().split('\n').forEach((row,i) => {
     const ch = a.push(row,{ source:'combined' });
     if (ch.reason) skipped.push({ line:i+1,reason:ch.reason });
+    for (const detail of ch.unused ?? []) unused.push({line:i+1,reason:'unused-text',detail});
   });
-  return { deck:a.deck().slides.length ? a.finish() : a.deck(), skipped };
+  return { deck:a.deck().slides.length ? a.finish() : a.deck(), skipped, unused };
 }
 export function serializeDeck(deck) {
   const lines = [{ t:'deck', title:deck.title, count:deck.count, theme:deck.theme }];
@@ -118,6 +140,7 @@ export function reviseSlide(deck,n,lines) {
     const rows=lines.map(line=>JSON.parse(line));
     const head=rows.find(r=>r.t==='head'),notes=rows.find(r=>r.t==='notes')?.text;
     const items=rows.filter(r=>!['head','art','notes'].includes(r.t));
+    if (items.some(item=>itemFields(item).length)) return {ok:false,reason:'finding'};
     if (!head?.title || !notes || notes===head.title || items.length!==prior.items.length ||
         deck.slides.some(s=>s.n!==n && s.title===head.title) ||
         (prior.title===head.title && prior.notes===notes && !head.sub)) return {ok:false};

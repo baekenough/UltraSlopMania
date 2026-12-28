@@ -142,7 +142,9 @@ test('Design 6 and 7 — closing actions, large cover and clear illustration det
     assert.equal(by(scene,e.container).fill,theme.tones.accent.accent);
     assert.equal(by(scene,e.group+'.next').arrow,'end');
   }
-  assert.ok(by(render({...deck.slides[0],variant:0}),'art.monitor').w>400);
+  const picture=render({...deck.slides[0],variant:0}).elements.filter(e=>e.group==='art');
+  const left=Math.min(...picture.map(e=>e.x)), right=Math.max(...picture.map(e=>e.x+e.w));
+  assert.ok(right-left>400 && left>=76 && right<=1204);
   const box={x:0,y:0,w:400,h:400};
   for (const name of ['emblem','stack']) {
     const elements=buildArt({name,icon:'clipboard-list',extras:['key','folder']},box,theme.tones.dark);
@@ -183,8 +185,11 @@ test('Finishing 2 — titles and details breathe, item symbols stay near them, i
     for (const title of labels(scene,'title')) {
       const get=key=>by(scene,title.group+'.'+key);
       const icon=get('icon'),desc=get('desc');
-      const gap=title.x-icon.x-icon.w;
+      const number=get('number');
+      const adjacent=number ?? icon;
+      const gap=title.x-adjacent.x-adjacent.w;
       assert.ok(gap>=14 && gap<=31);
+      if (number) assert.ok(icon.x+icon.w<number.x && number.x-icon.x-icon.w<24);
       assert.ok(title.size>=40 && desc.size>=32);
       assert.ok(desc.y-title.y-title.h>=12);
       const tile=get('index');

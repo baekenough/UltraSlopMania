@@ -197,7 +197,7 @@ test('A2 A3 — a saved picture anywhere in its slide survives two reads, live i
   assert.deepEqual(expected.slides[1].art,{name:'desk',icon:'calendar',extras:['clock']});
   for (let at=0;at<=content.length;at++) {
     const parsed = parseDeckText(file(at));
-    assert.deepEqual(parsed,{deck:expected,skipped:[]});
+    assert.deepEqual(parsed,{deck:expected,skipped:[],unused:[]});
     const saved = serializeDeck(parsed.deck);
     const types = saved.trim().split('\n').map(line=>JSON.parse(line).t);
     assert.deepEqual(types.slice(-5),['head','art','chip','notes','end']);
@@ -389,7 +389,8 @@ test('A2 — codex-T6: fit a long action first, omit an unusable action, flag it
   const change=send(a,{t:'item',title:'조회와 쓰기의 균형',text:'인덱스가 많을수록 쓰기 작업이 늘어납니다'});
   assert.equal(change.part,'item');
   assert.equal(a.slide(2).items[0].text,'인덱스가 많을수록 쓰기 작업이 늘어납니다');
-  assert.ok(a.complete(2).ok);
+  assert.deepEqual(change.unused,['chip.title']);
+  assert.deepEqual(a.complete(2),{ok:false,soft:true,reason:'unused-text'});
   a.reset(2);
   send(a,{t:'head',title:'인덱스를 확인합니다',items:1});
   send(a,{t:'chip',text:'한'.repeat(90)});
@@ -423,7 +424,7 @@ test('A2 — only fields actually used by the parser can flag a cut, replacement
   send(a,{t:'slide',n:2,title:'확인',kind:'steps'});
   send(a,{t:'head',title:'다음 일정을 정합니다'});
   send(a,{t:'item',title:'가'.repeat(40),label:'무'.repeat(100),description:'가'.repeat(48)+'을 처리합니다'});
-  assert.deepEqual(a.slide(2).warnings,['truncated','truncated:step.desc']);
+  assert.deepEqual(a.slide(2).warnings,['truncated','truncated:step.desc','unused-text','unused-text:step.label']);
   assert.equal(a.complete(2).reason,'too-few-items');
   send(a,{t:'step',title:'정리'});
   assert.equal(a.complete(2).reason,'truncated');
@@ -847,8 +848,8 @@ test('A2 — ignore a per-unit 1 while retaining real quantities and all other f
 
 test('A2 — only whole language tags reach a deck or its rendered metadata',()=>{
   for (const [good,values] of [
-    [true,['ko','en-US','zh-Hant-TW','KOR','es-419','abc-Abcdefgh-12345678']],
-    [false,['//','http://x','',null,[],['ko'],true,13,undefined,' ko','ko ','ko_KR','<b>ko</b>','en" onclick="x','**ko**','en--US','ko-','x','en-x','abcd','en-abcdefghi','en-abcdefgh-12345678//']]
+    [true,['ko','en-US','zh-Hant-TW','KOR','es-419','abc-Abcdefgh-12345678','abc-Abcdefgh-12345678-ABCDEFGH']],
+    [false,['//','http://x','',null,[],['ko'],true,13,undefined,' ko','ko ','ko_KR','<b>ko</b>','en" onclick="x','**ko**','en--US','ko-','x','en-x','abcd','en-abcdefghi','en-abcdefgh-12345678//','en-AA-BB-CC-DD','en'+'-abcdefgh'.repeat(800)]]
   ]) for (const lang of values) {
     const a=createDeckAssembler();
     assert.equal(send(a,{t:'deck',title:'언어',lang}).type,'deck');

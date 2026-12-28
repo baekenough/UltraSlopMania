@@ -195,11 +195,14 @@ export function headFit(c, slide, w, size = 60, h = 142, lines = 2, subHeight = 
   let title = c.fit(slide.title, w, h, style);
   let measure = w;
   if (title.truncated && w >= width) {
-    for (const tracking of [-0.02,-0.05,-0.16]) {
-      const wide = c.fit(slide.title, 1256, h, { ...style, tracking, lines: Math.max(lines, 3) });
+    // Keep the deck's left anchor even when one long word needs
+    // most of the outer margin. Centred headings can use both margins.
+    const broad = slide.headingAlign==='center' || ['cover','statement','closing'].includes(slide.kind) ? 1256 : 1196;
+    for (const tracking of [-0.02,-0.05,-0.16,-0.2]) {
+      const wide = c.fit(slide.title, broad, h, { ...style, tracking, lines: Math.max(lines, 3) });
       if (!wide.truncated) {
         title = wide;
-        measure = 1256;
+        measure = broad;
         break;
       }
     }
@@ -213,14 +216,30 @@ export function headFit(c, slide, w, size = 60, h = 142, lines = 2, subHeight = 
 
 export function putHead(c, fit, x, y, w, align = 'left') {
   c.group('head', 0);
-  c.put('title', fit.title, x-(fit.measure-w)/2, y, fit.measure, fit.title.height, { align, anim: 'rise' });
+  c.put('title', fit.title, align==='left' ? x : x-(fit.measure-w)/2, y, fit.measure, fit.title.height, { align, anim: 'rise' });
   c.put('sub', fit.sub, x, y + fit.title.height + fit.gap, w, fit.sub.height, { align });
   return y + fit.height;
 }
 
-export function standardHead(c, slide, align = 'left', open = false) {
-  const fit = headFit(c, slide, width);
-  return Math.max(open && !slide.sub ? 178 : 204, putHead(c, fit, margin, 88, width, align) + 28);
+// All content kinds share one top edge and alignment. Permit a sidebar
+// only on a left-aligned deck, without a staircase of single-word lines.
+export function sideTitle(c,slide,w) {
+  if (slide.headingAlign==='center' || slide.title.split('\n').length>3) return null;
+  const fit = headFit(c,slide,w,64,323,3,137);
+  if (fit.truncated || fit.title.size<54 || fit.title.lines.some(line=>
+    line.runs.map(r=>r.text).join('').trim().split(/\s+/u).length<2)) return null;
+  return fit;
+}
+
+export function standardHead(c,slide,open=false) {
+  const dense = slide.plannedItems>=5 && ['timeline','steps','checklist'].includes(slide.kind);
+  const compare = slide.kind==='compare';
+  const compact = compare && slide.plannedItems>=3;
+  const fit = dense ? headFit(c,slide,width,66,105,2,51) :
+    compact ? headFit(c,slide,width,68,112,2,54) : headFit(c,slide,width,compare ? 68 : 66,compare ? 142 : 150);
+  const gap = dense ? 10 : compact ? 10 : compare ? 16 : slide.plannedItems>=4 ? 17 : 26;
+  const base = putHead(c,fit,margin,margin,width,slide.headingAlign ?? 'left');
+  return Math.max(dense || (open && !slide.sub) ? 178 : 204,base+gap);
 }
 
 export function count(c, slide) {
@@ -253,57 +272,135 @@ function rowText(fit, size, fill, anchor) {
   return {...fit,size,lines};
 }
 
+// One scale for every layout. Resolve it after the head has been fitted,
+// before measuring any item. Extreme unbreakable tokens still use S6.
+export const rhythm = Object.freeze({
+  headline:1.35, label:1.25, description:26, fill:0.7, gap:32, bubble:0.62
+});
+
+export function levels(c, preferred=48, detail=38) {
+  const head = c.elements.find(e=>e.id==='head.title');
+  const title = Math.max(20,Math.min(preferred,Math.floor((head?.size ?? 64)/rhythm.headline)));
+  return { title, desc:detailSize(title,detail) };
+}
+
+export function detailSize(title, preferred) {
+  return Math.max(20,Math.min(preferred,Math.floor(title/rhythm.label)));
+}
+
+// An explicit choice takes precedence over the last item. Inspect only
+// preceding siblings: another accent arriving later cannot repaint this one.
+export function dominant(items,i,n) {
+  return (items[i].accent || i===n-1) && !items.slice(0,i).some(item=>item.accent);
+}
+
+export const inkWidth = fit => Math.max(0,...fit.lines.map(line=>line.w));
+
+// Keep a caption under its own station, within its allotted column. Outer
+// stations may sit nearer the margin than the centre of their text column.
+export function captionSlot(pin,center,room,ink) {
+  const span = Math.min(room,ink);
+  const x = Math.max(center-room/2,Math.min(pin-span/2,center+room/2-span));
+  return {x,span};
+}
+
+// Prefer a shared edge. Shorten the measure when more than 30% would
+// remain empty, and expand for a wide indivisible word before shrinking.
+export function claim(ink, preferred, padding, limit=width) {
+  return Math.min(limit,Math.max(ink+padding,Math.min(preferred,Math.floor(ink/rhythm.fill))));
+}
+
 export function rowType(c,items,w,row,n,options={}) {
-  const title = { size:n<=3 ? 46 : n===4 ? 42 : 32, weight:800, leading:1.15, lines:2, ...options };
-  const desc = { size:n<=3 ? 34 : n===4 ? 28 : 25, leading:1.18,lines:2,...options,phrase:false };
-  // Allow four units for the card inset and ten for visible padding on
-  // both edges. Credit only the outer leading of the smallest legal type.
-  function fitRow(item, compact) {
-    const a = compact ? {...title,leading:1.04} : title;
-    const b = compact ? {...desc,leading:1.04} : desc;
-    const minTitle = 20*a.leading, minDesc = 20*b.leading;
-    const leading = (minTitle+minDesc)/2-capHeight(20);
-    const room = row-28.1+leading;
-    const spare = room-minTitle-minDesc*(compact ? 2 : 1);
-    if (compact && spare<0) return null;
-    const gap = Math.min(16,Math.max(3,Math.floor((row-62)*0.17)),Math.max(0,spare));
-    // Give a four-row heading the larger share of the spare height.
-    // Keep enough for a whole detail line and retry compactly if it wraps.
-    const share = compact ? 1 : n===4 ? 0.68 : 0.5;
-    const height = minTitle+Math.max(0,spare-gap)*share;
-    let head = c.fit(item.title,w,height,a);
-    const expanded = a.phrase && head.truncated ?
-      Math.max(height,room-(item.desc ? gap+minDesc : 0)) : height;
-    if (expanded>height) head = c.fit(item.title,w,expanded,a);
-    if (head.truncated && (w<800 || a.phrase)) {
-      const tight = c.fit(item.title,w,expanded,{...a,tracking:-0.13});
-      if (!tight.truncated) head = tight;
+  const scale = levels(c,n<=3 ? 48 : n===4 ? 42 : 38,n<=2 ? 38 : n===3 ? 36 : 32);
+  const title = { size:scale.title,weight:800,lines:2,tracking:-0.04,...options };
+  const desc = { size:Math.max(rhythm.description,scale.desc),min:rhythm.description,lines:2,tracking:-0.03 };
+  const preferred = Math.min(17,Math.max(4,Math.floor((row-61)*0.19)));
+  // Reserve 10 visible units plus the four-unit card inset. Try a more
+  // compact leading before sacrificing a line, its hierarchy or its words.
+  function fitRow(item,lines,details,leading) {
+    const room = row-28.1+(leading-capHeight(1))*20;
+    const spare = room-20*leading*(lines+details);
+    if (spare < 0) return;
+    const minimum = Math.ceil(rhythm.description*rhythm.label);
+    const gap = details ? Math.min(preferred,Math.max(0,spare-(minimum-20)*lines*leading-
+      (rhythm.description-20)*details*leading)) : 0;
+    let maxSize = Math.ceil((room-gap)/leading/(lines+details/rhythm.label));
+    if ((lines*maxSize+details*detailSize(maxSize,desc.size))*leading>room-gap+0.001) maxSize--;
+    const space = room-gap-details*desc.min*leading;
+    if (space<lines*20*leading) return;
+    const size = Math.max(20,Math.min(title.size,maxSize,Math.floor(space/(lines*leading))));
+    const height = Math.min(space,lines*size*leading+0.01);
+    const name = item.title ?? item.label;
+    let head = c.fit(name,w,height,{...title,size,leading,lines});
+    if (head.truncated || head.size<rhythm.description*rhythm.label) {
+      const tight = c.fit(name,w,height,{...title,size,leading,lines,tracking:head.truncated || head.size<desc.min ? -0.16 : -0.1});
+      if (!tight.truncated && (head.truncated || tight.size>head.size)) head = tight;
     }
-    const detailH = Math.max(minDesc,room-gap-head.height);
-    const size = n===4 ? Math.max(20,Math.floor(head.size*0.74)) : head.size;
-    const body = c.fit(item.desc,w,detailH,{...b,size:Math.min(size,b.size)});
-    return {head,body,offset:head.height+gap};
+    if (head.size<desc.min && size>=desc.min && details) {
+      const packed = c.fit(name,w,height,{...title,size:desc.min,leading,lines,tracking:-0.2});
+      if (!packed.truncated && packed.size>head.size) head=packed;
+    }
+    const bodySize = Math.max(desc.min,detailSize(head.size,desc.size));
+    const bodyHeight = room-gap-head.height;
+    if (details && bodyHeight+0.001<desc.min*leading) return;
+    const style = {...desc,size:bodySize,leading,lines:Math.max(1,details)};
+    let body = c.fit(item.desc,w,bodyHeight,style);
+    if (body.truncated) {
+      // An indivisible word has to share the row with its leading mark.
+      // Try the normal letter spacing first, then the compact measures.
+      for (const tracking of [-0.09,-0.16,-0.2]) {
+        body = c.fit(item.desc,w,bodyHeight,{...style,tracking});
+        if (!body.truncated) break;
+      }
+    }
+    const loss = Number(head.truncated)+Number(body.truncated);
+    const joined = Number(name.includes('\n') && head.lines.length<2) +
+      Number(item.desc.includes('\n') && body.lines.length<2);
+    const tight = head.tracking < -0.1 || body.tracking < -0.1;
+    const score = head.size + body.size*2 + gap*0.15 - loss*1000 - joined*100 -
+      (tight ? 5 : 0) - (details && head.size<body.size ? 15 : 0);
+    return {head,body,offset:head.height+gap,score,joined};
   }
   const rows = items.map(item=>{
-    const normal = fitRow(item,false);
-    const needsTitle = title.phrase && normal.head.truncated;
-    if (needsTitle || normal.body.truncated || (item.desc?.includes('\n') && normal.body.lines.length<2)) {
-      const compact = fitRow(item,true);
-      if (compact && !compact.head.truncated && !compact.body.truncated &&
-          (needsTitle || compact.body.lines.length===2)) return compact;
+    let best;
+    const counts = item.desc ? [[1,1],[1,2],[2,1],[2,2]] : [[1,0],[2,0]];
+    for (const [a,b] of counts) {
+      for (const leading of [1.14,1.04]) {
+        const fit = fitRow(item,a,b,leading);
+        if (!fit) continue;
+        if (!best || best.score<fit.score) best=fit;
+        if (!fit.joined && fit.score>=0 && fit.head.size===title.size && fit.body.size===desc.size) return fit;
+      }
     }
-    return normal;
+    // In a densely packed list, a shorter leading recovers the space
+    // required by the caption without reducing its type below 26.
+    if (item.desc && (!best || best.joined || best.body.truncated || best.head.truncated || best.head.tracking < -0.1 || best.head.size<best.body.size)) {
+      for (const [a,b] of counts) {
+        const compact = fitRow(item,a,b,0.94);
+        if (compact && (!best || compact.score>best.score)) best = compact;
+      }
+    }
+    return best;
   });
   const heading = uniform(c,rows.map(r=>r.head));
   const detail = uniform(c,rows.map(r=>r.body));
-  return (i,x,cy,ink,muted,container=null)=>{
+  function write(i,x,cy,ink,muted,container=null,span=write.width(i)) {
     const {head,body,offset} = rows[i];
-    const y = blockTop(cy,head,body,offset);
+    const y = round(blockTop(cy,head,body,offset));
     const a = rowText(head,heading ?? head.size,ink,body.lines.length ? 1 : 0.5);
     const b = rowText(body,detail ?? body.size,muted,0);
-    c.put('title',a,x,y,w,a.height,{container});
-    c.put('desc',b,x,y+offset,w,b.height,{container});
+    c.put(items[i].label==null ? 'title':'label',a,x,y,span,a.height,{container});
+    c.put('desc',b,x,y+offset,span,b.height,{container});
+  }
+  // Reserve roughly one short sentence of Korean at the planned scale.
+  // Use fewer ems in a dense row, where the actual type will also shrink.
+  write.measure = (row<100 ? 16 : 18)*Math.min(scale.desc,Math.floor(row/3.2));
+  write.width = i=>Math.max(inkWidth(rows[i].head),inkWidth(rows[i].body));
+  write.legible = i=>{
+    const {head,body} = rows[i];
+    return !head.truncated && !body.truncated && (!body.lines.length || head.size>=rhythm.label*body.size);
   };
+  return write;
 }
 
 export function uniform(c, fits) {

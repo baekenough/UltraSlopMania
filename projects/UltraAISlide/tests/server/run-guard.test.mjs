@@ -186,3 +186,53 @@ test('A10 · issues use input-wide 1-based line numbers, keep the first 20 and c
   const combined=await ctx.cli(['push','--json','-'],'bad\n'+spec);
   assert.deepEqual(JSON.parse(combined.stdout.text).issues,[{line:1,reason:'not-json'}]);
 });
+
+test('A10 · push merges skipped and unused fields by input line across requests, accepting unused text',async t=>{
+  const ctx=await setup(t);
+  const run=ctx.start(3);
+  const args=['push','--slide','3','--run',run.id,'-'];
+  const first=ndjson({t:'head',title:'우산을 나눕니다',items:2});
+  const one=ndjson({t:'chip',text:'말리기',desc:'그늘에 둡니다',extra:'보이지 않을 글',memo:'따로 둔 말'});
+  const two=ndjson({t:'chip',text:'접기',extra:'두 번째 글'});
+  const end=ndjson({t:'notes',text:'마른 우산부터 접습니다'},{t:'end'});
+  const input=[first+'bad\r\n'+one,'bad\n'+two+'x\n'.repeat(24),end];
+  const result=await ctx.cli([...args,'--json'],'',0,{stdin:Readable.from(input)});
+  const data=JSON.parse(result.stdout.text);
+  assert.equal(data.accepted,5);
+  assert.equal(data.skipped,26);
+  assert.equal(data.issues.length,20);
+  assert.deepEqual(data.issues,[
+    {line:2,reason:'not-json'},
+    {line:3,reason:'unused-text',detail:'chip.extra'},
+    {line:3,reason:'unused-text',detail:'chip.memo'},
+    {line:4,reason:'not-json'},
+    {line:5,reason:'unused-text',detail:'chip.extra'},
+    ...Array.from({length:15},(_,i)=>({line:i+6,reason:'not-json'}))
+  ]);
+  assert.equal(result.stderr.text,'');
+  assert.ok(ctx.posts.length>=4);
+  const slide=run.deck().slides[2];
+  assert.equal(slide.fallback,false);
+  assert.equal(slide.items[0].desc,'그늘에 둡니다');
+  assert.ok(slide.warnings.includes('unused-text:chip.extra'));
+  const plain=await ctx.cli(args,first+one+two+end);
+  assert.equal(plain.stdout.text,'accepted 5, skipped 0, runId '+run.id+'\n');
+  assert.match(plain.stderr.text,/2번째 줄.*chip\.memo/);
+  assert.match(plain.stderr.text,/3번째 줄.*chip\.extra/);
+  assert.doesNotMatch(plain.stderr.text+result.stdout.text,/건너뛰|보이지 않을 글|따로 둔 말|두 번째 글/);
+});
+
+test('A10 · combined push reports node.desc once on each affected line',async t=>{
+  const ctx=await setup(t);
+  const input=spec.replace('"count":1','"count":2')+ndjson(
+    {t:'slide',n:2,kind:'flow',title:'실을 고릅니다'},
+    {t:'head',title:'실을 고릅니다',items:2},
+    {t:'node',label:'색 고르기',desc:'빨강'},
+    {t:'node',label:'굵기 고르기',desc:'굵은 실'},
+    {t:'notes',text:'천 위에 실을 놓습니다'},{t:'end'});
+  const result=await ctx.cli(['push','--json','-'],input);
+  const {accepted,skipped,issues}=JSON.parse(result.stdout.text);
+  assert.equal(accepted,11);
+  assert.equal(skipped,0);
+  assert.deepEqual(issues,[8,9].map(line=>({line,reason:'unused-text',detail:'node.desc'})));
+});

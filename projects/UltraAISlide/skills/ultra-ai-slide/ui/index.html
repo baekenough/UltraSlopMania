@@ -107,8 +107,8 @@
         </div>
       </form>
       <div id="host" hidden>
-        <h2>채팅창에 발표 주제를 말씀해 주십시오.</h2>
-        <p id="host-topic" hidden></p>
+        <h2>채팅창에 발표 주제를 말씀해 주십시오</h2>
+        <textarea id="host-topic" rows="2" readonly aria-label="채팅창에 복사할 발표 주제" hidden></textarea>
         <p>에이전트가 슬라이드를 만들기 시작하면 이 화면에서 실시간으로 볼 수 있습니다.</p>
       </div>
     </section>
@@ -119,6 +119,7 @@
         <p id="edit" role="status" aria-live="polite" aria-atomic="true"></p>
         <p id="status" tabindex="-1" role="status" aria-live="polite"></p>
         <span id="timer" role="timer" aria-label="걸린 시간"></span>
+        <p id="board-notice" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       </header>
       <div id="board" aria-label="슬라이드 미리 보기">
         <div id="cards"></div>

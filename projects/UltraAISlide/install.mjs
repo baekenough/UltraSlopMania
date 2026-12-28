@@ -37,6 +37,7 @@ const CORE_FILES = ['SKILL.md', 'scripts/ultra-ai-slide.mjs']; // every version 
 // Files that no import names. Everything else follows from the imports, see missingFiles().
 const REQUIRED_FILES = [
   ...CORE_FILES,
+  'LICENSE',
   'references/spec-format.md',
   'lib/deck/player.client.js',
   'lib/deck/player.css',

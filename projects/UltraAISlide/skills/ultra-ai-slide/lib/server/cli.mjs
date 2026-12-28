@@ -160,6 +160,11 @@ export function parserIssues(deck, warn) {
         warn(slide.n + '장 ' + detail);
         continue;
       }
+      if (warning.startsWith('unused-text:')) {
+        const detail = warning.slice('unused-text:'.length);
+        issues.push({ n: slide.n, code: 'unused-text', id: null, detail });
+        continue;
+      }
       if (!warning.startsWith('truncated:')) continue;
       const detail = warning.slice('truncated:'.length);
       issues.push({ n: slide.n, code: 'truncated', id: null, detail });
@@ -195,8 +200,11 @@ async function build(v, io, print, warn) {
     throw new Invalid('입력 파일을 읽을 수 없습니다. 경로와 읽기 권한을 확인하십시오.');
   }
   const { parseDeckText } = await import('../core/spec.mjs');
-  const { deck, skipped } = parseDeckText(text, { theme: v.theme, topic: v.topic });
+  const { deck, skipped, unused } = parseDeckText(text, { theme: v.theme, topic: v.topic });
   for (const issue of skipped) warn(skippedLine(issue));
+  for (const { line, detail } of unused) {
+    warn(line + '번째 줄의 ' + JSON.stringify(detail) + ' 필드에 적은 글은 표시되지 않습니다.');
+  }
   if (!deck.slides.length) {
     warn('사용할 슬라이드가 없습니다. slide와 head 줄을 확인하십시오.');
     return 5;

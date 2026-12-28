@@ -61,18 +61,24 @@ test('A19 · one independent review gets only the allowed context, as escaped da
   assert.equal(edits.length,1);
   assert.deepEqual(edit.meta,{...request,stage:'edit'});
   assert.deepEqual(EDIT_REASONS,['figure','assumption','contact','term','unclear','filler','tone']);
-  assert.match(edit.system,/생계.*가족사.*추억.*감정.*assumption.*화자 자신의 제안과 약속.*살리/);
+  assert.match(edit.system,/주제에 없는.*생계.*가족사.*추억.*화자.*감정.*약속.*assumption/);
+  assert.match(edit.system,/주어진 제안과 약속.*살리/);
+  assert.match(edit.system,/수정.*전체.*~하면.*3개.*넘.*원래 제목 유지/);
   assert.match(edit.system,/제목은 주장을 유지.*구체화.*불필요한 조건형.*사실 그대로.*항목 수/);
   assert.match(edit.system,/한 번만 짧게.*모순과 오산, 빈말.*똑같이/);
   assert.match(edit.system,/검산.*첫 달과 경과 개월.*한 기준.*한 번만/);
   assert.match(edit.system,/회사, 사업, 담당자.*전 장.*목차 제목.*outlineTitle.*한 줄.*높임법.*tone/);
   assert.match(edit.system,/앞선 사실이나 조건, 가정.*반복한 부제/);
-  assert.match(edit.system,/부제는 앞에 없던 내용만, 없으면 생략.*개인 인사 부제에 진행 지시 금지.*dialog만 부제에 예시 상황/);
+  assert.match(edit.system,/부제는 새 내용만, 없으면 생략.*개인 인사 부제에 진행 지시 금지.*dialog만 부제에 예시 상황/);
   assert.match(edit.system,/부제.*당연한 말.*새 정보가 없는 제목/);
   assert.match(edit.system,/추상어.*칩.*결정권자.*예고만/);
   assert.match(edit.system,/4장은 상한.*채우려 하지.*4장에 못 미쳐도.*결함이 없는 장은 그대로/);
   assert.match(edit.system,/청중에게 가장 도움이 되는 장부터.*"why":"figure".*head.*notes.*"end"/);
-  assert.ok(edit.system.length<1616);
+  assert.match(edit.system,/term 용어 불일치나 줄여 뜻이 바뀐 항목명.*손익분기→분기/);
+  assert.match(edit.system,/목록과 비교는 3개 권장.*짧은 두 줄은 개수 그대로 원문 수치로 보강/);
+  assert.match(edit.system,/제목40.*statement는 가급적 22자 이내/);
+  assert.match(edit.system,/새 사실, 이름, 수치, 약속 금지/);
+  assert.ok(edit.system.length<=1469);
   assert.match(edit.system,/끝 마침표.*소수.*날짜/);
   assert.ok(EDIT_REASONS.every(why=>edit.system.includes(why)));
   const input=edit.prompt.split('\n').filter(l=>l.startsWith('{')).map(JSON.parse);
@@ -594,5 +600,27 @@ test('A19 · serve completes original files before done and only rewrites them o
       else assert.ok(s.text===before[index].text && s.mtimeNs===before[index].mtimeNs && s.ino===before[index].ino);
     }
     if(mode!=='replaced') assert.equal(ctx.stderr.text,'');
+  }
+});
+
+test('A19 · a closing chip can gain a description, but a new unused field rejects the replacement',async()=>{
+  for (const bad of [true,false]) {
+    const events=[];
+    const closing=(title,fields)=>ndjson({t:'head',title,items:1},
+      {t:'chip',text:'우산 접기',...fields},{t:'notes',text:'마른 우산은 대여대에 둡니다'},{t:'end'});
+    const engine={name:'codex',async generate({meta,onText}){
+      if(meta.stage==='outline') return onText(plan());
+      if(meta.stage==='slide') return onText(meta.n===3?closing(titles[2],{}):head(titles[meta.n-1]));
+      onText(fix(3)+closing(revised[2],{desc:'고리를 끼웁니다',...(bad && {unused:'새 문구'})})+block(1)+done);
+    }};
+    const run=createRun({engine,...request,emit:(type,data)=>events.push({type,data})});
+    assert.equal((await run.done).status,'done');
+    await until(()=>events.some(e=>e.type==='edit.done'));
+    const changed=events.find(e=>e.type==='edit.done').data.slides.map(s=>s.n);
+    assert.deepEqual(changed,bad?[1]:[1,3]);
+    const slide=run.deck().slides[2];
+    assert.equal(slide.title,bad?titles[2]:revised[2]);
+    assert.equal(slide.items[0].desc,bad?'':'고리를 끼웁니다');
+    assert.doesNotMatch(JSON.stringify(events),/새 문구/);
   }
 });

@@ -227,9 +227,12 @@ export async function pushLines(options) {
           const result = await client.post('/api/runs/' + runId + '/lines?' + query, text, writer);
           accepted += result.accepted;
           skipped += result.skipped.length;
-          for (const issue of result.skipped) {
-            if (issues.length >= 20) break;
-            issues.push({ line: lineOffset + issue.line, reason: issue.reason });
+          // Both lists are in request order. Preserve field order within a line,
+          // even when an accepted line has several unused fields.
+          const room = 20 - issues.length;
+          const pending = result.skipped.slice(0, room).concat((result.unused ?? []).slice(0, room));
+          for (const issue of pending.sort((a,b) => a.line - b.line).slice(0, room)) {
+            issues.push({ ...issue, line: lineOffset + issue.line });
           }
           // Only the final unterminated line can arrive without a newline.
           lineOffset += text.split('\n').length - 1;
@@ -258,7 +261,9 @@ export async function pushLines(options) {
     }
     if (!options.json) {
       for (const issue of issues) {
-        const message = options.skippedLine?.(issue) ?? (issue.line + '번째 줄을 건너뛰었습니다. 사유는 ' + issue.reason + '입니다.');
+        const message = issue.reason === 'unused-text'
+          ? issue.line + '번째 줄을 반영했지만 ' + JSON.stringify(issue.detail) + ' 필드의 글은 표시되지 않습니다.'
+          : options.skippedLine?.(issue) ?? (issue.line + '번째 줄을 건너뛰었습니다. 사유는 ' + issue.reason + '입니다.');
         options.stderr.write(message + '\n');
       }
     }

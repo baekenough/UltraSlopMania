@@ -5,12 +5,19 @@ import { cancelRun, connect, links, paintScene, runApp, submit, submits } from '
 import { preview } from './preview.mjs';
 import { initialState, reduce } from '../../skills/ultra-ai-slide/ui/state.mjs';
 import { frameAt } from '../../skills/ultra-ai-slide/ui/pacing.mjs';
-import { fixture, sampleScene } from './fixtures.mjs';
+import { fixture, hostChange, sampleScene } from './fixtures.mjs';
 
 const ui = new URL('../../skills/ultra-ai-slide/ui/', import.meta.url);
 const source = name => readFileSync(new URL(name, ui), 'utf8');
 const html = source('index.html');
 const css = source('styles.css');
+
+test('A15 | page headings and action labels omit sentence-ending periods', () => {
+  assert.match(html, /<h2>채팅창에 발표 주제를 말씀해 주십시오<\/h2>/);
+  for (const [, , content] of html.matchAll(/<(h[1-6]|button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    assert.doesNotMatch(content.replace(/<[^>]*>/g, '').trim(), /[.。]$/);
+  }
+});
 
 test('A15 | static CSP surface and local resources only', () => {
   assert.doesNotMatch(html, /<style\b|\s(?:style|on\w+)\s*=|(?:https?:|data:|javascript:|\/\/)/i);
@@ -502,7 +509,7 @@ test('startup | no submission without a press and no POST if the final engine is
   assert.equal(controls.preparing.hidden, true);
   assert.equal(controls.host.hidden, false);
   assert.equal(form.hidden, true);
-  assert.equal(controls['host-topic'].textContent, '밤의 도시 산책');
+  assert.equal(controls['host-topic'].value, '밤의 도시 산책');
   assert.equal(topic.value, '밤의 도시 산책');
   assert.equal(controls.notice.textContent, '채팅으로 계속합니다.');
 });
@@ -1431,5 +1438,318 @@ for (const status of ['running', 'done']) {
     } else {
       assert.notEqual(controls.timer.textContent, before);
     }
+  });
+}
+
+function handoffTab() {
+  const saved = new Map();
+  const browser = { sessionStorage: {
+    setItem(key, value) { saved.set(key, value); },
+    getItem(key) { return saved.get(key); },
+    removeItem(key) { saved.delete(key); },
+  } };
+  return { saved, browser };
+}
+
+test('A14 | a Codex to host handoff keeps a copyable topic through duplicate hello and page reload', async t => {
+  const { saved, browser } = handoffTab();
+  const draft = '연구 발표 <자료>와 질의응답\n마지막 한글';
+  assert.match(html, /<textarea id="host-topic"[^>]*readonly[^>]*aria-label="[^"]+"/);
+  await t.test('copy with the keyboard, no silent resubmission or selection reset', page => {
+    const { controls, hello, requests } = mockPage(page, browser);
+    hello({ engine: 'codex' });
+    const { form, topic, host, notice, create } = controls;
+    const copy = controls['host-topic'];
+    topic.value = draft;
+    topic.dispatchEvent(new Event('input'));
+    const writes = watchWrites(notice, 'textContent');
+    const changes = watchWrites(copy, 'value');
+    hello(hostChange());
+    assert.ok(form.hidden && create.disabled && !host.hidden && !copy.hidden);
+    assert.equal(topic.value, draft);
+    assert.equal(copy.value, draft);
+    copy.focus();
+    copy.dispatchEvent(new Event('focus'));
+    assert.equal(copy.selectionStart, 0);
+    assert.equal(copy.selectionEnd, draft.length);
+    copy.selectionStart = 2;
+    hello(hostChange());
+    assert.equal(document.activeElement, copy);
+    assert.equal(copy.selectionStart, 2);
+    assert.deepEqual(changes, [draft]);
+    assert.deepEqual(writes, [hostChange().notice.message]);
+    form.requestSubmit();
+    assert.deepEqual(requests, []);
+    assert.deepEqual([...saved.values()], [draft]);
+  });
+  await t.test('reload in host mode, then a new run clears the tab copy', page => {
+    const { controls, hello, requests, tick } = mockPage(page, browser);
+    hello(hostChange());
+    assert.equal(controls['host-topic'].value, draft);
+    assert.equal(controls.notice.textContent, hostChange().notice.message);
+    assert.ok(controls.form.hidden && !controls.host.hidden);
+    assert.deepEqual(requests, []);
+    sendEvent(fixture('host', 3)[1].event);
+    tick();
+    assert.equal(saved.size, 0);
+    assert.ok(!controls.workspace.hidden && controls.start.hidden);
+    assert.equal(controls.status.focused, undefined);
+  });
+});
+
+const isolationNotice = {
+  code: 'start-failed',
+  message: 'Codex의 MCP 서버 차단을 확인할 수 없어 생성을 중단했습니다. Codex CLI를 업데이트하거나 호스트 모드(--engine host)로 실행하십시오.',
+};
+
+test('A14 | a host notice distinguishes a completed deck from an interrupted run', t => {
+  const { controls, hello, tick } = mockPage(t);
+  const [snapshot, ...events] = fixture('restored', 10);
+  hello({ engine: 'codex', run: snapshot.event.run });
+  for (const { event } of events) sendEvent(event);
+  tick();
+  hello({ ...hostChange(snapshot.event.run), notice: isolationNotice });
+  tick();
+  const notice = controls['board-notice'].textContent;
+  assert.equal(controls.status.textContent, '10장 완성');
+  assert.match(notice, /Codex의 MCP 서버 차단.*다음 발표는 채팅창에서 만듭니다/);
+  assert.doesNotMatch(notice, /중단/);
+  controls.new.dispatchEvent(new Event('click'));
+  assert.equal(controls.notice.textContent, notice);
+});
+
+test('A14 | an actual interruption retains the original actionable error once', t => {
+  const { controls, hello, tick } = mockPage(t);
+  const start = fixture('normal')[1].event;
+  hello({ engine: 'codex' });
+  sendEvent(start);
+  hello({ ...hostChange({ id: start.runId, status: 'running', elapsedMs: 200, seq: start.seq }), notice: isolationNotice });
+  sendEvent({ type: 'run.error', runId: start.runId, seq: start.seq + 1, t: 210, ...isolationNotice });
+  tick();
+  assert.equal(controls.error.textContent, isolationNotice.message);
+  assert.equal(controls['board-notice'].hidden, true);
+});
+
+test('A14 | a topic typed after New survives a host handoff and replay of the finished deck', async t => {
+  const { saved, browser } = handoffTab();
+  const draft = '제주에서 보낸 한 달\n마지막 날의 기록';
+  const records = fixture('normal').slice(1);
+  const { runId: id, seq, t: elapsedMs } = records.at(-1).event;
+  const run = { id, status: 'done', seq, elapsedMs };
+  const host = { ...hostChange(run), notice: isolationNotice };
+  await t.test('switch with the finished deck still on the server', page => {
+    const { controls, hello, tick, setNow } = mockPage(page, browser);
+    hello({ engine: 'codex' });
+    for (const { at, event } of records) {
+      setNow(at);
+      sendEvent(event);
+    }
+    tick();
+    setNow(elapsedMs + 700);
+    tick();
+    assert.equal(controls.actions.hidden, false);
+    controls.new.dispatchEvent(new Event('click'));
+    controls.topic.value = draft;
+    controls.topic.dispatchEvent(new Event('input'));
+    hello(host);
+    hello(host);
+    assert.equal(controls['host-topic'].value, draft);
+  });
+  await t.test('reload, view the old result, then copy the pending topic', page => {
+    const { controls, hello, tick, requests } = mockPage(page, browser);
+    hello(host);
+    for (const { event } of records) sendEvent(event);
+    tick();
+    assert.equal(controls.status.textContent, '10장 완성');
+    assert.doesNotMatch(controls['board-notice'].textContent, /중단/);
+    controls.new.dispatchEvent(new Event('click'));
+    assert.ok(!controls.host.hidden && !controls['host-topic'].hidden);
+    assert.equal(controls['host-topic'].value, draft);
+    assert.deepEqual(requests, []);
+    sendEvent({ ...fixture('host')[1].event, runId: 'next-deck' });
+    assert.equal(saved.size, 0);
+  });
+});
+
+test('A14 | a handoff remains copyable without storage and ignores a late POST response', async t => {
+  let resolve;
+  const { controls, hello } = mockPage(t, {
+    get sessionStorage() { return { setItem() { throw new Error('storage disabled'); } }; },
+    fetch: () => new Promise(finish => { resolve = finish; }),
+  });
+  hello({ engine: 'codex' });
+  controls.topic.value = '첫 출근 준비';
+  controls.form.requestSubmit();
+  hello(hostChange());
+  resolve({ ok: false, json: async () => ({ error: { code: 'host-mode' } }) });
+  await new Promise(finish => setImmediate(finish));
+  assert.equal(controls['host-topic'].value, '첫 출근 준비');
+  assert.equal(controls.notice.textContent, hostChange().notice.message);
+  assert.ok(controls.form.hidden && controls.error.hidden);
+});
+
+test('A14 | handoff during a build: pending groups stay in place and the original run finishes', t => {
+  const { controls, hello, setNow, tick } = mockPage(t);
+  const records = fixture('normal', 6).slice(1);
+  hello({ engine: 'codex' });
+  let last;
+  while (records[0].at <= 2220) {
+    const { event, at } = records.shift();
+    setNow(at);
+    sendEvent(event);
+    last = event;
+  }
+  setNow(2220);
+  tick();
+  const { status, timer, cards, title, cancel, workspace } = controls;
+  const notice = controls['board-notice'];
+  notice.clientWidth = 280;
+  notice.scrollWidth = 570;
+  const before = cards.children.map(c => ({ card: c, box: { ...c.style },
+    groups: c.querySelector('.picture').firstElementChild.children.slice() }));
+  const writes = watchWrites(notice, 'textContent');
+  const run = { id: last.runId, seq: last.seq, status: 'running', elapsedMs: 2400 };
+  const clock = timer.textContent;
+  const heading = title.textContent;
+  cancel.focus();
+  for (let i = 0; i < 2; i++) {
+    hello(hostChange(run));
+    tick();
+    assert.equal(document.activeElement, cancel);
+    assert.equal(timer.textContent, clock);
+    assert.equal(title.textContent, heading);
+    assert.ok(!workspace.hidden && !notice.hidden && controls.notice.hidden);
+    assert.equal(notice.title, hostChange().notice.message);
+    assert.equal(notice.tabIndex, 0);
+    for (const [n, { card, box, groups }] of before.entries()) {
+      assert.equal(cards.children[n], card);
+      assert.deepEqual(card.style, box);
+      const current = card.querySelector('.picture').firstElementChild.children;
+      assert.equal(current.length, groups.length);
+      // The typed headline is rendered anew on each frame until it settles.
+      for (const [j, node] of groups.entries()) {
+        assert.equal(current[j].markup, node.markup);
+        if (!node.markup.includes('head.title')) assert.equal(current[j], node);
+      }
+    }
+  }
+  assert.deepEqual(writes, [hostChange().notice.message]);
+  for (const { event, at } of records) {
+    setNow(at);
+    sendEvent(event);
+  }
+  tick();
+  setNow(records.at(-1).at + 700);
+  tick();
+  assert.equal(status.textContent, '6장 완성');
+  assert.ok(!controls.actions.hidden && !timer.hidden && !controls.back.focused);
+  assert.deepEqual(writes, [hostChange().notice.message]);
+});
+
+for (const reload of [false, true]) {
+  test('A14 | host handoff on a finished deck keeps result links, focus and clock, reload: ' + reload, t => {
+    const { controls, hello, setNow, tick, requests } = mockPage(t, {
+      open() { assert.fail('unexpected presentation window'); },
+      location: { reload() { assert.fail('unexpected reload'); } },
+    });
+    const records = fixture('normal', 6).slice(1);
+    const { runId: id, seq, t: elapsedMs } = records.at(-1).event;
+    const run = { id, seq, status: 'done', elapsedMs };
+    hello(reload ? hostChange(run) : { engine: 'codex' });
+    for (const { event, at } of records) {
+      setNow(reload ? 0 : at);
+      sendEvent(event);
+    }
+    tick();
+    setNow(elapsedMs + 700);
+    tick();
+    const { cards, actions, present, download, pptx, print, timer, status } = controls;
+    const links = [download, present, pptx, print, ...cards.children];
+    const urls = links.map(a => a.href);
+    assert.ok(urls.every(Boolean));
+    assert.ok(!actions.hidden && !timer.hidden);
+    const clock = timer.textContent;
+    const heading = document.title;
+    const notice = controls['board-notice'];
+    const messages = watchWrites(notice, 'textContent');
+    const mutations = [...links.map(link => watchWrites(link, 'href')),
+      ...cards.children.map(card => watchWrites(card.querySelector('.picture'), 'innerHTML')),
+      watchWrites(actions, 'hidden'), watchWrites(timer, 'textContent')];
+    present.focus();
+    assert.equal(present.dispatchEvent(new Event('click', { cancelable: true })), true);
+    for (let i = 0; i < 2; i++) {
+      hello(hostChange(run));
+      tick();
+      assert.equal(status.textContent, '6장 완성');
+      assert.equal(timer.textContent, clock);
+      assert.equal(document.title, heading);
+      assert.equal(document.activeElement, present);
+      assert.equal(notice.textContent, hostChange().notice.message);
+      assert.deepEqual(links.map(a => a.href), urls);
+    }
+    for (const link of links) assert.equal(link.dispatchEvent(new Event('click', { cancelable: true })), true);
+    assert.ok(mutations.every(changes => !changes.length));
+    assert.equal(messages.length, reload ? 0 : 1);
+    assert.deepEqual(requests, []);
+    controls.new.dispatchEvent(new Event('click'));
+    assert.ok(controls.workspace.hidden && controls.form.hidden && !controls.host.hidden);
+    assert.equal(controls.notice.textContent, hostChange().notice.message);
+    assert.equal(controls['host-topic'].hidden, true);
+    assert.equal(controls.topic.value, '');
+  });
+}
+
+test('A14 | the board notice is in the existing header, outside the card area and normal flow', () => {
+  assert.match(html, /<header>[^]*?id="board-notice" role="status" aria-live="polite"[^]*?<\/header>\s*<div id="board"/);
+  assert.match(css, /header \{ position: relative; min-height: 80px/);
+  assert.match(css, /#board-notice \{\s*position: absolute;[^}]*overflow-x: auto;/);
+  const [, offset, height] = /#board-notice \{[^}]*top: calc\(50% \+ (\d+)px\);[^}]*line-height: (\d+)px;/.exec(css);
+  for (const h of [64, 80]) assert.ok(h / 2 + Number(offset) + Number(height) < h);
+  assert.match(css, /header:has\(#edit:not\(:empty\)\) #board-notice \{ right: 12em; \}/);
+});
+
+for (const outcome of ['run.done', 'run.error']) {
+  test('A14 | reload after a host handoff rejoins the running deck until ' + outcome, t => {
+    const { controls, hello, tick, setNow, requests } = mockPage(t);
+    const records = fixture('normal', 6).slice(1);
+    const next = records.findIndex(r => r.at > 3700);
+    const { seq, runId } = records[next - 1].event;
+    const update = hostChange({ id: runId, seq, status: 'running', elapsedMs: 3700 });
+    hello(update);
+    for (const { event } of records.slice(0, next)) sendEvent(event);
+    tick();
+    assert.equal(controls.timer.textContent, '0:03.7');
+    assert.equal(controls.timer.hidden, false);
+    assert.equal(controls['board-notice'].textContent, update.notice.message);
+    assert.ok(!controls.workspace.hidden && controls.actions.hidden);
+    const first = controls.cards.children[0];
+    hello(update);
+    setNow(100);
+    tick();
+    assert.equal(controls.timer.textContent, '0:03.8');
+    assert.equal(controls.cards.children[0], first);
+    if (outcome === 'run.error') {
+      sendEvent({ type: 'run.error', runId, t: 3800, seq: seq + 1, code: 'start-failed', message: update.notice.message });
+      tick();
+      assert.equal(controls.status.textContent, '작업 중단');
+      assert.equal(controls.error.textContent, update.notice.message);
+      assert.equal(controls['board-notice'].hidden, true);
+      controls.back.dispatchEvent(new Event('click'));
+      assert.equal(controls['host-topic'].value, records[0].event.topic);
+    } else {
+      for (const { at, event } of records.slice(next)) {
+        setNow(at - 3700);
+        sendEvent(event);
+      }
+      tick();
+      setNow(records.at(-1).at - 3700 + 700);
+      tick();
+      assert.equal(controls.status.textContent, '6장 완성');
+      assert.ok(!controls.actions.hidden && controls.download.href.endsWith('?download=1'));
+      controls.new.dispatchEvent(new Event('click'));
+    }
+    assert.ok(controls.form.hidden && !controls.host.hidden && controls.workspace.hidden);
+    assert.equal(controls.notice.textContent, update.notice.message);
+    assert.deepEqual(requests, []);
   });
 }

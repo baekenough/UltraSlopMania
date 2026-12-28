@@ -121,7 +121,19 @@ main {
   margin-top: 12px;
   color: var(--muted);
 }
-#host #host-topic { color: var(--paper); user-select: all; }
+#host-topic {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 14px;
+  color: var(--paper);
+  background: var(--panel);
+  border-radius: 10px;
+  font-size: 18px;
+  resize: vertical;
+  user-select: all;
+  word-break: keep-all;
+}
 
 /* Three frames of a single walk. The headlines remain legible at every beat. */
 .sample {
@@ -263,7 +275,21 @@ main {
   flex-direction: column;
   min-height: 420px;
 }
-header { min-height: 80px; gap: clamp(12px, 1.5vw, 30px); }
+header { position: relative; min-height: 80px; gap: clamp(12px, 1.5vw, 30px); }
+/* Use the lower edge of the existing header, never the board's height. */
+#board-notice {
+  position: absolute;
+  top: calc(50% + 13px);
+  left: 0;
+  right: 9em;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#board-notice:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; }
 #anchor { display: flex; }
 #anchor #brand { font-size: 24px; }
 #title {
@@ -494,7 +520,9 @@ nav { justify-content: center; flex-wrap: wrap; }
     row-gap: 0;
     align-content: center;
   }
-  #edit { grid-area: 2 / 1 / 3 / -1; line-height: 1.25; }
+  #edit { grid-area: 2 / 1 / 3 / -1; line-height: 1.25; justify-self: end; }
+  #board-notice { right: 0; top: calc(50% + 11px); }
+  header:has(#edit:not(:empty)) #board-notice { right: 12em; }
   .sample { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sample .camera { display: none; }
   #status { margin-left: auto; }

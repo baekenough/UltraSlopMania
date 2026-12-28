@@ -1,5 +1,5 @@
 import { DEFAULT_SLIDES, MAX_SLIDES, KINDS, KIND_INFO, LIMITS, TONES } from './constants.mjs';
-import { plainText, sanitizeText } from './text.mjs';
+import { familyContext, headingAlignment, plainText, sanitizeText, titleHash } from './text.mjs';
 import { layout } from './layout.mjs';
 import { validateScene } from './scene.mjs';
 import { uncoveredChars } from './measure.mjs';
@@ -186,10 +186,6 @@ function field(obj, key, cap = LIMITS.label, warnings, name) {
   return '';
 }
 
-function headline(obj, warnings) {
-  return field(obj,'title',LIMITS.title,warnings,'head.title');
-}
-
 function int(value) {
   return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) :
     Number.isInteger(value) ? value : null;
@@ -225,8 +221,7 @@ const countKind = (slides, kind) => slides.filter(s => s.kind === kind).length;
 // saved verbatim. Salt the other kinds independently; a following statement
 // faces the opening illustration and uses its other drawing.
 function variantFor(title, kind, previous) {
-  let hash = 2166136261;
-  for (const ch of title) hash = Math.imul(hash ^ ch.codePointAt(0),16777619);
+  let hash = titleHash(title);
   const cover = ((hash ^ (hash >>> 16)) >>> 3)%3;
   for (const ch of kind) hash = Math.imul(hash ^ ch.codePointAt(0),16777619);
   const seed = kind==='cover' ? cover : kind==='statement' ? 1-cover%2 : hash >>> 31;
@@ -246,8 +241,12 @@ function outline(n, obj, previous, source, deckTitle) {
   let tone = explicit ? obj.tone : info.tone;
   if (last?.tone === tone && (!explicit || previous.at(-2)?.tone === tone)) tone = nextTone(tone);
   const title = field(obj, 'title', LIMITS.title,warnings,'slide.title');
+  const locked = deckTitle || cleanText(title,'deck.title');
+  const family = familyContext(locked);
   return {
-    n, kind, variant: variantFor(deckTitle || cleanText(title,'deck.title'),kind,previous), tone, outlineTitle: title,
+    ...(family && { family }),
+    headingAlign: headingAlignment(locked),
+    n, kind, variant: variantFor(locked,kind,previous), tone, outlineTitle: title,
     brief: string(obj.brief,LIMITS.brief,warnings,'slide.brief'), title, sub: '', plannedItems: info.defaultItems,
     items: [], art: null, notes: '', hasHead: false, complete: false, fallback: false, warnings
   };
@@ -263,10 +262,13 @@ function checkLabels(s, appending, droppedChips) {
   const items = s.items.filter(item=>item.t===type);
   // A revised head can restore a retained label, but not a dropped action.
   if (!droppedChips.has(s.n)) s.warnings = withoutField(s.warnings,name);
-  if (!items.some(item=>item[key].length>Math.floor((LIMITS[key] ?? LIMITS.chip)*2/3))) return;
+  if (!items.some(item=>item[key].length>Math.floor((LIMITS[key] ?? LIMITS.chip)*2/3) ||
+      (type==='chip' && item.desc?.length>32))) return;
   const scene = layout(s,getTheme(),{complete:true});
   for (const issue of scene.issues) {
-    if (issue.code!=='truncated' || !issue.id.startsWith('item-') || !issue.id.endsWith('.'+key)) continue;
+    if (issue.code!=='truncated' || !issue.id.startsWith('item-')) continue;
+    if (type==='chip' && issue.id.endsWith('.desc')) noteCut(s.warnings,'chip.desc');
+    if (!issue.id.endsWith('.'+key)) continue;
     noteCut(s.warnings,name);
     const i = Number(issue.id.split('.')[0].slice(5))-1;
     const item = type==='side' ? items.find(it=>it.side===(i ? 'right':'left')) : items[i];
@@ -287,7 +289,59 @@ function checkLabels(s, appending, droppedChips) {
   }
 }
 
-function appendItem(s, obj, info) {
+// Reserve each known field for its own role before considering aliases.
+// Report unclaimed text on every input line, even if another line already
+// produced the same slide warning. Never copy a value into diagnostics.
+const controls = new Set(['t','n','side','icon','mark','op','accent']);
+function hasText(value) {
+  const stack=[value];
+  while (stack.length) {
+    const v=stack.pop();
+    if (typeof v==='number' || (typeof v==='string' && v.trim())) return true;
+    if (v && typeof v==='object') stack.push(...Object.values(v));
+  }
+  return false;
+}
+
+// Bound diagnostics at the source, before either the live or file consumer
+// collects them. Omitted fields still count, but need no name allocation.
+function unusedLine(reported=0) {
+  return { limit:Math.min(10,200-reported), fields:[], omitted:0 };
+}
+
+const prose = new Set(['title','text','heading','label','desc','description','sub','value','unit','note']);
+function textFields(obj,t,warnings) {
+  const used = new Set();
+  function take(key,cap,aliases=[]){
+    const name = t+'.'+key;
+    for (const k of [key,...aliases]) {
+      if (used.has(k)) continue;
+      const text = cleanText(obj[k],name);
+      if (!text || (name==='head.title' && !plainText(text))) continue;
+      used.add(k);
+      return limited(text,cap,warnings,name);
+    }
+    return '';
+  }
+  function report(line) {
+    const item = !common.includes(t);
+    for (const k of Object.keys(obj)) {
+      if ((item ? controls.has(k) : !prose.has(k)) || used.has(k) || !hasText(obj[k])) continue;
+      if (!line.fields.length && !line.omitted && !warnings.includes('unused-text')) warnings.push('unused-text');
+      if (line.fields.length >= line.limit) {
+        line.omitted++;
+        continue;
+      }
+      const field = t+'.'+(sanitizeText(k,40) || '?');
+      const key = 'unused-text:'+field;
+      if (!warnings.includes(key)) warnings.push(key);
+      line.fields.push(field);
+    }
+  }
+  return {take,report};
+}
+
+function appendItem(s, obj, info, unused) {
   const t = obj.t === 'item' ? info.itemType : obj.t;
   if (!t || (t !== info.itemType && !(s.kind === 'compare' && t === 'side'))) return 'wrong-kind';
   const items = s.items;
@@ -304,23 +358,25 @@ function appendItem(s, obj, info) {
   const accent = t==='side' ? !same.some(i=>i.accent) &&
     (obj.accent===undefined ? side==='right' : obj.accent===true) : obj.accent===true;
   const warnings = s.warnings;
-  const read = (key,cap) => field(obj,key,cap,warnings,t+'.'+key);
-  const description = () => string(obj.desc,LIMITS.desc,warnings,t+'.desc') ||
-    string(obj.description,LIMITS.desc,warnings,t+'.desc');
-  // Read only fields used by this kind. In particular an item alias may have
-  // both title and text; the latter is authoritative for a closing action.
+  const {take,report} = textFields(obj,t,warnings);
   const key = t==='term' ? 'value' : ['say','point','chip'].includes(t) ? 'text' :
     ['step','check','side'].includes(t) ? 'title' : 'label';
-  const main = read(key,key==='text' ? LIMITS[t] : LIMITS[key]);
+  // For a named row, a separate text can explain the heading. A term's
+  // caption, by contrast, must not accidentally become its numeric value.
+  const row = t==='step' || t==='check' || t==='moment';
+  const aliases = t==='term' ? ['text','title','name'] :
+    row ? ['title','label','name','heading','text','value'] : ['text','title','label','name','heading','value'];
+  const main = take(key,key==='text' ? LIMITS[t] : LIMITS[key],aliases);
   if (!main) return 'missing-text';
+  const description = ()=>take('desc',LIMITS.desc,['description','sub','detail','explanation','text']);
   switch (t) {
-    case 'say': items.push({ t, who:string(obj.who,LIMITS.who,warnings,'say.who'),side,text:main }); break;
+    case 'say': items.push({ t, who:take('who',LIMITS.who,['speaker']),side,text:main }); break;
     case 'node': items.push({ t,icon,label:main,accent }); break;
     case 'term': {
       const raw = operators.get(obj.op) ?? obj.op;
       const op = !same.length ? '' : ['+', '−', '×', '÷', '=', '≈', '→'].includes(raw) ? raw : '→';
-      items.push({ t,op,value:main,unit:string(obj.unit,LIMITS.unit,warnings,'term.unit'),
-        label:read('label',LIMITS.label),accent });
+      items.push({ t,op,value:main,unit:take('unit',LIMITS.unit),
+        label:take('label',LIMITS.label,['title','text','name','heading','desc','description','sub']),accent });
       break;
     }
     case 'side': {
@@ -329,35 +385,44 @@ function appendItem(s, obj, info) {
       break;
     }
     case 'point': items.push({ t,side,text:main }); break;
-    case 'step': case 'check': items.push({ t,icon,title:main,desc:description() }); break;
+    case 'check': case 'step': {
+      const flag = t==='check' || typeof obj.accent==='boolean';
+      items.push({ t,icon,title:main,desc:description(),...(flag && {accent:accent && !same.some(i=>i.accent)}) });
+      break;
+    }
     case 'moment': items.push({ t,label:main,desc:description(),icon,accent }); break;
-    case 'chip': items.push({ t,icon,text:main }); break;
+    case 'chip': items.push({ t,icon,text:main,desc:description() }); break;
   }
+  report(unused);
   return null;
 }
 
 // Shared by the stream parser and the editor. Only the stream handles
 // explicit pictures and completion markers.
-function acceptBody(s,obj,droppedChips) {
+function acceptBody(s,obj,droppedChips,unused=unusedLine()) {
   const {t}=obj;
   const info = KIND_INFO[s.kind];
   if (t === 'head') {
     const warnings = withoutField(s.warnings,'head.');
-    const title = headline(obj,warnings);
+    const {take,report} = textFields(obj,t,warnings);
+    const title = take('title',LIMITS.title,['text','label','name','heading']);
     if (!title) return 'missing-text';
     s.title = title;
     s.warnings = warnings;
-    s.sub = string(obj.sub,LIMITS.sub,warnings,'head.sub');
+    s.sub = take('sub',LIMITS.sub,['desc','description','text']);
+    report(unused);
     s.plannedItems = clamp(int(obj.items) ?? info.defaultItems, info.min, info.max);
     s.hasHead = true;
   } else if (t === 'notes') {
     const warnings = withoutField(s.warnings,'notes.text');
-    const notes = field(obj,'text',LIMITS.notes,warnings,'notes.text');
+    const {take,report} = textFields(obj,t,warnings);
+    const notes = take('text',LIMITS.notes,['note','title','label','name','desc','description']);
     if (!notes) return 'missing-text';
     s.warnings = warnings;
     s.notes = notes;
+    report(unused);
   } else {
-    const error = appendItem(s, obj, info);
+    const error = appendItem(s, obj, info,unused);
     if (error) return error;
   }
   if (t==='head' || !common.includes(t)) checkLabels(s,t!=='head',droppedChips);
@@ -601,7 +666,7 @@ function completeSlide(s) {
     }
   }
   if (!reason) {
-    const warning = ['truncated','late-art'].find(code=>s.warnings.includes(code));
+    const warning = ['truncated','unused-text','late-art'].find(code=>s.warnings.includes(code));
     if (warning) return {ok:false,soft:true,reason:warning};
   }
   return { ok: !reason, soft, reason };
@@ -633,7 +698,14 @@ function similarTitle(a,b) {
 
 // Forget warnings for a field replaced by a later head or notes line.
 function withoutField(warnings, name) {
-  const kept = warnings.filter(w=>!w.startsWith('truncated:'+name));
+  const replaced = name==='head.' || name==='notes.text';
+  const source = name.split('.')[0];
+  const kept = warnings.filter(w=>!w.startsWith('truncated:'+name) &&
+    !(replaced && w.startsWith('unused-text:'+source+'.')));
+  // After the report limit, an unrelated item may have only the general warning.
+  if (replaced && warnings.some(w=>w.startsWith('unused-text:'+source+'.')) &&
+      !kept.some(w=>w.startsWith('unused-text:')) && kept.includes('unused-text'))
+    kept.splice(kept.indexOf('unused-text'),1);
   return kept.some(w=>w.startsWith('truncated:')) ? kept : kept.filter(w=>w!=='truncated');
 }
 
@@ -814,6 +886,7 @@ function createAssembler(options, mode) {
   const initial = new Map();
   const droppedChips = new Set();
   const slides = [];
+  let reportedUnused = 0;
   let last = null;
   let expected = fixed;
   const deck = {
@@ -846,7 +919,7 @@ function createAssembler(options, mode) {
       deck.footer = string(obj.footer,LIMITS.footer,warnings,'deck.footer');
       deck.theme = forced ?? (THEME_IDS.includes(obj.theme) ? obj.theme : 'harbor');
       if (!topic) deck.topic = string(obj.topic,LIMITS.topic,warnings,'deck.topic') || title;
-      deck.lang = typeof obj.lang==='string' && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(obj.lang) ? obj.lang : 'ko';
+      deck.lang = typeof obj.lang==='string' && /^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$/i.test(obj.lang) ? obj.lang : 'ko';
       return { type: 'deck' };
     }
     if (t === 'end' && (source === 'outline' || (source === 'combined' && !last && obj.n == null))) {
@@ -877,6 +950,7 @@ function createAssembler(options, mode) {
       return { type: 'end', n };
     }
     const info = KIND_INFO[s.kind];
+    const diagnostics = unusedLine(reportedUnused);
     if (t === 'art') {
       if (!info.art) return skip('wrong-kind', n);
       if (s.art) return skip('too-many', n);
@@ -885,15 +959,19 @@ function createAssembler(options, mode) {
         // Keep the existing picture and do not reopen an ended slide.
         return { type: 'slide', n, part: 'art' };
       }
+      textFields(obj,t,s.warnings).report(diagnostics);
       const name = ART_NAMES.includes(obj.name) ? obj.name : 'emblem';
       const extras = Array.isArray(obj.extras) ? obj.extras.map(v => string(v, 64)).filter(Boolean).slice(0,2) : [];
       s.art = { name, icon: string(obj.icon, 64) || 'circle', extras };
     } else {
-      const error=acceptBody(s,obj,droppedChips);
+      const error=acceptBody(s,obj,droppedChips,diagnostics);
       if (error) return skip(error,n);
     }
     s.complete = false;
-    return { type: 'slide', n, part: common.includes(t) ? t : 'item' };
+    const {fields:unused,omitted:unusedOmitted} = diagnostics;
+    reportedUnused += unused.length;
+    return { type: 'slide', n, part: common.includes(t) ? t : 'item',
+      ...(unused.length && {unused}), ...(unusedOmitted && {unusedOmitted}) };
   }
   return {
     push,
@@ -944,17 +1022,22 @@ function createAssembler(options, mode) {
 }
 
 /** @param {string} text @param {{theme?:ThemeId,topic?:string}} [options]
- * @returns {{deck:DeckSpec,skipped:Array<{line:number,reason:string}>}} */
+ * @returns {{deck:DeckSpec,skipped:Array<{line:number,reason:string}>,unused:Array<{line:number,reason:'unused-text',detail:string}>,unusedOmitted?:number}} */
 export function parseDeckText(text, options = {}) {
   const assembler = createAssembler({ theme: options.theme, topic: options.topic }, 'file');
-  const skipped = [];
+  const skipped = [], unused = [];
+  let unusedOmitted = 0;
   const lines = typeof text === 'string' ? text.split(/\r?\n/) : [];
   if (lines.at(-1) === '') lines.pop();
   lines.forEach((line, i) => {
     const change = assembler.push(line, { source: 'combined' });
     if (change.type === 'skip') skipped.push({ line: i + 1, reason: change.reason });
+    if (change.type === 'slide') {
+      unusedOmitted += change.unusedOmitted ?? 0;
+      for (const detail of change.unused ?? []) unused.push({line:i+1,reason:'unused-text',detail});
+    }
   });
-  return { deck: assembler.finish(), skipped };
+  return { deck: assembler.finish(), skipped, unused, ...(unusedOmitted && {unusedOmitted}) };
 }
 
 /** @param {DeckSpec} deck @returns {string} */
@@ -964,7 +1047,7 @@ export function serializeDeck(deck) {
   for (const s of deck.slides) {
     lines.push({ t: 'slide', n: s.n, kind: s.kind, title: s.outlineTitle, tone: s.tone, brief: s.brief });
     if (!s.fallback && s.hasHead) lines.push({ t: 'head', title: s.title, sub: s.sub, items: s.plannedItems });
-    if (s.art) lines.push({ t: 'art', ...s.art });
+    if (s.art) lines.push({ t: 'art', name:s.art.name, icon:s.art.icon, extras:s.art.extras });
     lines.push(...s.items);
     if (s.notes && !s.fallback) lines.push({ t: 'notes', text: s.notes });
     if (s.complete) lines.push({ t: 'end' });

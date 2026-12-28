@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixture, sampleScene } from './fixtures.mjs';
+import { fixture, hostChange, sampleScene } from './fixtures.mjs';
 import { initialState, reduce } from '../../skills/ultra-ai-slide/ui/state.mjs';
 import { actionDelay, arrivalDuration, enqueue, frameAt, formatTime, sweepDelay } from '../../skills/ultra-ai-slide/ui/pacing.mjs';
 import { chooseGrid } from '../../skills/ultra-ai-slide/ui/geometry.mjs';
@@ -363,7 +363,9 @@ test('A14 | queued start preserves the click clock through readiness and connect
 });
 
 test('A14 | six engine error codes have a Korean cause and a concrete next action', () => {
-  const state = { ...through(fixture('normal'), 2100), engine: 'claude' };
+  const records = fixture('normal');
+  records[0].event.engine = 'claude';
+  const state = through(records, 2100);
   const cases = {
     limit: [/사용 한도/, /다른 엔진/],
     'not-logged-in': [/로그인/, /다시 로그인/],
@@ -536,4 +538,62 @@ test('A20 | using a revised result clears the offer and repeated use never bring
   assert.equal(acknowledged.result, active.result);
   assert.equal(acknowledged.frozen, active.frozen);
   assert.equal(reduce(acknowledged, { type: 'result.used' }, 8000), acknowledged);
+});
+
+test('A14 | a live host handoff preserves the current engine, reveal queue, clock and cursor targets', () => {
+  const events = fixture('normal');
+  events[0].event.engine = 'codex';
+  for (const now of [1150, 2220, 4520, 9010]) {
+    const active = through(events, now);
+    if (now === 2220) assert.ok(active.slides[0].slots.some(s => s.end > now));
+    const update = hostChange({
+      id: active.id, status: active.result ? 'done' : 'running', elapsedMs: now + 55, seq: active.seq,
+    });
+    const before = frameAt(active, now);
+    const changed = reduce(active, update, now);
+    assert.equal(changed.engine, 'host');
+    assert.equal(changed.runEngine, 'codex');
+    assert.equal(changed.notice, update.notice.message);
+    assert.equal(changed.slides, active.slides);
+    assert.equal(changed.seq, active.seq);
+    assert.equal(changed.start, active.start);
+    assert.equal(changed.join, active.join);
+    assert.equal(changed.result, active.result);
+    assert.deepEqual(frameAt(changed, now), before);
+    assert.deepEqual(cursorPlan(changed, before, boxes, [], now, false),
+      cursorPlan(active, before, boxes, [], now, false));
+    const repeated = reduce(changed, update, now + 10);
+    assert.deepEqual(repeated, changed);
+    const rest = through(events.filter(r => r.at > now), Infinity, repeated);
+    assert.equal(frameAt(rest, 9500).status, '10장 완성');
+    const finished = reduce(rest, { type: 'painted' }, 9500);
+    const home = reduce(finished, { type: 'new' }, 9600);
+    assert.equal(home.status, 'start');
+    assert.equal(home.engine, 'host');
+    const next = reduce(home, { ...events[1].event, runId: 'chat-run' }, 9700);
+    assert.equal(next.runEngine, 'host');
+    assert.equal(next.notice, update.notice.message);
+  }
+});
+
+test('A14 | a late host hello cannot lose an active Codex error or invalidate completed links', () => {
+  const events = fixture('normal', 3);
+  events[0].event.engine = 'codex';
+  const active = through(events, 2120);
+  const switched = reduce(active, hostChange(), 2200);
+  assert.equal(switched.status, 'building');
+  const failure = { type: 'run.error', runId: active.id, code: 'start-failed' };
+  assert.match(reduce(switched, failure, 2300).error, /Codex/);
+  const message = 'Codex에서 MCP 서버를 끌 수 없습니다. 채팅창에서 다시 요청해 주십시오.';
+  const error = reduce(switched, { ...failure, message }, 2300);
+  assert.equal(error.error, message);
+  assert.equal(reduce(error, { type: 'back' }, 2500).engine, 'host');
+  const done = reduce(through(events), { type: 'painted' }, 5900);
+  const changed = reduce(done, hostChange(), 9000);
+  assert.equal(changed.frozen, done.frozen);
+  assert.equal(changed.result, done.result);
+  assert.equal(changed.slides, done.slides);
+  assert.equal(changed.status, 'finished');
+  const disconnected = reduce(done, { type: 'reconnecting' }, 9200);
+  assert.equal(reduce(disconnected, hostChange(), 9500).status, 'error');
 });
