@@ -200,11 +200,12 @@ async function build(v, io, print, warn) {
     throw new Invalid('입력 파일을 읽을 수 없습니다. 경로와 읽기 권한을 확인하십시오.');
   }
   const { parseDeckText } = await import('../core/spec.mjs');
-  const { deck, skipped, unused } = parseDeckText(text, { theme: v.theme, topic: v.topic });
+  const { deck, skipped, unused, unusedOmitted } = parseDeckText(text, { theme: v.theme, topic: v.topic });
   for (const issue of skipped) warn(skippedLine(issue));
   for (const { line, detail } of unused) {
     warn(line + '번째 줄의 ' + JSON.stringify(detail) + ' 필드에 적은 글은 표시되지 않습니다.');
   }
+  if (unusedOmitted) warn('화면에 표시되지 않은 글 중 ' + unusedOmitted + '건은 경고 한도를 넘어 필드명을 생략했습니다.');
   if (!deck.slides.length) {
     warn('사용할 슬라이드가 없습니다. slide와 head 줄을 확인하십시오.');
     return 5;
@@ -228,7 +229,7 @@ async function build(v, io, print, warn) {
   }
   const fallbacks = fallbackNumbers(deck);
   if (fallbacks.length) warn(fallbacks.join(', ') + '장을 목차 제목으로 대체했습니다. 해당 장을 확인하십시오.');
-  print(html, { html, pptx, slides: deck.slides.length, skipped, issues, fallbacks });
+  print(html, { html, pptx, slides: deck.slides.length, skipped, issues, fallbacks, ...(unusedOmitted && { unusedOmitted }) });
   return 0;
 }
 

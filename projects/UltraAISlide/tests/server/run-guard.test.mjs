@@ -236,3 +236,48 @@ test('A10 · combined push reports node.desc once on each affected line',async t
   assert.equal(skipped,0);
   assert.deepEqual(issues,[8,9].map(line=>({line,reason:'unused-text',detail:'node.desc'})));
 });
+
+test('A10 A11 · push and build aggregate only parser omissions, once per command',async t=>{
+  const ctx=await setup(t);
+  for (const [slides,fields,omitted] of [[1,10,0],[1,12,6],[7,10,10],[7,12,52]]) {
+    // Each slide is a separate request. Three items per request, unique field names.
+    const chunks=[spec.replace('"count":1','"count":'+(slides+1))];
+    for(let n=2;n<=slides+1;n++) {
+      const items=['재단','바느질','다림질'].map((label,i)=>({
+        t:'node',label,...Object.fromEntries(Array.from({length:fields},(_,k)=>['extra'+i+'_'+k,'숨긴 값']))
+      }));
+      const title=n+'번 옷을 수선합니다';
+      chunks.push(ndjson({t:'slide',kind:'flow',n,title},{t:'head',title,items:3},...items,
+        {t:'notes',text:'옷감을 펼쳐 봅니다'},{t:'end'}));
+    }
+    for(const command of ['push','build']) {
+      const posts=ctx.posts.length;
+      const args=command==='push'?['push','-']:['build','-','--out',slides+'-'+fields+'.html'];
+      const result=await ctx.cli([...args,'--json'],'',0,{stdin:Readable.from(chunks)});
+      const data=JSON.parse(result.stdout.text);
+      assert.equal(Object.hasOwn(data,'unusedOmitted'),omitted>0);
+      if (omitted) assert.equal(data.unusedOmitted,omitted);
+      const summaries=result.stderr.text.split('\n').filter(s=>s.includes('생략'));
+      assert.equal(summaries.length,omitted?1:0);
+      if (omitted) assert.match(summaries[0],new RegExp('\\b'+omitted+'건'));
+      assert.doesNotMatch(result.stderr.text+result.stdout.text,/숨긴 값/);
+      if(command==='push') {
+        assert.ok(ctx.posts.length-posts>=chunks.length+2);
+        assert.equal(data.skipped,0);
+        assert.equal(data.accepted,5+7*slides);
+        assert.equal(data.issues.length,20);
+        assert.equal(result.stderr.text.trim(),summaries.join(''));
+      } else {
+        assert.deepEqual(data.skipped,[]);
+        assert.equal(data.issues.filter(i=>i.code==='unused-text').length,3*slides*fields-omitted);
+      }
+    }
+  }
+  const run=ctx.start(3);
+  const extras=Object.fromEntries(Array.from({length:11},(_,i)=>['field'+i,'값']));
+  const input=ndjson({t:'head',title:'실을 고릅니다',items:1},{t:'chip',text:'색 고르기',...extras},
+    {t:'notes',text:'실을 옷에 대 봅니다'},{t:'end'});
+  const plain=await ctx.cli(['push','--slide','3','--run',run.id,'-'],input);
+  assert.equal(plain.stdout.text,'accepted 4, skipped 0, runId '+run.id+'\n');
+  assert.equal(plain.stderr.text.split('\n').filter(s=>s.includes('1건') && s.includes('생략')).length,1);
+});

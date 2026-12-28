@@ -30,6 +30,7 @@ export function createDeckAssembler(options = {}, mode = 'live') {
   const slides = [];
   const find = n => slides.find(s => s.n === n);
   let last;
+  let reported = 0;
   const state = { title:options.topic || '', topic:options.topic || '', theme:options.theme || 'harbor',
     count: options.count || 10, footer:'', slides };
   function reset(n) {
@@ -69,16 +70,20 @@ export function createDeckAssembler(options = {}, mode = 'live') {
     }
     else {
       if (t === 'chip' && row.text?.length > 16) s.warnings.push('truncated', 'truncated:chip.text');
-      const unused=itemFields(row);
+      const extra=itemFields(row);
+      const unused=extra.slice(0,Math.min(10,200-reported));
+      const unusedOmitted=extra.length-unused.length;
+      reported+=unused.length;
+      if (extra.length && !s.warnings.includes('unused-text')) s.warnings.push('unused-text');
       for (const key of unused) {
         const field='unused-text:'+t+'.'+key;
-        if (!s.warnings.includes('unused-text')) s.warnings.push('unused-text');
         if (!s.warnings.includes(field)) s.warnings.push(field);
-        delete row[key];
       }
+      for (const key of extra) delete row[key];
       if (t==='chip') row.desc ??= '';
       s.items.push(row);
-      return {type:'slide', n, part:'item', ...(unused.length && {unused:unused.map(k=>t+'.'+k)})};
+      return {type:'slide', n, part:'item', ...(unused.length && {unused:unused.map(k=>t+'.'+k)}),
+        ...(unusedOmitted && {unusedOmitted})};
     }
     return { type:'slide', n, part:t };
   }
@@ -115,12 +120,14 @@ export function createDeckAssembler(options = {}, mode = 'live') {
 export function parseDeckText(text, options) {
   const a = createDeckAssembler(options, 'file');
   const skipped = [], unused = [];
+  let unusedOmitted=0;
   text.trimEnd().split('\n').forEach((row,i) => {
     const ch = a.push(row,{ source:'combined' });
     if (ch.reason) skipped.push({ line:i+1,reason:ch.reason });
+    unusedOmitted+=ch.unusedOmitted??0;
     for (const detail of ch.unused ?? []) unused.push({line:i+1,reason:'unused-text',detail});
   });
-  return { deck:a.deck().slides.length ? a.finish() : a.deck(), skipped, unused };
+  return { deck:a.deck().slides.length ? a.finish() : a.deck(), skipped, unused, ...(unusedOmitted && {unusedOmitted}) };
 }
 export function serializeDeck(deck) {
   const lines = [{ t:'deck', title:deck.title, count:deck.count, theme:deck.theme }];

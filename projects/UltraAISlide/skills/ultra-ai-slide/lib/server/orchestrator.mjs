@@ -13,7 +13,7 @@ const leaseMs = 60000;
 
 /** @typedef {import('../core/types.mjs').DeckSpec} DeckSpec */
 /** @typedef {import('./engines/common.mjs').Engine} Engine */
-/** @typedef {{ok:true,accepted:number,skipped:Array<{line:number,reason:string}>,unused:Array<{line:number,reason:'unused-text',detail:string}>}|{ok:false,code:'no-outline'|'slide-busy'|'unknown-slide'|'not-host'|'too-large'}} PushResult */
+/** @typedef {{ok:true,accepted:number,skipped:Array<{line:number,reason:string}>,unused:Array<{line:number,reason:'unused-text',detail:string}>,unusedOmitted?:number}|{ok:false,code:'no-outline'|'slide-busy'|'unknown-slide'|'not-host'|'too-large'}} PushResult */
 /**
  * @typedef {Object} Run
  * @property {string} id
@@ -546,6 +546,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
       result.accepted++;
       if (change.type === 'outline') announce(change.n);
       if (change.type === 'slide') {
+        if (change.unusedOmitted) result.unusedOmitted = (result.unusedOmitted ?? 0) + change.unusedOmitted;
         for (const detail of change.unused ?? []) {
           result.unused.push({ line: i + 1, reason: 'unused-text', detail });
         }

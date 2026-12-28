@@ -207,6 +207,7 @@ export async function pushLines(options) {
     let lineOffset = 0;
     let accepted = 0;
     let skipped = 0;
+    let unusedOmitted = 0;
     async function retry() {
       if (now() + 500 > until) throw refused('no-outline');
       await (options.sleep ?? wait)(500);
@@ -227,6 +228,8 @@ export async function pushLines(options) {
           const result = await client.post('/api/runs/' + runId + '/lines?' + query, text, writer);
           accepted += result.accepted;
           skipped += result.skipped.length;
+          // The 20-entry CLI preview is separate from the parser's reporting limits.
+          unusedOmitted += result.unusedOmitted ?? 0;
           // Both lists are in request order. Preserve field order within a line,
           // even when an accepted line has several unused fields.
           const room = 20 - issues.length;
@@ -267,8 +270,9 @@ export async function pushLines(options) {
         options.stderr.write(message + '\n');
       }
     }
+    if (unusedOmitted) options.stderr.write('화면에 표시되지 않은 글 중 ' + unusedOmitted + '건은 경고 한도를 넘어 필드명을 생략했습니다.\n');
     print(options, 'accepted ' + accepted + ', skipped ' + skipped + (runId ? ', runId ' + runId : ''),
-      { runId: runId ?? null, accepted, skipped, issues });
+      { runId: runId ?? null, accepted, skipped, issues, ...(unusedOmitted && { unusedOmitted }) });
     return 0;
   } catch (error) {
     return clientFailure(error, options.stderr);

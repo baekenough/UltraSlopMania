@@ -29,7 +29,7 @@ Paths are relative to the repository root.
 The harness is not a product, and it is not a set of instructions for helping a visitor.
 `CLAUDE.md` does apply when you develop inside this repository.
 
-**Warning:** a coding agent such as Claude Code that is opened at the repository root loads the owner's development settings from `.claude/`, and some of its agents ask for permission bypass.
+**Warning:** a coding agent such as Claude Code that is opened at the repository root loads the owner's development settings from `.claude/`, and all 49 agent definitions in `.claude/agents/` ask for permission bypass.
 Do not adopt permission settings from this repository; ask your user.
 A user who only wants to use a project should install the skill and open their own folder.
 A user who wants to work on the code should look through `.claude/` first.
@@ -59,7 +59,7 @@ Not verified or not available:
 - Visuals (last round, five decks, one AI reviewer, a Claude agent): typography 4.0 (4.0), colour 4.3 (4.0) and variety 4.2 (4.0) met; composition 4.0 (4.5) and illustration 3.9 (4.0) missed. Some pictures and the alignment changed afterwards and were not scored again.
 - Texts (average of two AI readers, Claude and Codex, who did not know which engine wrote a deck; eight decks): about 3.6 to 3.7 (4.5), missed. The prompts changed afterwards.
 - Time (5 runs per engine, 10 slides, topic "신입사원 첫날"): Codex median 8.2 s, worst 9.1 s; Claude median 11.1 s, worst 12.0 s. Claude's first text took 2.9 s against a limit of 2.5 s, missed. Measured before the last changes.
-- After the finish the engine reads the deck once more and may replace up to four slides (Codex about 12 to 15 s, Claude about 13 to 30 s). A file downloaded before that is the first version.
+- After the finish the engine reads the deck once more and may replace up to four slides. Single runs on 2026-12-28 took Codex 12 to 15 s and Claude 13 to 30 s more (up to 40 s in earlier runs); the limit is 60 s. A file downloaded before that is the first version.
 - Not tested: inside the Claude and Codex desktop apps, Windows, PowerPoint and Keynote.
 - There is no release.
 - The project README lists further limits. Pass on the ones that matter to your user.
