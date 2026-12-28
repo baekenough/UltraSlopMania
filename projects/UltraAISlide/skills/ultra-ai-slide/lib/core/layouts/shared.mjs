@@ -114,7 +114,7 @@ export class Canvas {
 
 // Keep every possible backdrop safe for the three foreground colours. This
 // also holds when a long heading reaches the edge of a clipped shape.
-function wash(p,tone,strength) {
+export function wash(p,tone,strength) {
   const rgb = hex => hex.slice(1).match(/../g).map(channel=>parseInt(channel,16));
   const light = channels => channels.map(v=>v/255)
     .map(v=>v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4)
@@ -128,7 +128,7 @@ function wash(p,tone,strength) {
     // Scale all three dark channels together to keep the paper's hue.
     const shade = start.map((v,j)=>Math.round(tone==='dark' ? v*(1+strength) : v+(end[j]-v)*strength));
     const luminance = light(shade);
-    if (foregrounds.every((fg,j)=>Math.max(fg/luminance,luminance/fg)>=(j===2 ? 3 : 4.5))) {
+    if (foregrounds.every(fg=>Math.max(fg/luminance,luminance/fg)>=4.5)) {
       return '#'+shade.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
     }
     strength*=0.75;
@@ -154,7 +154,7 @@ const cuts = {
     ['M',924,0,'L',1280,0,'L',1280,360,'Z'],
     ['M',1050,0,'L',1280,0,'L',1280,230,'Z']
   ],
-  steps: [['M',1280,92,'L',1280,720,'L',659,720,'L',659,566,'L',865,566,'L',865,338,'L',1076,338,'L',1076,92,'Z']],
+  steps: [['M',1280,54,'C',1037,167,1154,552,565,720,'L',1280,720,'Z']],
   timeline: [['M',0,720,'L',0,405,'C',341,650,787,702,1280,461,'L',1280,720,'Z']],
   checklist: [['M',1128,0,'L',1280,0,'L',1280,720,'L',592,720,'Z']],
   closing: [
@@ -166,11 +166,15 @@ const cuts = {
 function backdrop(c,slide) {
   c.group('bg',0,'none');
   const factor = {light:0.056,tint:0.38,dark:0.21,accent:0.105}[slide.tone];
+  // The centred cover draws a full-width band based on its heading height.
+  if (slide.kind==='cover' && slide.variant%3===2) return;
+  const mirror = slide.kind==='cover' ? slide.variant%3===1 :
+    slide.kind==='statement' ? slide.variant%2===0 : slide.variant%2;
   cuts[slide.kind].forEach((path,i)=>{
     let x=true;
     const data = path.map(v=>{
       if (typeof v!=='number') return v;
-      const out = x && slide.variant%2 ? 1280-v : v;
+      const out = x && mirror ? 1280-v : v;
       x = !x;
       return out;
     });
@@ -214,9 +218,9 @@ export function putHead(c, fit, x, y, w, align = 'left') {
   return y + fit.height;
 }
 
-export function standardHead(c, slide, align = 'left') {
+export function standardHead(c, slide, align = 'left', open = false) {
   const fit = headFit(c, slide, width);
-  return Math.max(204, putHead(c, fit, margin, 88, width, align) + 28);
+  return Math.max(open && !slide.sub ? 178 : 204, putHead(c, fit, margin, 88, width, align) + 28);
 }
 
 export function count(c, slide) {
@@ -250,8 +254,8 @@ function rowText(fit, size, fill, anchor) {
 }
 
 export function rowType(c,items,w,row,n,options={}) {
-  const title = { size:n<=3 ? 46 : n===4 ? 38 : 32, weight:800, leading:1.15, lines:2, ...options };
-  const desc = { size:n<=3 ? 34 : n===4 ? 29 : 25, leading:1.18,lines:2,...options,phrase:false };
+  const title = { size:n<=3 ? 46 : n===4 ? 42 : 32, weight:800, leading:1.15, lines:2, ...options };
+  const desc = { size:n<=3 ? 34 : n===4 ? 28 : 25, leading:1.18,lines:2,...options,phrase:false };
   // Allow four units for the card inset and ten for visible padding on
   // both edges. Credit only the outer leading of the smallest legal type.
   function fitRow(item, compact) {
@@ -263,7 +267,10 @@ export function rowType(c,items,w,row,n,options={}) {
     const spare = room-minTitle-minDesc*(compact ? 2 : 1);
     if (compact && spare<0) return null;
     const gap = Math.min(16,Math.max(3,Math.floor((row-62)*0.17)),Math.max(0,spare));
-    const height = minTitle+Math.max(0,spare-gap)/(compact ? 1 : 2);
+    // Give a four-row heading the larger share of the spare height.
+    // Keep enough for a whole detail line and retry compactly if it wraps.
+    const share = compact ? 1 : n===4 ? 0.68 : 0.5;
+    const height = minTitle+Math.max(0,spare-gap)*share;
     let head = c.fit(item.title,w,height,a);
     const expanded = a.phrase && head.truncated ?
       Math.max(height,room-(item.desc ? gap+minDesc : 0)) : height;
@@ -273,7 +280,8 @@ export function rowType(c,items,w,row,n,options={}) {
       if (!tight.truncated) head = tight;
     }
     const detailH = Math.max(minDesc,room-gap-head.height);
-    const body = c.fit(item.desc,w,detailH,{...b,size:Math.min(head.size,b.size)});
+    const size = n===4 ? Math.max(20,Math.floor(head.size*0.74)) : head.size;
+    const body = c.fit(item.desc,w,detailH,{...b,size:Math.min(size,b.size)});
     return {head,body,offset:head.height+gap};
   }
   const rows = items.map(item=>{

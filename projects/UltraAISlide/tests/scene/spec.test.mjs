@@ -76,8 +76,8 @@ test('outline adjacency, explicit tone override, variants, source scope, locks a
   assert.deepEqual(deck.slides.map(s=>s.kind),['cover','steps','compare','statement','steps','statement']);
   assert.deepEqual(deck.slides.map(s=>s.tone),['dark','dark','accent','light','tint','accent']);
   assert.deepEqual(a.slide(4).warnings,['kind-changed']);
-  assert.equal(a.slide(5).variant,1);
-  assert.equal(a.slide(6).variant,1);
+  assert.equal(a.slide(5).variant,1-a.slide(2).variant);
+  assert.equal(a.slide(6).variant,1-a.slide(4).variant);
   assert.deepEqual(send(a,{t:'end'},'outline'),{type:'end',n:null});
   deck.slides[0].title='다른 제목';
   a.slide(1).warnings.push('x');
@@ -622,7 +622,8 @@ function actionSlide(kind,t,key,phrase,n,variant) {
   const status=a.complete(index);
   const slide=a.slide(index);
   const final=layout(slide,getTheme());
-  assert.equal(slide.variant,variant);
+  assert.ok([0,1].includes(a.slide(2).variant));
+  assert.equal(slide.variant,(a.slide(2).variant+variant)%2);
   const visible=scene=>{
     assert.deepEqual(validateScene(scene),[]);
     const el=scene.elements.find(el=>el.id==='item-1.'+key);
@@ -696,7 +697,8 @@ test('A3 — an unannounced chip cannot displace a previously displayed whole ac
 
 test('A2 — tighter leading can preserve a two-line title and its detail in a five-step row', () => {
   const phrase='비밀번호 보안 규정을 미리 확인하고 관리자에게 계정 정보를 전달한 다음 브라우저 창을 닫고 '+action;
-  const {status,shown,final}=actionSlide('steps','step','title',phrase,5,0);
+  const cases=[0,1].map(i=>actionSlide('steps','step','title',phrase,5,i));
+  const {status,shown,final}=cases.find(({slide})=>slide.variant%2===0);
   assert.ok(status.ok);
   assert.deepEqual(shown,[phrase,phrase]);
   assert.deepEqual(final.issues,[]);
@@ -840,5 +842,25 @@ test('A2 — ignore a per-unit 1 while retaining real quantities and all other f
   for (const headline of ['1인당 71,000원','1개월간 55,000원','2명당 72,000원','11인당 72,000원',
     '2개월간 72,000원','1원 차이','1달러 차이','1만 원 차이','1% 변동','1명 추가','1건 처리','수량은 1입니다']) {
     assert.equal(calculation(headline,terms).reason,'headline-mismatch',headline);
+  }
+});
+
+test('A2 — only whole language tags reach a deck or its rendered metadata',()=>{
+  for (const [good,values] of [
+    [true,['ko','en-US','zh-Hant-TW','KOR','es-419','abc-Abcdefgh-12345678']],
+    [false,['//','http://x','',null,[],['ko'],true,13,undefined,' ko','ko ','ko_KR','<b>ko</b>','en" onclick="x','**ko**','en--US','ko-','x','en-x','abcd','en-abcdefghi','en-abcdefgh-12345678//']]
+  ]) for (const lang of values) {
+    const a=createDeckAssembler();
+    assert.equal(send(a,{t:'deck',title:'언어',lang}).type,'deck');
+    const expected=good ? lang : 'ko';
+    assert.equal(a.deck().lang,expected);
+    send(a,{t:'slide',n:1,title:'발표'});
+    send(a,{t:'head',title:'발표'});
+    const saved=serializeDeck(a.finish());
+    assert.equal(JSON.parse(saved.split('\n')[0]).lang,expected);
+    const result=parseDeckText(saved);
+    assert.deepEqual(result.skipped,[]);
+    assert.equal(result.deck.lang,expected);
+    assert.equal(layoutDeck(result.deck).lang,expected);
   }
 });

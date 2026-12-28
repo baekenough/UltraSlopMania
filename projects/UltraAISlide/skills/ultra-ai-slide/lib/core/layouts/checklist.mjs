@@ -4,7 +4,10 @@ import { bottom, count, end, headFit, margin, putHead, rowType, standardHead, vi
 export function checklist(c,slide) {
   const items = visible(c,slide);
   const n = count(c,slide);
-  const sideHead = headFit(c,slide,294,58,392,6,135);
+  // Avoid a tall stack of one-word lines when the heading can balance
+  // across four lines with a small reduction in size.
+  const short = headFit(c,slide,294,58,392,4,135);
+  const sideHead = short.truncated ? headFit(c,slide,294,58,392,6,135) : short;
   const alternate = slide.variant%2;
   const split = alternate && !sideHead.truncated;
   const top = split ? 86 : standardHead(c,slide);

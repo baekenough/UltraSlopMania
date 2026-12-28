@@ -31,11 +31,11 @@ The beginning of an outline for 10 slides. A real outline has all 10 `slide` lin
 {"t":"slide","n":3,"kind":"equation","title":"질문 12개, 모아서 물으면 24분입니다","brief":"12개 × 2분 = 24분, 2분은 가정"}
 ```
 
-- `deck` comes first. `theme`, `footer` and `count` are optional. Title, footer and theme are fixed with the first `slide` line.
+- `deck` comes first. `theme`, `footer`, `count` and `lang` are optional. `lang` is the language tag of the deck, such as `ko` or `en-US`; anything else becomes `ko`. Title, footer and theme are fixed with the first `slide` line.
 - `count` must be the number of `slide` lines. Missing slides are filled in with plain ones.
 - `slide` needs `n` and a `title` of at most 30 characters. Give `kind` as well. `tone` is optional. `brief` passes the figures and assumptions of this slide on to its writer, only when it needs them. It is never shown.
 - Slide 1 is `cover`. The last slide is normally `closing`.
-- Never use the same kind twice in a row. A deck of 10 uses at least 8 kinds.
+- Never use the same kind twice in a row. A deck of 10 uses at least 8 kinds. Exception: a speech of thanks has no `dialog` and no `checklist`, and may use fewer kinds.
 
 ## 3. Lines of a slide
 
@@ -84,7 +84,7 @@ Items above the maximum are skipped. One example line per item type:
 {"t":"chip","icon":"list","text":"맡은 일 적기"}
 ```
 
-- `accent: true` is possible on `node`, `term`, `side` and `moment`. Use it once per slide, on the item that matters.
+- `accent: true` is possible on `node`, `term`, `side` and `moment`. Use it once per slide, on the item that matters. In `compare` only one side can have it; if both ask for it, the first one keeps it.
 - `say.side` is `left` or `right`. One speaker keeps one side.
 - `side.mark` is `check`, `x` or `dot`. Send a `side` line before its points.
 - `term.op` is the sign in front of this term: `+ − × ÷ = ≈ →`. The first term has none.
@@ -130,7 +130,7 @@ A line may have at most 8,192 bytes.
 
 **Tone** is the background of a slide: `dark`, `accent`, `light` or `tint`. Every kind has a suitable default, which is varied automatically when the previous slide has the same tone. A tone you set is kept, except for the third equal one in a row. Set it only for a reason.
 
-**Picture** (`art.name`): `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`. `icon` is the subject inside the picture, `extras` are up to 2 small related icons. Together they should fit only this topic.
+**Picture** (`art.name`): `emblem`, `people`, `desk`, `document`, `phone`, `storefront`, `board`, `path`, `balance`, `clock`, `stack`, `calendar`. `icon` is the subject inside the picture, `extras` are up to 2 small related icons. Together they should fit only this topic. Use each name only once in a deck as long as there are unused ones.
 
 **Icons**: Lucide names. An unknown name becomes a plain circle. A safe selection:
 
@@ -148,8 +148,8 @@ Avoid pictures that stand for any idea at all: rocket, light bulb, target, hands
 ## 7. Writing rules
 
 **Truth**
-- Never invent figures, names, quotations, customers, sources or memories, and above all no quotations of real people. The speakers of a `dialog` are roles such as "담당자", not named persons, and its `sub` says that it is an example. Use only what the user supplied or the topic says.
-- In a personal speech, state no family fact, memory or feeling of others that the topic does not give. Say it as a wish, an offer or a question instead.
+- Never invent figures, names, quotations, customers, sources or memories, and above all no quotations of real people. The speakers of a `dialog` are roles such as "담당자", not named persons, and its `sub` names the example situation; no other kind does that. Use only what the user supplied or the topic says.
+- In a personal speech, state no family fact, memory or feeling of others that the topic does not give. Say it as a wish, an offer or a question instead. `sub` is never a stage direction there.
 - An assumed figure is allowed only if the slide itself says that it is an assumption, for example in `sub`: "질문 하나에 2분이 걸린다고 가정했습니다". Name an assumption or a condition once, at its first use, not on every slide.
 - Missing data is neither invented nor asked for, and there is no placeholder such as "○○%" or "(입력 필요)". The slide shows what to compare or to check instead: "지난달과 이번 달의 정산 시간을 비교합니다". It does not put the question to the audience. The agent names the gap in the chat, not in the deck.
 - Numbers in headline, sub, items and notes of a slide are equal, and figures keep the same basis in the whole deck: month number or months elapsed, compared with the target or with last year, revenue or profit. Company, business and contact are the same on all slides. Use `equation` only if the topic has numbers or a clearly marked assumption helps.
@@ -281,7 +281,7 @@ A bad line never stops the deck. It is skipped. With `--json`, `build` lists lin
 - Is the result of every calculation right, and is each number of the headline the `value` of a term?
 - Is the number of `slide` lines the same as `count`?
 - Does each slide have `notes` and `end`?
-- Is no kind used twice in a row, and no headline used twice?
+- Is no kind used twice in a row, and no headline or picture name used twice?
 - Does every note add something to the slide, in one or two sentences that can be read aloud as they are, one per line and without periods?
 - Does every `sub` say something new, and is every assumption named only once?
 - Can a word be deleted without losing a fact, a condition or a contrast? Then delete it.

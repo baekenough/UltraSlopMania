@@ -1,1 +1,2 @@
-export const ART_NAMES = ['emblem', 'desk', 'stack'];
+export const ART_NAMES = ['emblem', 'people', 'desk', 'document', 'phone', 'storefront',
+  'board', 'path', 'balance', 'clock', 'stack', 'calendar'];

@@ -8,7 +8,7 @@ import { locateBinary } from './locate.mjs';
 /** @typedef {{stage:'outline'|'slide'|'edit', topic:string, count:number, n?:number, writer?:boolean, kind?:import('../../core/types.mjs').Kind}} GenerateMeta */
 /** @typedef {{system:string,prompt:string,onText:(delta:string)=>void,signal:AbortSignal,meta?:GenerateMeta}} GenerateOptions */
 /** @typedef {{name:'claude'|'codex'|'host'|'mock',modelOverride?:string,afterRun?:()=>void,start:(options?:{warm?:Array<{system:string,count:number}>})=>Promise<void>,generate:(options:GenerateOptions)=>Promise<{text:string}>,stop:()=>Promise<void>}} Engine */
-/** @typedef {{env:Record<string,string|undefined>,spawn?:Function,mockSpeed?:number,securityCheck?:(name:string,status:'ok'|'warn',message:string)=>void}} Context */
+/** @typedef {{env:Record<string,string|undefined>,spawn?:Function,mockSpeed?:number,securityCheck?:(name:string,status:'ok'|'warn'|'fail',message:string)=>void}} Context */
 const messages = {
   'not-found': '실행 파일을 찾지 못했습니다. 설치 경로를 확인하십시오.',
   'not-logged-in': '로그인되어 있지 않습니다. 앱에서 로그인한 뒤 다시 실행하십시오.',
@@ -135,6 +135,8 @@ function track(child) {
 // Pass the desktop's discovery paths, never relay server tokens or parent session markers.
 function paths(env, name) {
   const result = {};
+  // File mentions in user-supplied text must stay text, even without tool calls.
+  if (name === 'claude') result.CLAUDE_CODE_DISABLE_ATTACHMENTS = '1';
   const keys = ['HOME', 'USER', 'LOGNAME', 'PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'NODE_EXTRA_CA_CERTS',
     name === 'codex' ? 'CODEX_HOME' : 'CLAUDE_CONFIG_DIR'];
   for (const key of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY']) keys.push(key, key.toLowerCase());

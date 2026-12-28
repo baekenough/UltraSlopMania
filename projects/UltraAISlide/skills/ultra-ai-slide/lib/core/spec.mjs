@@ -221,7 +221,19 @@ const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const nextTone = tone => TONES[(TONES.indexOf(tone) + 1) % TONES.length];
 const countKind = (slides, kind) => slides.filter(s => s.kind === kind).length;
 
-function outline(n, obj, previous, source) {
+// The accepted deck title is available before the first body line and is
+// saved verbatim. Salt the other kinds independently; a following statement
+// faces the opening illustration and uses its other drawing.
+function variantFor(title, kind, previous) {
+  let hash = 2166136261;
+  for (const ch of title) hash = Math.imul(hash ^ ch.codePointAt(0),16777619);
+  const cover = ((hash ^ (hash >>> 16)) >>> 3)%3;
+  for (const ch of kind) hash = Math.imul(hash ^ ch.codePointAt(0),16777619);
+  const seed = kind==='cover' ? cover : kind==='statement' ? 1-cover%2 : hash >>> 31;
+  return (seed + countKind(previous,kind)) % (kind==='cover' ? 3 : 2);
+}
+
+function outline(n, obj, previous, source, deckTitle) {
   let kind = n === 1 ? 'cover' : KINDS.includes(obj.kind) ? obj.kind : 'statement';
   const warnings = [];
   const last = previous.at(-1);
@@ -235,7 +247,7 @@ function outline(n, obj, previous, source) {
   if (last?.tone === tone && (!explicit || previous.at(-2)?.tone === tone)) tone = nextTone(tone);
   const title = field(obj, 'title', LIMITS.title,warnings,'slide.title');
   return {
-    n, kind, variant: countKind(previous, kind), tone, outlineTitle: title,
+    n, kind, variant: variantFor(deckTitle || cleanText(title,'deck.title'),kind,previous), tone, outlineTitle: title,
     brief: string(obj.brief,LIMITS.brief,warnings,'slide.brief'), title, sub: '', plannedItems: info.defaultItems,
     items: [], art: null, notes: '', hasHead: false, complete: false, fallback: false, warnings
   };
@@ -288,7 +300,9 @@ function appendItem(s, obj, info) {
     return 'too-many';
   }
   const icon = string(obj.icon, 64) || 'circle';
-  const accent = obj.accent === undefined && t === 'side' ? side === 'right' : obj.accent === true;
+  // A later side must never recolour a panel already on screen.
+  const accent = t==='side' ? !same.some(i=>i.accent) &&
+    (obj.accent===undefined ? side==='right' : obj.accent===true) : obj.accent===true;
   const warnings = s.warnings;
   const read = (key,cap) => field(obj,key,cap,warnings,t+'.'+key);
   const description = () => string(obj.desc,LIMITS.desc,warnings,t+'.desc') ||
@@ -765,9 +779,9 @@ export function reviseSlide(deck,n,lines) {
   return {ok:true,slide};
 }
 
-function replacement(s, previous) {
+function replacement(s, previous, deckTitle) {
   const kind = ['cover','closing'].includes(s.kind) ? s.kind : 'statement';
-  return { ...s, kind, variant: countKind(previous, kind), plannedItems: KIND_INFO[kind].defaultItems,
+  return { ...s, kind, variant: variantFor(deckTitle,kind,previous), plannedItems: KIND_INFO[kind].defaultItems,
     title: s.outlineTitle, sub: '', items: [], art: null, notes: cleanText(s.outlineTitle,'notes.text'),
     hasHead: false, complete: true, fallback: true };
 }
@@ -832,7 +846,7 @@ function createAssembler(options, mode) {
       deck.footer = string(obj.footer,LIMITS.footer,warnings,'deck.footer');
       deck.theme = forced ?? (THEME_IDS.includes(obj.theme) ? obj.theme : 'harbor');
       if (!topic) deck.topic = string(obj.topic,LIMITS.topic,warnings,'deck.topic') || title;
-      deck.lang = string(obj.lang, 16) || 'ko';
+      deck.lang = typeof obj.lang==='string' && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(obj.lang) ? obj.lang : 'ko';
       return { type: 'deck' };
     }
     if (t === 'end' && (source === 'outline' || (source === 'combined' && !last && obj.n == null))) {
@@ -845,7 +859,7 @@ function createAssembler(options, mode) {
     const s = find(n);
     if (t === 'slide') {
       if (s || (expected != null && n > deck.count)) return skip('too-many', n);
-      const slide = outline(n, obj, earlier(n), source);
+      const slide = outline(n, obj, earlier(n), source, deck.title);
       if (!slide.title) return skip('missing-text', n);
       if (n===1) slide.warnings = [...new Set([...slide.warnings,...deckWarnings])];
       deck.title ||= cleanText(slide.title,'deck.title');
@@ -890,8 +904,8 @@ function createAssembler(options, mode) {
     },
     fallback(n) {
       droppedChips.delete(n);
-      const base = initial.get(n) ?? outline(n, {title: deck.title}, earlier(n), 'combined');
-      const slide = replacement(base, earlier(n));
+      const base = initial.get(n) ?? outline(n, {title: deck.title}, earlier(n), 'combined', deck.title);
+      const slide = replacement(base, earlier(n), deck.title);
       if (find(n)) Object.assign(find(n), slide);
       else {
         slides.push(slide);
@@ -909,19 +923,19 @@ function createAssembler(options, mode) {
         slide.n = done.length + 1;
         if (slide.n === 1 && slide.kind !== 'cover') slide.kind = 'cover';
         const status = completeSlide(slide);
-        const final = status.ok || status.soft ? slide : replacement(slide, done);
+        const final = status.ok || status.soft ? slide : replacement(slide, done, deck.title);
         if (final.kind === 'cover') {
           final.items = [];
           final.plannedItems = 0;
         }
-        final.variant = countKind(done, final.kind);
+        final.variant = variantFor(deck.title,final.kind,done);
         done.push(final);
       }
       if (done.length && !truncate && expected != null) {
         while (done.length < deck.count) {
           const n = done.length + 1;
           const kind = n === deck.count ? 'closing' : 'statement';
-          done.push(replacement(outline(n, {kind, title: deck.title}, done, 'combined'), done));
+          done.push(replacement(outline(n, {kind, title: deck.title}, done, 'combined', deck.title), done, deck.title));
         }
       }
       return withIssues({ ...result, count: done.length, slides: done });

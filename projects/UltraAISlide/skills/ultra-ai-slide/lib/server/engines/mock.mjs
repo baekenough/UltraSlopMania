@@ -89,7 +89,7 @@ function selection(count) {
   return [...slides.slice(0, count - 1), slides.at(-1)];
 }
 
-function content({ stage, n, count }) {
+function content({ stage, n, count, kind: requested }) {
   if (stage === 'edit') return [
     { t:'fix', n:1, why:'unclear' },
     { t:'head', title:'*젖은 우산*은 반납대에 따로 둡니다', sub:'퇴근길에는 대여대에서 마른 우산을 빌립니다', items:0 },
@@ -102,6 +102,14 @@ function content({ stage, n, count }) {
     ...set.map(([kind, title], index) => ({ t: 'slide', n: index + 1, kind, title: title.replaceAll('*', '') }))
   ];
   const [kind, title, sub, items, text] = set[n - 1];
+  // The outline can redirect the demo's dialogs and checklists to steps.
+  if (requested === 'steps' && kind !== requested) {
+    const steps = kind === 'checklist' ? items.map(item => ({ ...item, t:'step' }))
+      : title.includes('수리함') ? cards('step', ['수리함', '휘어진 우산을 따로 둡니다', 'wrench'],
+        ['번호표', '뒷면에 고장 난 곳을 적습니다', 'pencil'])
+      : cards('step', ['손잡이', '공용 표시를 찾습니다', 'eye'], ['번호', '대여대의 번호표와 맞춰 봅니다', 'check']);
+    return [{t:'head',title,items:steps.length}, ...steps, {t:'notes',text}];
+  }
   const size = kind === 'compare' ? 2 : items.filter(item => item.t !== 'art').length;
   return [{ t: 'head', title, sub, items: size }, ...items, { t: 'notes', text }];
 }

@@ -2,7 +2,7 @@ import { EngineError, aborted, binary, failureCode, jsonLine, launch } from './c
 
 const textItem = item => ['userMessage', 'agentMessage', 'reasoning'].includes(item?.type);
 const hasTool = turn => Array.isArray(turn?.items) && turn.items.some(item => !textItem(item));
-const mcpWarning = 'Codex의 MCP 비활성화를 확인하지 못했습니다. 도구 사용을 감지하면 이후 출력을 폐기하지만 연결은 생길 수 있습니다. 격리가 필요하면 호스트 모드를 사용하십시오.';
+const mcpFailure = 'Codex의 MCP 서버 차단을 확인할 수 없어 생성을 중단했습니다. Codex CLI를 업데이트하거나 호스트 모드(--engine host)로 실행하십시오.';
 
 function extraArgs(env) {
   const args = jsonLine(env.UAS_CODEX_ARGS || '[]');
@@ -25,6 +25,7 @@ export function createCodexEngine(context) {
   let starting;
   let warm = [];
   let mcpConfig;
+  let isolationError;
   let disable = ['shell_snapshot', 'plugins', 'apps', 'shell_tool', 'unified_exec'];
   let disableSearch = true;
   let model = env.UAS_CODEX_MODEL || undefined;
@@ -158,7 +159,18 @@ export function createCodexEngine(context) {
     }
     return null;
   }
+  function rejectIsolation() {
+    if (!isolationError) {
+      isolationError = new EngineError('start-failed', mcpFailure);
+      // Also retire the process on a failed on-demand or refill thread.
+      close(isolationError);
+      void proc?.kill();
+      securityCheck('codex-mcp', 'fail', mcpFailure);
+    }
+    return isolationError;
+  }
   async function thread(system) {
+    if (isolationError) throw isolationError;
     const params = { model, ephemeral: true, approvalPolicy: 'never', sandbox: 'read-only', baseInstructions: system };
     const config = mcpConfig;
     const owner = proc;
@@ -166,18 +178,18 @@ export function createCodexEngine(context) {
     try {
       result = await rpc('thread/start', { ...params, config });
     } catch (error) {
-      if (!config || error.code !== 'unsupported' || stopped || ended || owner !== proc) throw error;
-      // Only an incompatible CLI gets the legacy parameters, once per rejected request.
-      if (mcpConfig) securityCheck('codex-mcp', 'warn', mcpWarning);
-      mcpConfig = undefined;
-      result = await rpc('thread/start', params);
+      if (config && !stopped && !ended && owner === proc && ['unsupported', 'failed'].includes(error.code)) {
+        // Never send the same request again without the isolation settings.
+        throw rejectIsolation();
+      }
+      throw error;
     }
     if (!result?.thread?.id) throw new EngineError('start-failed');
     return result.thread.id;
   }
   function refill() {
     const pending = [];
-    if (!stopped && !ended) for (const { system, count } of warm) {
+    if (!stopped && !ended && !isolationError) for (const { system, count } of warm) {
       if (!pool.has(system)) pool.set(system, []);
       const slots = pool.get(system);
       while (slots.length < count) {
@@ -235,8 +247,9 @@ export function createCodexEngine(context) {
       await initialize(file);
       // Discover local names once per process, concurrently with the normal preflight.
       // Listing tools instead could connect to the very servers we want to avoid.
-      if (!disableSearch || !disable.includes('shell_tool') || !disable.includes('unified_exec')) {
-        securityCheck('codex-tools', 'warn', 'Codex가 일부 명령 또는 검색 제한을 지원하지 않습니다. 도구 감지 시 중단합니다. CLI를 업데이트하거나 호스트 모드를 사용하십시오.');
+      const restricted = disableSearch && ['plugins','apps','shell_tool','unified_exec'].every(key => disable.includes(key));
+      if (!restricted) {
+        securityCheck('codex-tools', 'warn', 'Codex가 플러그인, 앱, 명령 또는 검색 제한 일부를 지원하지 않습니다. 도구 감지 시 중단합니다. CLI를 업데이트하거나 호스트 모드를 사용하십시오.');
       }
       const discovery = discoverServers();
       const account = await rpc('account/read', { refreshToken: false }, 5000);
@@ -251,16 +264,17 @@ export function createCodexEngine(context) {
       }
       const names = await discovery;
       if (ended || stopped) throw new EngineError('start-failed');
-      mcpConfig = names?.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
-      if (!names) securityCheck('codex-mcp', 'warn', mcpWarning);
+      if (names === null) throw rejectIsolation();
+      mcpConfig = names.length ? { mcp_servers: Object.fromEntries(names.map(name => [name, { enabled: false }])) } : undefined;
       await refill();
       if (ended) throw new EngineError('start-failed');
-      if (names && (!names.length || mcpConfig && warm.length)) {
+      if (restricted && (!names.length || warm.length)) {
         securityCheck('codex-mcp', 'ok', names.length ? 'Codex가 MCP 비활성화 설정을 수락했습니다.' : '설정된 MCP 서버가 없습니다.');
       }
     } catch (error) {
       close();
       await proc?.kill();
+      if (isolationError) throw isolationError;
       if (stopped) throw aborted();
       if (error instanceof EngineError && error.code !== 'unsupported') throw error;
       throw new EngineError('start-failed');
@@ -269,6 +283,7 @@ export function createCodexEngine(context) {
 
   function start(options = {}) {
     if (stopped) return Promise.reject(aborted());
+    if (isolationError) return Promise.reject(isolationError);
     if (starting) return starting;
     if (!ended) return Promise.resolve();
     warm = options.warm ?? warm;
@@ -276,8 +291,9 @@ export function createCodexEngine(context) {
     return starting;
   }
   function afterRun() {
-    // Failure here is recoverable: the next turn can start a thread on demand.
-    refill().catch(() => {});
+    refill().catch(() => {
+      // Isolation failures are latched. Other failures can be retried on demand.
+    });
   }
 
   function generate({ system, prompt, onText, signal, meta }) {
@@ -334,12 +350,14 @@ export function createCodexEngine(context) {
       }
       signal.addEventListener('abort', abort, { once: true });
       async function submit() {
+        if (isolationError) throw isolationError;
         if (ended || starting) await start();
         if (settled) return;
         owner = proc;
         const prepared = meta?.stage === 'edit' ? undefined : pool.get(system)?.shift();
         threadId = await (prepared ?? thread(system));
         if (settled) return;
+        if (isolationError) throw isolationError;
         if (ended || owner !== proc) throw new EngineError('failed');
         turns.set(threadId, turn);
         const result = await rpc('turn/start', {

@@ -95,3 +95,15 @@ test('G8 — prefer attached nouns and Korean counters without requiring a wider
   assert.equal(constrained.truncated,false);
   assert.equal(strings(fit('익힌\n것과 남은 일',360)),'익힌\n것과 남은 일');
 });
+
+test('S7 — soft links for durations and auxiliary verbs yield to width and explicit breaks',()=>{
+  for (const pair of ['30년 동안','30 년 동안','두 달 동안','일해 주셔서','확인해 보세요',
+    '가 보고','보고 싶으신','가고 있습니다','준비해야 합니다','담당자가 정해지면']) {
+    const result=fit('오늘 '+pair+' 확인',width(pair+' 확인')+1,{maxLines:2,minSize:25});
+    assert.ok(strings(result).includes(pair),pair+' '+strings(result));
+    assert.ok(!result.truncated);
+  }
+  const narrow=fit('보고 싶으신',width('싶으신')+1,{minSize:25});
+  assert.equal(strings(narrow),'보고\n싶으신');
+  assert.equal(strings(fit('30년\n동안',300)),'30년\n동안');
+});

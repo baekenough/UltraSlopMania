@@ -142,7 +142,7 @@ test('Design 6 and 7 — closing actions, large cover and clear illustration det
     assert.equal(by(scene,e.container).fill,theme.tones.accent.accent);
     assert.equal(by(scene,e.group+'.next').arrow,'end');
   }
-  assert.ok(by(render(deck.slides[0]),'art.monitor').w>400);
+  assert.ok(by(render({...deck.slides[0],variant:0}),'art.monitor').w>400);
   const box={x:0,y:0,w:400,h:400};
   for (const name of ['emblem','stack']) {
     const elements=buildArt({name,icon:'clipboard-list',extras:['key','folder']},box,theme.tones.dark);

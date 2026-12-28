@@ -75,7 +75,7 @@ test('A18 — every kind, ignored art, unchanged structure and icons, round trip
 test('A18 — later variant, nondefault tone, plain outline, original art and parser aliases',()=>{
   const {deck}=assemble();
   const source=at(deck,2);
-  const extra={...source,n:11,variant:1,title:'저장한 파일을 엽니다',tone:'dark',brief:'지난 일정'};
+  const extra={...source,n:11,variant:1-source.variant,title:'저장한 파일을 엽니다',tone:'dark',brief:'지난 일정'};
   deck.count++;
   deck.slides.push(extra);
   const input=lines([{t:'head',title:'*오늘*부터\n함께 씁니다.',sub:'한 곳에 모읍니다.'},

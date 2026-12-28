@@ -272,8 +272,12 @@ async function serve(v, io, print, warn) {
   const { writeState, readStates, removeState } = await import('./state.mjs');
   const { openStore } = await import('./store.mjs');
   const { port: preferred, source } = resolvePort({ flag: v.port, env: env.PORT });
+  let onIsolationFailure;
   const context = { env, spawn: io.spawn, mockSpeed: io.mockSpeed,
-    securityCheck(name, status, message) { if (status === 'warn') warn(message); }
+    securityCheck(name, status, message) {
+      if (status === 'warn') warn(message);
+      if (status === 'fail' && name === 'codex-mcp') onIsolationFailure?.(message);
+    }
   };
   const name = await resolveEngineName(v.engine ?? 'auto', context);
   const topic = v.topic ?? null;
@@ -347,6 +351,7 @@ async function serve(v, io, print, warn) {
   let notice = null;
   let idle;
   let exitCode = 0;
+  let retired;
   let firstRun;
   let written;
   let signalExit;
@@ -397,8 +402,8 @@ async function serve(v, io, print, warn) {
       onRunStart(id) { firstRun ??= id; },
       onRunEnd(type, data) {
         if (type === 'run.error') {
-          warn(data.message);
-          if (v.once) exitCode = 1;
+          if (data.message !== notice?.message) warn(data.message);
+          if (v.once && !exitCode) exitCode = 1;
         }
         if (v.once) shutdown();
       },
@@ -442,13 +447,28 @@ async function serve(v, io, print, warn) {
     const latest = selectedDeck ?? (!topic && !v.fresh && store ? await store.loadLatest(12 * 60 * 60 * 1000) : null);
     if (stopping) return exitCode;
     app.activate({ engine, notice, store });
+    // A restarted app-server must pass the same checks as the initial one.
+    // The in-flight run keeps its failed engine. Only subsequent runs use host.
+    onIsolationFailure = message => {
+      if (stopping) return;
+      warn(message);
+      if (v['strict-engine']) {
+        exitCode = 3;
+        shutdown();
+        return;
+      }
+      notice = { code: 'start-failed', message };
+      retired = engine.stop();
+      engine = createEngine('host', context);
+      app.activate({ engine, notice, store });
+    };
     const run = topic && engine.name !== 'host' ? app.startRun(input) : latest ? app.restore(latest) : null;
     ready(url, port, engine.name, false, notice, deckDir, run?.id);
     if (!latest || !v.once) await exiting;
   } finally {
     idle?.stop();
     const stopped = new Promise(resolve => server.close(resolve));
-    await (app ? app.close() : engine.stop());
+    await Promise.all([app ? app.close() : engine.stop(), retired]);
     // Release lingering preview connections after final events and pending saves.
     server.closeAllConnections?.();
     await removeState(instanceId, env);
@@ -500,6 +520,8 @@ export async function main(argv, io) {
       const { runDoctor } = await import('./doctor.mjs');
       const result = await runDoctor({ ...io, ...v });
       print(result.checks.map(check => check.message).join('\n'), result);
+      // An unsafe engine remains unusable even when the sandbox also denies listening.
+      if (result.checks.some(c => c.status === 'fail' && ['claude-deep', 'codex-mcp'].includes(c.name))) return 3;
       if (result.checks.some(c => c.name === 'listen' && c.status === 'fail')) return 4;
       if (result.checks.some(c => c.status === 'fail' && !['node', 'files'].includes(c.name))) return 3;
       return result.ok ? 0 : 1;

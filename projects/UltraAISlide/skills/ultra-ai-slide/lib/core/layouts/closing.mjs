@@ -28,7 +28,7 @@ export function closing(c,slide) {
   // Keep the chip row clear even if an unannounced chip arrives. Without
   // planned actions, lower the block towards the centre of the full slide.
   const start = actions ? 90 : 170;
-  const box = hero(c,slide,{size:102,leftArt:mirror,start,stop:518,image:394});
+  const box = hero(c,slide,{size:102,leftArt:mirror,start,stop:518,image:actions ? 394 : 320});
   // A head reserves the box. The next line fills it once, never by swapping.
   if (!slide.art && (c.complete || artDecided(slide))) flourish(c,box,mirror,actions);
   const gap = 18;

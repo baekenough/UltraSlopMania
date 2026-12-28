@@ -39,7 +39,7 @@ function palette(bg, ink, accent, card) {
   const white = '#FFFFFF';
   const end = color => ratio(white, color) > ratio(black, color) ? white : black;
   ink = readable(ink, bg, end(bg));
-  accent = readable(accent, bg, end(bg), 3.25);
+  accent = readable(accent, bg, end(bg), 4.65);
   const cardInk = readable(ink, card, end(card));
   return {
     bg, ink, muted: readable(mix(ink, bg, 0.32), bg, ink, 5.5),
@@ -64,7 +64,7 @@ function theme(id, label, hint, dark, strong, paper, tint, bright, signal, inver
 /** @type {Record<ThemeId, Theme>} */
 export const THEMES = {
   harbor: theme('harbor', '항구', 'Practical advice, collaboration and everyday work.',
-    '#12303B', '#BD501B', '#F6F3EB', '#F9E3D0', '#FFA461', '#BC4A13', '#071E27'),
+    '#12303B', '#A43D13', '#F6F3EB', '#F9E3D0', '#FFA461', '#AD400E', '#FFE18B'),
   forest: theme('forest', '숲', 'Health, ecology, sustainable work and outdoor activities.',
     '#14392D', '#176A46', '#F4F4EB', '#D9EDDE', '#BDE975', '#176842', '#D0FA82'),
   cobalt: theme('cobalt', '코발트', 'Technical explanations, analytics and product launches.',

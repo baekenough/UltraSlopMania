@@ -17,14 +17,14 @@ function valid(scene, label) {
   assert.deepEqual(errors,[],label+' '+errors.join(', '));
 }
 
-test('A1 G2 G7 — all ten literal worker examples, 7 themes × 4 tones × 2 compositions', () => {
+test('A1 G2 G7 — all ten literal worker examples, 7 themes × 4 tones × all compositions', () => {
   assert.equal(blocks.length,10);
   assert.deepEqual(changes.filter(e => e.type==='skip'),[]);
   assert.deepEqual(deck.slides.map(s => s.kind),KINDS);
   assert.ok(deck.slides.every(s => s.complete && !s.fallback && s.notes));
   for (const slide of deck.slides) {
     for (const t of Object.values(THEMES)) for (const tone of TONES) {
-      const variants = [0,1].map(variant => layout({...slide,variant,tone},t,{footer,complete:true}));
+      const variants = (slide.kind==='cover' ? [0,1,2] : [0,1]).map(variant => layout({...slide,variant,tone},t,{footer,complete:true}));
       assert.notDeepEqual(variants[0].elements,variants[1].elements,slide.kind);
       for (const scene of variants) {
         valid(scene,slide.kind);
@@ -47,7 +47,7 @@ test('A1 G2 G7 — all ten literal worker examples, 7 themes × 4 tones × 2 com
 });
 
 test('A2 G2 G4 — missing, overlong and full fields, 0..max+3, both variants, every step', () => {
-  for (const kind of KINDS) for (const variant of [0,1]) {
+  for (const kind of KINDS) for (const variant of (kind==='cover' ? [0,1,2] : [0,1])) {
     const max = KIND_INFO[kind].max;
     for (let n=0;n<=max+3;n++) for (const mode of ['short','missing','broken','full','spaced','solid','latin']) {
       const {slide} = sample(kind,n,mode,variant);
@@ -68,7 +68,7 @@ test('A2 G2 G4 — missing, overlong and full fields, 0..max+3, both variants, e
 });
 
 test('A3 — stable at every line, including extra items, patch round trip through completion', () => {
-  for (const [i,block] of blocks.entries()) for (const variant of [0,1]) for (const planned of [1,5]) {
+  for (const [i,block] of blocks.entries()) for (const variant of (i===0 ? [0,1,2] : [0,1])) for (const planned of [1,5]) {
     const a = createDeckAssembler();
     const n = i+1;
     a.push(JSON.stringify({t:'slide',n,kind:KINDS[i],title:'목차'}),{source:'outline'});
@@ -92,7 +92,6 @@ test('A3 — stable at every line, including extra items, patch round trip throu
 
 test('A3 S4 — head, first line and completion only add ids, including early, missing and late art', () => {
   const art = { t:'art', name:'document', icon:'folder', extras:['key'] };
-  const artIds = idsOf(buildArt(art,{x:0,y:0,w:400,h:400},theme.tones.light));
   function idsOf(elements) { return elements.map(e=>e.id); }
   function additions(before,after,label) {
     const patch = diffScene(before,after);
@@ -112,7 +111,8 @@ test('A3 S4 — head, first line and completion only add ids, including early, m
     const counts = kind==='closing'
       ? [[0,0],[1,1],[2,0],[2,1],[2,2],[3,3],[undefined,0]]
       : [[head.items,content.length]];
-    for (const [planned,received] of counts) for (const variant of [0,1]) for (const withNotes of [false,true]) {
+    for (const [planned,received] of counts) for (const variant of (i===0 ? [0,1,2] : [0,1])) for (const withNotes of [false,true]) {
+      const artIds = idsOf(buildArt(art,{x:0,y:0,w:400,h:400},theme.tones.light,variant));
       const rest = content.slice(0,received);
       if (withNotes) rest.push(notes);
       const orders = ['none'];

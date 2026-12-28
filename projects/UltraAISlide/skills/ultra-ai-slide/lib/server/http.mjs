@@ -198,6 +198,9 @@ export function createApp(options) {
     }
     function emit(type, data) {
       if (closed && type === 'edit.done') return;
+      if (type === 'run.error' && data.code === 'start-failed' && notice?.code === data.code) {
+        data = { ...data, message: notice.message };
+      }
       if (!type.startsWith('edit.')) entry.elapsedMs = data.elapsedMs ?? data.t;
       const seq = ++entry.seq;
       const message = frame(type, data, data.runId + ':' + seq);
@@ -308,7 +311,7 @@ export function createApp(options) {
     const path = req.url.split('?')[0];
     if (!hosts.includes(headers.host) ||
         (headers.origin !== undefined && !hosts.some(h => headers.origin === 'http://' + h)) ||
-        (path.startsWith('/api/') && headers['sec-fetch-site'] === 'cross-site')) return error(res, 403, 'forbidden');
+        (path.startsWith('/api/') && ![undefined, 'same-origin', 'none'].includes(headers['sec-fetch-site']))) return error(res, 403, 'forbidden');
     const post = method === 'POST';
     if (post && !timingSafeEqual(secret, digest(headers['x-uas-token'] ?? ''))) return error(res, 403, 'forbidden');
     if (closed || !/^\/[a-zA-Z0-9_.\/-]*$/.test(path) || path.includes('..')) return error(res, 404, 'not-found');
@@ -411,7 +414,8 @@ export function createApp(options) {
       });
     },
     activate(ready) {
-      if (!starting || closed) return;
+      const fallback = engine.name === 'codex' && ready.engine.name === 'host' && ready.notice?.code === 'start-failed';
+      if (closed || (!starting && !fallback)) return;
       ({ engine, notice, store } = ready);
       starting = false;
       for (const client of clients) client.write(hello());

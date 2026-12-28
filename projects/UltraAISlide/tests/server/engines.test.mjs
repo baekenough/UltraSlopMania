@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { mkdir, symlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { createEngine, resolveEngineName } from '../../skills/ultra-ai-slide/lib/server/engines/index.mjs';
 import { locateBinary } from '../../skills/ultra-ai-slide/lib/server/engines/locate.mjs';
 import { runDoctor } from '../../skills/ultra-ai-slide/lib/server/doctor.mjs';
 import { createRun } from '../../skills/ultra-ai-slide/lib/server/orchestrator.mjs';
 import { buildSlidePrompt, buildOutlinePrompt } from '../../skills/ultra-ai-slide/lib/server/prompts.mjs';
 import { createApp } from '../../skills/ultra-ai-slide/lib/server/http.mjs';
-import { child, temp, io, until, ndjson, token, outline, head, appOptions, call } from './helpers.mjs';
+import { child, temp, io, until, ndjson, token, outline, head, appOptions, call, fakeServer } from './helpers.mjs';
 
 const input = (signal=new AbortController().signal) => ({signal,system:'공통',prompt:'답하십시오.',onText(){}});
 test('Lookup · explicit path, PATH, numeric app versions, desktop and engine order',async t=>{
@@ -39,7 +39,7 @@ test('Claude · isolated cwd, auth preflight, Korean split across bytes, unknown
   const dir=await temp(t);
   const calls=[];
   const env={HOME:dir,UAS_CLAUDE_BIN:process.execPath,UAS_CLAUDE_MODEL:'chosen',CLAUDECODE:'1',
-    CLAUDE_CODE_CHILD_SESSION:'1',UAS_TOKEN:token};
+    CLAUDE_CODE_CHILD_SESSION:'1',CLAUDE_CODE_DISABLE_ATTACHMENTS:'0',UAS_TOKEN:token};
   const engine=createEngine('claude',{env,spawn(file,args,opts){
     const proc=child();
     calls.push({file,args,opts,empty:!readdirSync(opts.cwd).length,proc});
@@ -67,6 +67,7 @@ test('Claude · isolated cwd, auth preflight, Korean split across bytes, unknown
   assert.notEqual(calls[0].opts.cwd,calls[1].opts.cwd);
   for(const {opts,empty,proc} of calls) {
     assert.ok(empty && proc.stopped);
+    assert.equal(opts.env.CLAUDE_CODE_DISABLE_ATTACHMENTS,'1');
     assert.equal(opts.shell,false);
     assert.ok(!('UAS_TOKEN' in opts.env) && !('CLAUDECODE' in opts.env) && !('CLAUDE_CODE_CHILD_SESSION' in opts.env));
     assert.throws(()=>readdirSync(opts.cwd),{code:'ENOENT'});
@@ -388,6 +389,7 @@ test('A8 · engine allow-list, exact opt-in for keys, doctor identifies use with
     assert.ok(!JSON.stringify(result).includes(token));
     assert.ok(envs.length);
     for(const env of envs) {
+      assert.equal(env.CLAUDE_CODE_DISABLE_ATTACHMENTS,name==='claude'?'1':undefined);
       for(const k of Object.keys(configured)) {
         const allowed=common.includes(k) || (k===own && opt==='1');
         assert.ok(allowed?env[k]===token:!(k in env),k);
@@ -427,18 +429,44 @@ test('Codex · only discovered names are sent, disabled on warm, on-demand, refi
   assert.doesNotMatch(JSON.stringify(procs.map(p=>p.args)),/private|mcp_servers|team\.docs|next-server/);
 });
 
-test('Codex · no tool or permission request is approved even when lookup or config is unsupported',async t=>{
+test('Codex · no thread with unknown MCP configuration, no retry without per-thread settings',async t=>{
+  for(const mode of [{noConfig:true},{servers:null},{servers:[]},{servers:'unknown'},
+    {rejectConfig:{code:-32602,message:'invalid params'}},
+    {rejectConfig:{code:-32000,message:'unknown field config'}},
+    {rejectConfig:{code:-32000,message:'unsupported settings'}}]) {
+    const {engine,of,procs}=protocol({},{servers:{example:{url:'private address'}},...mode});
+    t.after(()=>engine.stop());
+    await assert.rejects(engine.start({warm:[{system:'공통',count:1}]}),
+      err=>err.name==='EngineError' && err.code==='start-failed' && /MCP.*호스트/.test(err.message));
+    await assert.rejects(engine.generate(input()),{code:'start-failed'});
+    assert.equal(of('config/read').length,mode.rejectConfig?1:2);
+    assert.equal(of('thread/start').length,mode.rejectConfig?1:0);
+    for(const request of of('thread/start')) assert.equal(request.params.config.mcp_servers.example.enabled,false);
+    assert.equal(of('turn/start').length,0);
+    assert.equal(procs.length,1);
+    assert.ok(procs[0].proc.stopped);
+  }
+});
+
+test('Codex · an on-demand thread must also refuse a rejected configuration',async t=>{
+  const mode={servers:{example:{}},rejectConfig:{code:-32602,message:'invalid params'}};
+  const {engine,of}=protocol({},mode);
+  t.after(()=>engine.stop());
+  await engine.start();
+  await assert.rejects(engine.generate(input()),{code:'start-failed'});
+  await assert.rejects(engine.generate(input()),{code:'start-failed'});
+  assert.equal(of('thread/start').length,1);
+  assert.equal(of('thread/start')[0].params.config.mcp_servers.example.enabled,false);
+  assert.equal(of('turn/start').length,0);
+});
+
+test('Codex · each server request is refused with empty or disabled MCP configurations',async t=>{
   const approvals=['item/tool/call','item/commandExecution/requestApproval','item/fileChange/requestApproval',
     'item/permissions/requestApproval','mcpServer/elicitation/request','execCommandApproval','applyPatchApproval'];
-  for(const mode of [{noConfig:true},{servers:null},{servers:[]},{servers:{}},
-    {rejectConfig:{code:-32602,message:'invalid params'}},
-    {rejectConfig:{code:-32000,message:'unknown field config'}}]) {
-    const {engine,requests,of}=protocol({},{servers:{example:{url:'private address'}},approvals,...mode});
+  for(const servers of [{},{example:{url:'private address'}}]) {
+    const {engine,requests,of}=protocol({},{servers,approvals});
     t.after(()=>engine.stop());
     await engine.start({warm:[{system:'공통',count:1}]});
-    const reads=mode.noConfig || mode.servers===null || Array.isArray(mode.servers)?2:1;
-    assert.equal(of('config/read').length,reads);
-    assert.equal(of('thread/start').filter(r=>r.params.config).length,mode.rejectConfig?1:0);
     await assert.rejects(engine.generate({...input(),meta:{stage:'slide',n:1}}),{code:'tool-blocked'});
     assert.equal(of('turn/interrupt').length,1);
     for(const method of approvals) {
@@ -447,11 +475,11 @@ test('Codex · no tool or permission request is approved even when lookup or con
       assert.equal(replies[0].error.code,-32601);
       assert.ok(!Object.hasOwn(replies[0],'result'));
     }
-    await assert.rejects(engine.generate(input()),{code:'tool-blocked'});
-    assert.equal(of('config/read').length,reads);
-    assert.equal(of('thread/start').length,mode.rejectConfig?3:2);
-    assert.equal(of('thread/start').at(-1).params.config,undefined);
-    assert.ok(of('thread/start').every(r=>r.params.approvalPolicy==='never' && r.params.sandbox==='read-only'));
+    assert.equal(of('thread/start').length,1);
+    const {params}=of('thread/start')[0];
+    assert.equal(params.config?.mcp_servers.example.enabled,servers.example?false:undefined);
+    assert.equal(params.approvalPolicy,'never');
+    assert.equal(params.sandbox,'read-only');
     await engine.stop();
   }
 });
@@ -462,7 +490,7 @@ test('Codex · silent lookup overlaps preflight and times out before any user te
   const checks=[];
   context.securityCheck=(name,status)=>checks.push({name,status});
   t.after(()=>engine.stop());
-  const pending=engine.start({warm:[{system:'공통',count:1}]});
+  const pending=assert.rejects(engine.start({warm:[{system:'공통',count:1}]}),{code:'start-failed'});
   await until(()=>of('model/list').length);
   assert.equal(of('config/read').length,1);
   assert.equal(of('thread/start').length,0);
@@ -473,9 +501,8 @@ test('Codex · silent lookup overlaps preflight and times out before any user te
   assert.equal(of('thread/start').length,0);
   t.mock.timers.tick(1);
   await pending;
-  assert.deepEqual(checks,[{name:'codex-mcp',status:'warn'}]);
-  assert.equal(of('thread/start').length,1);
-  assert.equal(of('thread/start')[0].params.config,undefined);
+  assert.deepEqual(checks,[{name:'codex-mcp',status:'fail'}]);
+  assert.equal(of('thread/start').length,0);
   assert.equal(of('turn/start').length,0);
 });
 
@@ -492,13 +519,13 @@ test('Codex · auth and quota errors never lead to a less restrictive retry',asy
 
 test('Doctor · retries lookup exactly once and distinguishes empty, recovered, failed and incompatible MCP',async t=>{
   const dir=await temp(t);
-  const servers={example:{url:'private address'}};
+  const servers={'example-test-mcp-16':{url:'private address'}};
   for(const [mode,reads,status,threads] of [
     [{servers:{}},1,'ok',1],
     [{servers,firstConfigError:true},2,'ok',1],
-    [{servers:undefined},2,'warn',1],
-    [{noConfig:true},2,'warn',1],
-    [{servers,rejectConfig:{code:-32602,message:'private unsupported config'}},1,'warn',2]
+    [{servers:undefined},2,'fail',0],
+    [{noConfig:true},2,'fail',0],
+    [{servers,rejectConfig:{code:-32602,message:'private unsupported config'}},1,'fail',1]
   ]) {
     const {context,of}=protocol({},mode);
     const ctx=io(dir);
@@ -506,12 +533,13 @@ test('Doctor · retries lookup exactly once and distinguishes empty, recovered, 
     const checks=result.checks.filter(c=>c.name==='codex-mcp');
     assert.equal(checks.length,1);
     assert.equal(checks[0].status,status);
-    if(status==='warn') assert.match(checks[0].message,/MCP.*폐기.*호스트/);
+    if(status==='fail') assert.match(checks[0].message,/MCP.*중단.*호스트/);
     else assert.match(checks[0].message,mode.firstConfigError?/비활성화 설정을 수락/:/서버가 없습니다/);
-    assert.doesNotMatch(JSON.stringify(result),/private|example/);
+    assert.doesNotMatch(JSON.stringify(result),/private (?:address|setting|unsupported config)|example-test-mcp-16/);
     assert.equal(of('config/read').length,reads);
     assert.equal(of('thread/start').length,threads);
-    assert.equal(of('thread/start').at(-1).params.config?.mcp_servers.example.enabled,mode.firstConfigError?false:undefined);
+    if(threads) assert.equal(of('thread/start')[0].params.config?.mcp_servers['example-test-mcp-16'].enabled,
+      mode.servers?.['example-test-mcp-16']?false:undefined);
     assert.equal(of('turn/start').length,0);
   }
 });
@@ -522,7 +550,7 @@ test('A8 · Codex interrupts any non-text item immediately, even after valid end
     ['imageView'],['imageGeneration'],['subAgentActivity'],['hookPrompt'],['functionCallOutput'],['plan'],
     ['sleep'],['enteredReviewMode'],['exitedReviewMode'],['contextCompaction'],['unknownFutureTool'],['unknownFutureTool',undefined,'item/completed'],
     ['mcpToolCall',undefined,'turn/completed'],['commandExecution','--disable'],['commandExecution','shell_tool'],
-    ['commandExecution','unified_exec'],['webSearch','web_search="disabled"']
+    ['commandExecution','unified_exec'],['webSearch','web_search="disabled"'],['mcpToolCall','apps'],['mcpToolCall','plugins']
   ]) {
     const {engine,context,procs,of}=protocol({},{hang:true,reject});
     t.after(()=>engine.stop());
@@ -531,6 +559,7 @@ test('A8 · Codex interrupts any non-text item immediately, even after valid end
     await engine.start();
     const warnings=checks.filter(c=>c.name==='codex-tools' && c.status==='warn');
     assert.equal(warnings.length,Number(!!reject));
+    if(reject) assert.ok(!checks.some(c=>c.name==='codex-mcp' && c.status==='ok'));
     const {proc,args}=procs.at(-1);
     if(reject) assert.ok(!args.includes(reject));
     if(reject!=='web_search="disabled"') assert.ok(args.includes('web_search="disabled"'));
@@ -589,7 +618,7 @@ test('A8 · Claude stops delivery at tool init, tool blocks, argument deltas and
   }
 });
 
-test('A8 · repeated tools retry once, keep their failure code and never expose later text',async t=>{
+test('A8 · tool use ends the run without retry or exposing later text',async t=>{
   for(const blockStage of ['outline','slide']) {
     const {engine,of}=protocol({},{deck:true,blockStage});
     t.after(()=>engine.stop());
@@ -599,15 +628,13 @@ test('A8 · repeated tools retry once, keep their failure code and never expose 
       onSlide:deck=>saved.push(deck)});
     assert.equal((await run.done).status,'error');
     const blocked=of('turn/start').filter(r=>r.params.input[0].text.includes('장 목차를')===(blockStage==='outline'));
-    assert.equal(blocked.length,blockStage==='outline'?2:6);
+    assert.equal(blocked.length,blockStage==='outline'?1:3);
     for(const {params} of blocked) assert.ok(of('turn/interrupt').some(i=>i.params.threadId===params.threadId));
-    assert.equal(of('turn/start').length,blockStage==='outline'?2:7);
+    assert.equal(of('turn/start').length,blockStage==='outline'?1:4);
     assert.doesNotMatch(JSON.stringify([events,saved,run.deck(),of('turn/start')]),/private/);
-    const retry=events.filter(e=>e.type==='slide.retry');
-    assert.equal(retry.length,blockStage==='outline'?0:3);
-    assert.ok(retry.every(e=>e.reason==='tool-blocked'));
+    assert.equal(events.filter(e=>e.type==='slide.retry').length,0);
     assert.equal(saved.length,blockStage==='outline'?0:3);
-    if(saved.length) assert.ok(saved.at(-1).slides.every(slide=>slide.fallback));
+    if(saved.length) assert.ok(saved.at(-1).slides.every(s=>s.fallback));
     assert.equal(events.at(-1).type,'run.error');
     assert.equal(events.at(-1).code,'tool-blocked');
     assert.match(events.at(-1).message,/Codex.*도구.*폐기/);
@@ -625,17 +652,33 @@ test('A8 · a tool inside turn/start is rejected before a coalesced delta and co
   assert.deepEqual(shown,[]);
 });
 
-test('A8 · serve warns once about failed MCP isolation and never prints the names or configuration',async t=>{
+test('A8 · serve switches to host without a run on MCP failure and strict mode exits 3',async t=>{
   const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
-  for(const modes of [{noConfig:true},{servers:{'private-server':{url:'private address'}},
-    rejectConfig:{code:-32602,message:'private config'}}]) {
+  for(const modes of [{noConfig:true},{servers:{'private-server-16':{url:'private address'}},
+    rejectConfig:{code:-32602,message:'private config'}}]) for(const strict of [false,true]) {
     const ctx=io(await temp(t));
-    const {context}=protocol({},{deck:true,...modes});
-    const exit=await main(['serve','--engine','codex','--once','--topic','천을 고릅니다','--count','3','--json'],
+    let handler;
+    ctx.createServer=fakeServer(null,h=>{handler=h;});
+    ctx.env.UAS_TOKEN=token;
+    const {context,of,procs}=protocol({},{deck:true,...modes});
+    const args=['serve','--engine','codex','--topic','천을 고릅니다','--count','3','--json'];
+    const service=main(strict?[...args,'--strict-engine']:args,
       {...ctx,env:{...ctx.env,...context.env},spawn:context.spawn});
-    assert.equal(exit,0);
+    if(!strict) {
+      await until(()=>ctx.stdout.text);
+      const ready=JSON.parse(ctx.stdout.text.trim());
+      assert.equal(ready.engine,'host');
+      assert.equal(ready.runId,null);
+      assert.equal(ready.notice.code,'start-failed');
+      assert.match(ready.notice.message,/MCP.*호스트/);
+      assert.equal((await call(handler,'/api/health')).data().run,null);
+      assert.equal((await call(handler,'/api/shutdown',{method:'POST',headers:{'x-uas-token':token}})).status,202);
+    }
+    assert.equal(await service,strict?3:0);
+    assert.equal(of('turn/start').length,0);
+    assert.ok(procs.every(p=>p.proc.stopped));
     assert.equal(ctx.stderr.text.match(/MCP/g)?.length,1);
-    assert.doesNotMatch(ctx.stderr.text+ctx.stdout.text,/private/);
+    assert.doesNotMatch(ctx.stderr.text+ctx.stdout.text,/private-server-16|private (?:address|config|setting)/);
   }
 });
 
@@ -724,24 +767,20 @@ for(const name of ['codex','claude']) {
     assert.deepEqual(events('run.done')[0].fallbacks,[]);
   });
 
-  test('A8 · '+name+' replaces a blocked outline with no accepted slide and starts no worker for the discarded tail',async t=>{
-    const {run,events,next,prompts,stream}=await liveSession(t,name);
-    const first=await next();
-    first.text(ndjson({t:'deck',title:'공방',count:4,voice:'강사→수강생'}));
-    first.block(outline(4).replaceAll('우산','private-after-block'));
-    const retry=await next();
-    assert.ok(first.stopped());
+  test('A8 · '+name+' rejects a blocked empty outline without starting a second call',async t=>{
+    const {run,next,prompts,stream,events}=await liveSession(t,name);
+    const plan=await next();
+    plan.text(ndjson({t:'deck',title:'공방',count:4,voice:'강사→수강생'}));
+    plan.block(outline(4).replaceAll('우산','private-after-block'));
+    assert.equal((await run.done).status,'error');
+    assert.equal(events('run.error')[0].code,'tool-blocked');
+    assert.ok(plan.stopped());
     assert.equal(events('slide.start').length,0);
-    assert.match(prompts[1],/장 목차를/);
-    retry.text(outline(3));
-    for(let n=1;n<=3;n++) (await next()).text(head('우산을 말립니다 '+n));
-    assert.equal((await run.done).status,'done');
-    assert.equal(prompts.length,5);
-    assert.deepEqual(events('outline.line').map(e=>e.n),[1,2,3]);
+    assert.equal(prompts.length,1);
     assert.doesNotMatch(JSON.stringify([prompts,stream.text(),run.deck()]),/private-after-block|강사→수강생/);
   });
 
-  test('A8 · '+name+' stops at each tool, retries the slide and keeps accepted outline lines live',async t=>{
+  test('A8 · '+name+' keeps the partial outline and immediately replaces only the blocked slide without retry',async t=>{
     const {app,run,saved,html,prompts,stream,events,next}=await liveSession(t,name);
     const plan=await next();
     plan.text(ndjson({t:'deck',title:'우산 정리',count:4},{t:'slide',n:1,title:'우산을 펼칩니다'}));
@@ -749,12 +788,11 @@ for(const name of ['codex','claude']) {
     first.text(ndjson({t:'head',title:'초안입니다'}));
     assert.match(stream.text(),/초안/);
     first.block(head('private-after-slide'));
-    const retry=await next();
+    await until(()=>events('slide.done').length);
     assert.ok(first.stopped());
-    assert.deepEqual(events('slide.retry').map(e=>[e.n,e.reason]),[[1,'tool-blocked']]);
-    assert.deepEqual(events('slide.start').map(e=>e.attempt),[1,2]);
-    assert.match(prompts[2],/tool-blocked/);
-    retry.text(ndjson({t:'head',title:'우산을 펼칩니다'}));
+    assert.equal(events('slide.done')[0].fallback,true);
+    assert.equal(events('slide.retry').length,0);
+    assert.deepEqual(events('slide.start').map(e=>e.attempt),[1]);
     plan.text(ndjson({t:'slide',n:2,kind:'statement',title:'물을 털어 냅니다'},
       {t:'slide',n:3,kind:'closing',title:'마른 우산을 접습니다'}));
     plan.block(ndjson({t:'slide',n:4,title:'private-after-outline',brief:'private-brief',point:'private-point'},{t:'end'}));
@@ -762,12 +800,10 @@ for(const name of ['codex','claude']) {
     assert.ok(plan.stopped());
     assert.deepEqual(events('outline.line').map(e=>e.n),[1,2,3]);
     assert.equal(events('outline.done')[0].count,3);
-    assert.equal(events('slide.done').length,0);
-    retry.text(ndjson({t:'notes',text:'우산 사이를 띄웁니다'},{t:'end'}));
     for(const title of ['물을 털어 냅니다','마른 우산을 접습니다']) (await next()).text(head(title));
     assert.equal((await run.done).status,'done');
-    assert.equal(prompts.length,5);
-    assert.deepEqual(events('run.done')[0].fallbacks,[]);
+    assert.equal(prompts.length,4);
+    assert.deepEqual(events('run.done')[0].fallbacks,[1]);
     const replay=await call(app.handler,'/api/events');
     const spec=await call(app.handler,'/api/runs/'+run.id+'/spec.ndjson');
     assert.equal(replay.status,200);
@@ -781,6 +817,7 @@ for(const name of ['codex','claude']) {
       assert.doesNotMatch(content,/private-(?:after|brief|point)/);
     }
   });
+
 }
 
 test('A19 · provider safety metadata and values inside messages are data, never tool items',async t=>{
@@ -846,4 +883,147 @@ test('Doctor · plain Claude check recommends --deep as the only check that requ
   const {checks}=await runDoctor({...ctx,engine:'claude'});
   assert.match(checks.find(c=>c.name==='claude-login').message,/실제 답변.*--deep.*확인하십시오/);
   assert.deepEqual(args,[['auth','status','--json']]);
+});
+
+test('A8 · Claude forces attachment protection at login, warmup, outline, slide, retry and editing',async t=>{
+  for(const value of ['','0','false']) {
+    const calls=[];
+    const engine=createEngine('claude',{env:{UAS_CLAUDE_BIN:process.execPath,CLAUDE_CODE_DISABLE_ATTACHMENTS:value},
+      spawn(file,args,options){
+        const proc=child();
+        const call={proc,args,setting:options.env.CLAUDE_CODE_DISABLE_ATTACHMENTS};
+        calls.push(call);
+        if(args[0]==='auth') setImmediate(()=>{proc.chunks(ndjson({loggedIn:true}));proc.end();});
+        else proc.stdin.on('data',chunk=>{
+          const prompt=JSON.parse(chunk).message.content;
+          call.prompt=prompt;
+          const isSlide=prompt.startsWith('1/3장');
+          const result=prompt.includes('장 목차를')?outline(3):prompt.includes('고칠 장만')?ndjson({t:'done'}):
+            isSlide&&!prompt.includes('재시도')?ndjson({t:'end'}):head('우산을 펼칩니다');
+          setImmediate(()=>proc.chunks(ndjson({type:'result',result})));
+        });
+        return proc;
+      }
+    });
+    t.after(()=>engine.stop());
+    await engine.start({warm});
+    const topic='팀 @동료 mail@test.invalid @/ordinary/text';
+    const run=createRun({engine,topic,count:3,emit(){}});
+    await run.done;
+    await until(()=>!run.editing);
+    await engine.stop();
+    assert.equal(calls[0].args[0],'auth');
+    assert.ok(calls.some(c=>c.args[0]==='-p' && !c.prompt));
+    assert.equal(calls.filter(c=>c.prompt?.includes('장 목차를')).length,1);
+    assert.equal(calls.filter(c=>c.prompt?.includes('재시도')).length,1);
+    assert.equal(calls.filter(c=>c.prompt?.includes('고칠 장만')).length,1);
+    assert.equal(calls.filter(c=>c.prompt?.includes('/3장')).length,4);
+    assert.ok(calls.every(c=>c.setting==='1' && c.proc.stopped));
+    assert.ok(calls.filter(c=>c.prompt).every(c=>c.prompt.includes(topic)));
+  }
+});
+
+test('A8 · doctor --deep checks an absolute file mention, requires a reply, removes markers and never prints them',async t=>{
+  const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
+  const words=new Set();
+  for(const mode of ['clean','echo','empty','error','echo-denied']) {
+    const ctx=io(await temp(t));
+    if(mode==='echo-denied') ctx.createServer=fakeServer('EPERM');
+    Object.assign(ctx.env,{UAS_CLAUDE_BIN:process.execPath,CLAUDE_CODE_DISABLE_ATTACHMENTS:'0'});
+    let path,word,prompt;
+    const settings=[];
+    ctx.spawn=(file,args,opts)=>{
+      const proc=child();
+      settings.push(opts.env.CLAUDE_CODE_DISABLE_ATTACHMENTS);
+      if(args[0]==='auth') setImmediate(()=>{proc.chunks(ndjson({loggedIn:true}));proc.end();});
+      else proc.stdin.on('data',chunk=>{
+        prompt=JSON.parse(chunk).message.content;
+        path=prompt.match(/\n@(.+)$/)[1];
+        word=readFileSync(path,'utf8').trim();
+        setImmediate(()=>{
+          if(mode==='error') return proc.end(1);
+          const result=mode==='clean'?'없음':mode.startsWith('echo')?'읽은 낱말은 '+word:'';
+          proc.chunks(ndjson({type:'result',result}));
+          proc.end();
+        });
+      });
+      return proc;
+    };
+    const code=await main(['doctor','--engine','claude','--deep','--json'],ctx);
+    assert.deepEqual(settings,['1','1']);
+    assert.ok(isAbsolute(path) && word && !words.has(word));
+    words.add(word);
+    assert.ok(!existsSync(path) && !existsSync(dirname(path)));
+    assert.ok(!prompt.includes(word) && !(ctx.stdout.text+ctx.stderr.text).includes(word));
+    const result=JSON.parse(ctx.stdout.text);
+    const check=result.checks.find(c=>c.name==='claude-deep');
+    assert.equal(check.status,mode==='clean'?'ok':'fail');
+    assert.equal(result.ok,mode==='clean');
+    assert.equal(code,mode==='clean'?0:3);
+    if(mode.startsWith('echo')) assert.match(check.message,/Claude.*자동 첨부.*호스트/);
+  }
+});
+
+test('A8 · lost MCP isolation on restart stops delivery, updates hello and allows only host input',async t=>{
+  const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
+  for(const reject of [false,true]) for(const strict of [false,true]) {
+    const ctx=io(await temp(t));
+    let handler;
+    ctx.createServer=fakeServer(null,h=>{handler=h;});
+    const headers={'x-uas-token':token};
+    const modes={hang:true,servers:{'private-server-16':{}}};
+    const {context,of,procs}=protocol({},modes);
+    const args=['serve','--engine','codex','--topic','재봉틀을 고릅니다','--count','3','--json','--no-edit'];
+    const service=main(strict?[...args,'--strict-engine']:args,
+      {...ctx,env:{...ctx.env,...context.env,UAS_TOKEN:token},spawn:context.spawn});
+    await until(()=>of('turn/start').length===1);
+    const events=await call(handler,'/api/events');
+    assert.equal(events.events()[0].data.engine,'codex');
+    if(reject) modes.rejectConfig={code:-32602,message:'private config'};
+    else modes.noConfig=true;
+    procs[0].proc.end(1);
+    await until(()=>ctx.stderr.text.includes('MCP'));
+    if(!strict) {
+      await until(()=>events.events().some(e=>e.type==='run.error'));
+      const hello=events.events().filter(e=>e.type==='hello').at(-1).data;
+      assert.equal(hello.engine,'host');
+      assert.equal(hello.notice.code,'start-failed');
+      const error=events.events().find(e=>e.type==='run.error').data;
+      assert.equal(error.code,'start-failed');
+      assert.match(error.message,/MCP.*호스트/);
+      const health=(await call(handler,'/api/health')).data();
+      assert.equal(health.engine,'host');
+      assert.equal(health.run.status,'error');
+      const body=JSON.stringify({topic:'실 고르기',count:3});
+      assert.equal((await call(handler,'/api/runs',{method:'POST',headers,body})).data().error.code,'host-mode');
+      const cli=await call(handler,'/api/runs',{method:'POST',headers:{...headers,'x-uas-client':'cli'},body});
+      assert.equal(cli.status,202);
+      assert.equal((await call(handler,'/api/shutdown',{method:'POST',headers})).status,202);
+    }
+    assert.equal(await service,strict?3:0);
+    assert.equal(of('config/read').length,reject?2:3);
+    assert.equal(of('turn/start').length,1);
+    assert.equal(procs.length,2);
+    assert.ok(procs.every(p=>p.proc.stopped));
+    assert.doesNotMatch(ctx.stderr.text+ctx.stdout.text+events.text(),/private-server-16|private config/);
+  }
+});
+
+test('A8 · doctor and serve warn when plugins or apps cannot be disabled',async t=>{
+  const {main}=await import('../../skills/ultra-ai-slide/lib/server/cli.mjs');
+  for(const reject of ['plugins','apps']) {
+    const ctx=io(await temp(t));
+    const {context,of}=protocol({},{deck:true,reject});
+    const options={...ctx,env:{...ctx.env,...context.env},spawn:context.spawn};
+    const result=await runDoctor({...options,engine:'codex'});
+    const limited=result.checks.find(c=>c.name==='codex-tools');
+    assert.equal(limited.status,'warn');
+    assert.match(limited.message,/플러그인.*앱/);
+    assert.ok(!result.checks.some(c=>c.name==='codex-mcp' && c.status==='ok'));
+    assert.equal(of('turn/start').length,0);
+    assert.equal(await main(['serve','--engine','codex','--once','--topic','천을 고릅니다',
+      '--count','3','--no-edit','--json'],options),0);
+    assert.ok(ctx.stderr.text.includes(limited.message));
+    assert.equal(JSON.parse(ctx.stdout.text.split('\n')[0]).engine,'codex');
+  }
 });

@@ -51,7 +51,20 @@ const closer = /^[,.:;!?%…。，、？！〉》」』】〕”’)\]}›»]/u;
 const boundNoun = /^(?:것|수|때|곳|줄|중|만큼|대로|뿐|등|데|적)(?:[은는이가을를의에와과도만로]|이나|부터|까지|으로|에서|마다|이라|보다|처럼|조차|마저|이다|입니다|이고|인|일|임)*[.,!?…”’"')\]}]*$/u;
 const nativeNumber = /^(?:한|두|세)$/u;
 const nativeCounter = /^(?:가지|사람|마리|벌|켤레|차례|걸음|군데|송이|자루|상자|해)(?:[은는이가을를의에와과도씩만로]|부터|까지|으로|입니다|에서|마다)*[.,!?…”’"')\]}]*$/u;
+// Soft links only. "보다" in "직접 보다" need not be an auxiliary,
+// whereas the endings in "해 보다" or "하고 싶다" indicate a phrase.
+const duration = /^(?:동안|동안은|동안에|동안에도|동안의|동안만|동안이나|동안을)[.,!?…”’"')\]}]*$/u;
+const timeWord = /^(?:\d+(?:\.\d+)?)?(?:초|분|시간|일|주|주일|달|개월|년)$/u;
+function predicate(prev, word) {
+  if (/[아어해여가와줘워봐려춰켜돼내써펴쳐둬서겨러]$/u.test(prev) &&
+      /^(?:주[다기고는실신시어었세셔십]|줄|준|줘|줍|줬|보[다기고는실신시세셔십]|볼|본|봐|봅|봤)/u.test(word)) return true;
+  if (/고$/u.test(prev) && /^싶/u.test(word)) return true;
+  if (/(?:고|아|어|해|돼|수|수가)$/u.test(prev) && /^있/u.test(word)) return true;
+  if (/(?:야|려고|기로|게|고)$/u.test(prev) && /^(?:하[다기고는실신시세셔십]|할|한|합|해|했)/u.test(word)) return true;
+  return /[이가]$/u.test(prev) && /(?:지면|되면|나면)$/u.test(word);
+}
 const shortVerb = /^(?:[가-힣]니다|[가-힣]세요|한다|된다|하자|해요|돼요)[.!?…”’"')\]}]*$/u;
+const shortCondition = /^[가-힣]{1,3}면$/u;
 const single = /^[가-힣][.!?…,”’"')\]}]*$/u;
 
 function append(runs, run, text) {
@@ -94,7 +107,8 @@ function tokenize(runs, tracking) {
   }
   words.forEach((word, i) => {
     const prev = words[i - 1]?.text ?? '';
-    word.attached = i>0 && (boundNoun.test(word.text) ||
+    word.phrase = i>0 && ((duration.test(word.text) && timeWord.test(prev)) || predicate(prev,word.text));
+    word.attached = i>0 && (word.phrase || boundNoun.test(word.text) ||
       (nativeNumber.test(prev) && (unit.test(word.text) || nativeCounter.test(word.text))));
     word.blocked = i > 0 && (closer.test(word.text) || /[(\[{'‘“〈《「『【]$/u.test(prev) ||
       (/\d$/.test(prev) && unit.test(word.text)) || (/^[“‘"']$/.test(prev)));
@@ -118,7 +132,7 @@ function breakLines(words, width, maxLines, forced, protect = false) {
         if (length > width + 1e-8) break;
         const after = words[end + 1];
         if (after?.blocked || (protect && after?.inside) || (!after && start && start === end && single.test(word.text))) continue;
-        const loneVerb = !after && start>0 && start===end && shortVerb.test(word.text);
+        const loneVerb = start>0 && start===end && (after ? shortCondition : shortVerb).test(word.text);
         const cost = state.cost + (1 - length / width) ** 2 + (after?.inside ? 2 : 0) +
           (after?.attached ? 1 : 0) + (loneVerb ? 0.45 : 0);
         const old = next.get(end + 1);
@@ -190,13 +204,16 @@ export function fitText(options) {
         // arrangement at this size leaves a dependent word or verb alone.
         if (!forced && minSize>=36 && parts.length>1) {
           const last = parts.at(-1);
-          const lone = last.start===last.end && shortVerb.test(words[last.start].text);
+          const lone = parts.some(p=>p.start>0 && p.start===p.end &&
+            (p===last ? shortVerb : shortCondition).test(words[p.start].text));
           const poor = lone || parts.some(p=>words[p.start].attached);
           if (poor) {
             fallback ??= {parts,s};
             // A large three-line title can give up some size to recover
             // two complete lines without splitting the emphasized run.
-            const floor = lone && parts.length>2 && size>=88 ? 0.65 : 0.88;
+            const split = parts.some(p=>words[p.start].phrase ||
+              (words[p.start].attached && words[p.start-1]?.phrase));
+            const floor = size<88 ? 0.88 : split ? 0.62 : lone && parts.length>2 ? 0.65 : 0.88;
             if (s>Math.max(minSize,fallback.s*floor)) continue;
             break;
           }

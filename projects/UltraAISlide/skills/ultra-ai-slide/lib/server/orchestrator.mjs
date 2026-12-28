@@ -5,7 +5,7 @@ import { layout } from '../core/layout.mjs';
 import { diffScene } from '../core/scene.mjs';
 import { KIND_INFO, LIMITS, MAX_SLIDES, MIN_SLIDES, WORKER_COLORS } from '../core/constants.mjs';
 import { plainText, sanitizeText } from '../core/text.mjs';
-import { buildOutlinePrompt, buildSlidePrompt, buildEditPrompt, EDIT_REASONS, modelTheme, promptVariantFor } from './prompts.mjs';
+import { buildOutlinePrompt, buildSlidePrompt, buildEditPrompt, createArtPicker, EDIT_REASONS, modelTheme, promptVariantFor } from './prompts.mjs';
 import { engineMessage } from './engines/common.mjs';
 
 const fatal = code => code === 'not-logged-in' || code === 'limit';
@@ -158,10 +158,34 @@ async function revisions(engine, input, signal, draft) {
   return accepted.sort((a, b) => a.n - b.n);
 }
 
+// Distinguish a thank-you speech from an audit (also 감사 in Korean).
+function isThanks(text) {
+  if (typeof text !== 'string') return false;
+  if (/고마(?:움|워|운)|고맙|thank[- ]?you (?:speech|note|address)|speech of thanks/i.test(text)) return true;
+  // 감사 can mean an audit. Remove that usage before looking for a personal address.
+  const words = text.replace(/(?:회계|세무|정기|종합|내부|외부|재무|국정|행정|업무|보안|특별)\s*감사|감사\s*(?:인사팀|대상|보고서|절차|결과|계획|실시|점검|의견|위원회)/g, '');
+  return /감사\s*(?:(?:의|하는)\s*)?(?:인사|말|메시지|편지|연설|발표|카드|마음|한마디|글|드립니다|합니다)|감사(?:를|의 뜻을)\s*(?:드|전|표)/.test(words) ||
+    /(?:께|에게|한테|드리는|전하는|노고에).{0,20}감사(?:$|[ ,.!]|해|드리|하는|장)/.test(words);
+}
+
+function speechLine(row, line, previous) {
+  if (!['string','number'].includes(typeof row.n) || Number(row.n) === 1) return line;
+  const last = previous.filter(s => s.n < row.n).at(-1)?.kind;
+  const kind = typeof row.kind === 'string' && Object.hasOwn(KIND_INFO, row.kind) ? row.kind : 'statement';
+  // A consecutive kind triggers automatic reassignment in the assembler,
+  // whose general-purpose alternatives can include a checklist.
+  if (kind !== 'dialog' && kind !== 'checklist' && kind !== last) return line;
+  const choices = typeof row.title === 'string' && /세월|지나|시절|내일|하루|앞으로|그동안|시간|추억/.test(row.title)
+    ? ['timeline','statement','steps'] : kind === 'checklist'
+      ? ['steps','statement','timeline'] : ['statement','steps','timeline'];
+  return JSON.stringify({ ...row, kind: choices.find(k => k !== last) });
+}
+
 function session({ runId, engine, topic, count, theme, concurrency = 10, emit, onSlide, edit = true, canSave = () => true,
   dataDir, promptVariant = process.env.UAS_PROMPT_VARIANT, now = Date.now }, saved, host) {
   const variant = promptVariantFor(promptVariant);
   const hints = new Map();
+  const pickArt = createArtPicker(topic, count);
   let shared;
   const id = runId ?? randomUUID();
   const started = now();
@@ -355,6 +379,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
   async function work(n) {
     let reason;
     let failure;
+    const { artNames } = hints.get(n);
     for (let attempt = 1; attempt <= 2 && running(); attempt++) {
       begin(n);
       const slide = assembler.slide(n);
@@ -362,6 +387,12 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
         ...hints.get(n), retryReason: reason });
       const meta = { stage: 'slide', topic, count, n, kind: slide.kind };
       const error = await stream(engine, { ...input, meta }, controller.signal, line => {
+        if (artNames.length) {
+          const row = descriptor(line);
+          if (row?.t === 'art' && !artNames.includes(row.name)) {
+            line = JSON.stringify({ ...row, name: artNames[0] });
+          }
+        }
         const change = assembler.push(line, { source: 'slide', n });
         if (change.type === 'slide') patch(n);
         return change.type === 'end';
@@ -369,6 +400,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
       if (!running()) return;
       if (fatal(error)) return fail(error);
       failure = error;
+      if (error === 'tool-blocked') break;
       const result = assembler.complete(n);
       if (!error && (result.ok || result.soft)) return publish(n, assembler.slide(n));
       reason = error || result.reason;
@@ -404,11 +436,14 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
         shared = undefined;
       }
       const input = buildOutlinePrompt({ topic, count, theme, variant, retry: attempt === 2 });
+      let thanks = isThanks(topic);
       const meta = { stage: 'outline', topic, count };
       const error = await stream(engine, { ...input, meta }, controller.signal, line => {
+        const row = descriptor(line);
+        if (thanks && row?.t === 'slide') line = speechLine(row, line, assembler.deck().slides);
         const change = assembler.push(line, { source: 'outline' });
         if (change.type === 'deck') {
-          const row = descriptor(line);
+          thanks = isThanks(topic) || isThanks(row?.title) || isThanks(row?.voice);
           selected = theme ?? modelTheme(topic, row?.theme);
           // Editorial context stays out of deck files and arrives before the first worker.
           if (typeof row?.voice === 'string') voice = sanitizeText(row.voice, 48) || voice;
@@ -416,16 +451,16 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
           if (variant !== 'b') shared = row?.shared;
         }
         if (change.type === 'outline') {
+          const hint = { artNames: pickArt(assembler.slide(change.n)) };
           if (variant === 'b') {
-            const point = descriptor(line)?.point;
-            if (typeof point === 'string') hints.set(change.n, { point: sanitizeText(point, 40) || undefined });
+            if (typeof row?.point === 'string') hint.point = sanitizeText(row.point, 40) || undefined;
           } else if (variant === 'c') {
             // These fields belong to the outline, never to the visible slide subtitle.
-            const row = descriptor(line);
             const brief = [row?.brief, row?.sub, row?.subtitle, row?.body, row?.point]
               .find(value => typeof value === 'string' && value.trim());
-            if (brief) hints.set(change.n, { outlineBrief: sanitizeText(brief, LIMITS.brief) });
+            if (brief) hint.outlineBrief = sanitizeText(brief, LIMITS.brief);
           }
+          hints.set(change.n, hint);
           announce(change.n);
           queue.push(change.n);
           drain();
@@ -433,7 +468,7 @@ function session({ runId, engine, topic, count, theme, concurrency = 10, emit, o
         return change.type === 'end';
       }, partial);
       if (!running()) return;
-      if (fatal(error) || (error && !outlined.size && attempt === 2)) return fail(error);
+      if (fatal(error) || (error && !outlined.size && (attempt === 2 || error === 'tool-blocked'))) return fail(error);
       if (outlined.size) break;
     }
     if (running()) seal(MIN_SLIDES);

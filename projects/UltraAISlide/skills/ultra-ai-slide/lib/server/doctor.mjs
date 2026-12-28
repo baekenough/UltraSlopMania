@@ -1,6 +1,7 @@
-import { access } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiKeys, engineMessage } from './engines/common.mjs';
 import { locateBinary } from './engines/locate.mjs';
@@ -16,6 +17,22 @@ const required = [
   'vendor/pretendard/PretendardVariable.woff2', 'vendor/pretendard/metrics.mjs',
   'vendor/lucide/icons.mjs', 'vendor/pptxgenjs/pptxgen.mjs'
 ];
+
+// The marker occurs only in the file, never in the prompt or the diagnostic.
+async function probeAttachments(adapter, input) {
+  const dir = await mkdtemp(resolve(tmpdir(), 'uas-attachment-'));
+  try {
+    const path = join(dir, 'marker.txt');
+    const marker = 'uas' + randomBytes(20).toString('hex');
+    await writeFile(path, marker, { mode: 0o600, flag: 'wx' });
+    const prompt = '이미 첨부된 파일이 보이면 그 안의 낱말만 그대로 쓰십시오. 보이지 않으면 없음이라고만 쓰십시오.\n@' + path;
+    const result = await adapter.generate({ ...input, prompt });
+    if (!result.text.trim()) throw new Error('empty');
+    return !result.text.toLowerCase().includes(marker);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 /** @param {{env:Record<string,string|undefined>,engine?:string,deep?:boolean,skillRoot?:string,spawn?:Function,createServer?:Function,home?:string,mockSpeed?:number}} options
  * @returns {Promise<{ok:boolean,checks:Array<{name:string,status:'ok'|'warn'|'fail',message:string}>}>} */
@@ -62,7 +79,11 @@ export async function runDoctor(options) {
       const source = { app: '앱 번들', env: '환경 변수', path: 'PATH' }[location.source];
       add(name, 'ok', source + '에서 ' + name + ' 실행 파일을 찾았습니다. 아래 로그인 결과를 확인하십시오.');
     }
-    const adapter = createEngine(name, { ...options, securityCheck: add });
+    let isolationFailed = false;
+    const adapter = createEngine(name, { ...options, securityCheck(key, status, message) {
+      if (status === 'fail') isolationFailed = true;
+      add(key, optional && status === 'fail' ? 'warn' : status, message);
+    } });
     const system = '한 줄로만 답하십시오. 도구를 쓰지 마십시오.';
     let started = false;
     try {
@@ -74,16 +95,19 @@ export async function runDoctor(options) {
           : name + ' 사전 확인을 통과했습니다. ' + (deep ? '생성 결과를 확인하십시오.' : '--deep으로 생성을 시험할 수 있습니다.'));
       if (deep) {
         const start = Date.now();
-        const result = await adapter.generate({
-          system, prompt: '확인이라고만 쓰십시오.',
-          onText() {}, signal: AbortSignal.timeout(20000), meta: { stage: 'slide', topic: '확인', count: 3, n: 1, kind: 'cover' }
-        });
-        if (!result.text.trim()) throw new Error('empty');
+        const input = { system, prompt: '확인이라고만 쓰십시오.', onText() {}, signal: AbortSignal.timeout(20000),
+          meta: { stage: 'slide', topic: '확인', count: 3, n: 1, kind: 'cover' } };
+        if (name === 'claude') {
+          if (!await probeAttachments(adapter, input)) {
+            add('claude-deep', 'fail', 'Claude가 @경로의 파일을 자동 첨부했습니다. Claude를 사용하지 마시고 호스트 모드(--engine host)로 실행하십시오.');
+            continue;
+          }
+        } else if (!(await adapter.generate(input)).text.trim()) throw new Error('empty');
         add(name + '-deep', 'ok', name + '에서 ' + (Date.now() - start) + 'ms 만에 생성했습니다. serve로 시작하십시오.');
       }
       available = true;
     } catch (error) {
-      add(name + (started ? '-deep' : '-login'), optional ? 'warn' : 'fail',
+      if (!isolationFailed) add(name + (started ? '-deep' : '-login'), optional ? 'warn' : 'fail',
         engineMessage(name, error.code));
     } finally {
       await adapter.stop();

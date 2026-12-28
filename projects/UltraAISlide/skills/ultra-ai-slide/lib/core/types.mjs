@@ -18,7 +18,7 @@
  * @typedef {Object} SlideSpec
  * @property {number} n              1-based
  * @property {Kind} kind
- * @property {number} variant        how many earlier slides have the same kind; layouts use it for a different composition
+ * @property {number} variant        composition index from the deck title and earlier slides of the same kind (S10)
  * @property {Tone} tone
  * @property {string} outlineTitle   plain text from the outline
  * @property {string} brief

@@ -14,10 +14,8 @@ export function equation(c, slide) {
     const key = item.accent || item.op === '=' || item.op === '≈' || i === n-1;
     const x = margin+i*(regular+gap);
     const w = i === n-1 ? end-x : regular;
-    const h = Math.min(bottom-top-16, key ? 330 : 294);
-    const y = (bottom+top-h)/2;
     const inner = w-24;
-    const valueStyle = { size:n === 2 ? 118 : 98,weight:800,leading:1.1 };
+    const valueStyle = { size:n===2 ? 118 : n===4 ? 62 : 94,weight:800,leading:1.1 };
     const unitStyle = { size:30,weight:700 };
     const unit = item.unit ? c.fit(item.unit,inner,40,unitStyle) : null;
     const full = c.fit(item.value,inner,132,valueStyle);
@@ -25,14 +23,19 @@ export function equation(c, slide) {
     const reserve = unit ? Math.ceil(unit.lines[0]?.w ?? 0) + spacing : 0;
     const inline = c.fit(item.value,inner-reserve,132,valueStyle);
     const stack = unit && (inline.truncated || inline.size < full.size*0.72 || inline.size < 40);
-    const labelStyle = { size:n<=3 ? 36 : 28,lines:2,leading:1.22,weight:700 };
+    const labelStyle = { size:n<=3 ? 36 : 30,lines:2,leading:1.22,weight:700 };
     let label = c.fit(item.label,inner,62,labelStyle);
     const lw = label.truncated ? w-10 : inner;
     if (label.truncated) {
       labelStyle.tracking = -0.07;
       label = c.fit(item.label,lw,62,labelStyle);
     }
-    return { item,x,y,w,h,inner,key,valueStyle,stack,unit,gap:spacing,labelStyle,label,lw,value:stack ? full : inline };
+    const value = stack ? full : inline;
+    const content = value.height + (stack ? unit.height+4 : 0) + label.height + 20;
+    const target = n===4 ? (key ? 218 : 196) : (key ? 330 : 294);
+    const h = Math.min(bottom-top-16,Math.max(target,content+32));
+    const y = (bottom+top-h)/2;
+    return { item,x,y,w,h,inner,key,valueStyle,stack,unit,gap:spacing,labelStyle,label,lw,value };
   });
   const size = uniform(c, boxes.map(b => b.value));
   const labelSize = uniform(c, boxes.map(b => b.label));
@@ -42,10 +45,9 @@ export function equation(c, slide) {
     if (i) c.text('operator',item.op,x-gap+2,y+h/2-47,gap-4,94,{
       size:n===4 ? 46 : 58, weight:700,align:'center',fill:c.p.muted,anim:'fade'
     });
-    const tile = key || !asymmetric;
-    const container = tile ? c.rect('tile',x,y,w,h,key ? c.p.accent : c.p.card,22) : null;
-    const fill = key ? c.p.onAccent : tile ? c.p.cardInk : c.p.ink;
-    const muted = key ? fill : tile ? c.p.cardMuted : c.p.muted;
+    const container = c.rect('tile',x,y,w,h,key ? c.p.accent : c.p.card,22);
+    const fill = key ? c.p.onAccent : c.p.cardInk;
+    const muted = key ? fill : c.p.cardMuted;
     const uw = unit?.lines[0]?.w ?? 0;
     const row = c.fit(item.value,inner-(stack ? 0 : uw+b.gap),132,{ ...b.valueStyle,fill,size:size ?? b.value.size });
     const vw = row.lines[0]?.w ?? inner;

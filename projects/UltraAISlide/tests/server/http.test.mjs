@@ -180,3 +180,37 @@ test('A10 · abandoned outline and combined streams cancel after 60 s of silence
   }
   assert.equal((await post('/api/runs',start)).status,202);
 });
+
+test('A9 · only same-origin, direct navigation and CLI traffic may use API routes or consume SSE slots',async t=>{
+  const {app,get,post}=setup(t,'mock',{edit:false});
+  const request={host:'localhost:4210',origin:'http://localhost:4210'};
+  for(const value of ['same-site','cross-site','unknown','','same-origin, none']) {
+    const headers={...request,'sec-fetch-site':value};
+    for(const url of ['/api/health','/api/events','/api/runs/x/deck.html']) {
+      assert.equal((await get(url,headers)).status,403);
+    }
+    assert.equal((await post('/api/runs',start,headers)).status,403);
+    assert.equal((await post('/api/shutdown','',headers)).status,403);
+  }
+  assert.equal((await get('/',{'sec-fetch-site':'same-site'})).status,200);
+  const browser={...request,'sec-fetch-site':'same-origin'};
+  assert.equal((await get('/',browser)).status,200);
+  for(let i=0;i<16;i++) assert.equal((await get('/api/events',browser)).status,200);
+  assert.equal((await get('/api/events',browser)).status,429);
+  const run=app.startRun({topic:'우산 반납',count:3});
+  await run.done;
+  const base='/api/runs/'+run.id+'/';
+  // The presenter opens the player URL with a hash, which never goes over HTTP.
+  const player=await get(base+'deck.html',browser);
+  const presenter=await get(base+'deck.html',{...browser,'sec-fetch-dest':'document'});
+  assert.equal(presenter.status,200);
+  assert.equal(presenter.headers['cross-origin-opener-policy'],undefined);
+  assert.ok(player.text()===presenter.text());
+  for(const headers of [browser,{'sec-fetch-site':'none'},{}]) {
+    for(const path of ['/api/health',base+'spec.ndjson',base+'deck.html?download=1',base+'deck.pptx']) {
+      assert.equal((await get(path,headers)).status,200);
+    }
+  }
+  assert.equal((await post('/api/runs',start,browser)).status,202);
+  assert.equal((await post('/api/shutdown')).status,202);
+});

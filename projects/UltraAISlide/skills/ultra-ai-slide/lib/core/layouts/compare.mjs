@@ -10,10 +10,15 @@ export function compare(c,slide) {
   // headline and subtitle. Give both faces the same inset on all four edges.
   const top = across && n===4 ?
     Math.max(204,putHead(c,headFit(c,slide,width,56,116,2,54),margin,88,width,'center')+16) :
-    standardHead(c,slide,across ? 'center' : 'left');
-  const available = bottom-top;
-  const label = {phrase:true,size:n<=3 ? 40 : 34,weight:800,lines:2,leading:1.15};
-  const desc = {size:n<=2 ? 34 : n===3 ? 30 : 26,weight:700,tracking:-0.06,lines:2,leading:1.16};
+    standardHead(c,slide,across ? 'center' : 'left',true);
+  // Fixed slots keep both cards still while points arrive. Centre the
+  // pair as a whole rather than stretching two lines to a full-height slab.
+  const target = across ? [0,312,414,470,504][n] : [0,318,372,408,470][n];
+  const available = Math.min(bottom-top,target);
+  const start = top+(bottom-top-available)/2;
+  const accented = slide.items.find(item=>item.t==='side' && item.accent)?.side;
+  const label = {phrase:true,size:n<=2 ? 48 : n===3 ? 44 : 36,weight:800,lines:2,leading:1.15};
+  const desc = {size:n<=2 ? 40 : n===3 ? 38 : 31,weight:700,tracking:-0.03,lines:2,leading:1.16};
   const columns = ['left','right'].map((side,i) => {
     const group = slide.items.filter(item=>item.side===side);
     const title = group.find(item=>item.t==='side');
@@ -21,15 +26,15 @@ export function compare(c,slide) {
     const w = across ? width : i ? 584 : 520;
     const x = across || !i ? margin : end-w;
     const h = across ? (available-16)/2+(i ? 3 : -3) : available;
-    const y = across && i ? bottom-h : top;
-    const key = title?.accent ?? !!i;
+    const y = across && i ? start+available-h : start;
+    const key = accented===side;
     const headH = across ? h-2*pad : 74;
     const headW = across ? 272 : w-114;
     const main = c.fit(title?.title ?? '',headW,headH,label);
     const long = main.truncated;
     // The shoulders above and below the normal heading line accommodate
     // exceptionally long titles without moving either side's points.
-    const band = Math.min(142,h*0.39);
+    const band = across ? 0 : 124;
     const labelH = long ? across ? 30 : (band-headH)/2-1 : headH;
     const labelW = long ? width-132 : headW;
     // A full-width heading above the points gets one row of its own.
@@ -42,8 +47,10 @@ export function compare(c,slide) {
     const pw = x+w-px-48-pad;
     const row = (y+h-py-pad)/n;
     const size = long ? c.fit(title?.title ?? '',labelW,labelH,label).size : main.size;
-    const pointSize = Math.min(desc.size,...points.map(p=>c.fit(p.text,pw,row-1,desc).size));
-    return {title,points,w,x,h,y,key,labelW,labelH,labelX,labelY,band,long,px,py,pw,row,size,pointSize};
+    const pointStyle = text=>c.fit(text,pw,row-1,desc).truncated ? {...desc,tracking:-0.06} : desc;
+    const styles = points.map(p=>pointStyle(p.text));
+    const pointSize = Math.min(desc.size,...points.map((p,j)=>c.fit(p.text,pw,row-1,styles[j]).size));
+    return {title,points,w,x,h,y,key,labelW,labelH,labelX,labelY,band,long,px,py,pw,row,size,pointSize,styles};
   });
   const titleSize = Math.min(...columns.map(col=>col.size));
   const bodySize = Math.min(titleSize,...columns.map(col=>col.pointSize));
@@ -67,7 +74,7 @@ export function compare(c,slide) {
       if (mark==='dot') c.ellipse('mark-'+j,px+18,mid,6,6,ink);
       else c.icon('mark-'+j,mark,px+18,mid,Math.min(31,row*0.71),ink,panel,'draw',2.4);
       const textSize = c.complete ? bodySize : Math.min(col.size,desc.size);
-      c.text('point-'+j,text,px+48,mid-(row-1)/2,pw,row-1,{...desc,size:textSize,fill:ink,container:panel});
+      c.text('point-'+j,text,px+48,mid-(row-1)/2,pw,row-1,{...col.styles[j],size:textSize,fill:ink,container:panel});
     });
   });
 }
