@@ -98,6 +98,7 @@ projects/UltraAISlide/
     quality/**                                claude   browser harness for the gates of QUALITY.md: gates, shots, live, bench, pptx, round, summary; private package.json (playwright, pngjs); exception in section 14
   video/                                      i02, i03  source of the intro video, not part of the skill; output in out/, which git ignores
   docs/media/ultra-ai-slide-intro.mp4         i02, i03  finished intro video, for people without GitHub's player; not part of the skill
+  site/                                       claude   intro page of this project on GitHub Pages, not part of the skill
 ```
 
 Packaging rules: folder name and frontmatter `name` are both `ultra-ai-slide`; frontmatter keys only `name`, `description` (max 1024 characters), `license`, `compatibility`, `metadata`, `allowed-tools`; `SKILL.md` under 500 lines; no top-level `bin/` in the skill folder; paths in `SKILL.md` are relative to `SKILL.md`. Target: under 100 files and under 8 MB in the skill folder. The skill folder never imports, mentions or needs anything from `tests/`, and least of all the packages of `tests/quality/`.

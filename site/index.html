@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraSlopMania</title>
+<meta name="description" content="AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 찾는 작은 실험들의 모음입니다.">
+<link rel="canonical" href="https://baekenough.github.io/UltraSlopMania/">
+<meta property="og:title" content="UltraSlopMania">
+<meta property="og:description" content="AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 찾는 작은 실험들의 모음입니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://baekenough.github.io/UltraSlopMania/">
+<meta property="og:site_name" content="UltraSlopMania">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://baekenough.github.io/UltraSlopMania/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="UltraSlopMania 로고 옆에서 형광 잉크를 흘리는 프린터가 눈이 세 개인 웃는 얼굴을 인쇄합니다.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UltraSlopMania">
+<meta name="twitter:description" content="AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 찾는 작은 실험들의 모음입니다.">
+<meta name="twitter:image" content="https://baekenough.github.io/UltraSlopMania/social-preview.png">
+<meta name="theme-color" content="#231f32">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0fa45'/%3E%3Cg fill='%2314111f'%3E%3Cellipse cx='17' cy='25' rx='5' ry='9'/%3E%3Cellipse cx='32' cy='23' rx='5' ry='9'/%3E%3Cellipse cx='47' cy='25' rx='5' ry='9'/%3E%3C/g%3E%3Cpath d='M14 41Q32 60 50 41' fill='none' stroke='%2314111f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Site Sans";src:url("fonts/sans-subset.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:dark;--bg:#231f32;--cream:#fff5db;--ink:#14111f;--lime:#c0fa45;--violet:#9983fe}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--cream);font:400 17px/1.7 "Site Sans",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--lime);outline-offset:4px;border-radius:4px}
+.hero{display:grid;grid-template-columns:830fr 475fr;align-items:center;padding-top:clamp(24px,4vw,56px)}
+h1{margin:0}
+.hero svg{display:block;overflow:visible;width:100%;height:auto}
+.intro{margin:clamp(20px,3vw,36px) 0 0;font-size:clamp(18px,2vw,22px);line-height:1.6;max-width:36em}
+.intro strong{display:block;font-size:1.25em;font-weight:800;letter-spacing:-.02em}
+h2{margin:clamp(48px,7vw,84px) 0 20px;font-size:clamp(24px,3vw,32px);line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:36px}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fffdf3;color:var(--ink);border:5px solid #0c0913;border-radius:10px;box-shadow:8px 9px 0 var(--violet)}
+.card img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0 4px 4px 0;background:#090a0e}
+.txt{padding:clamp(22px,3vw,40px);align-self:center}
+.no{display:block;font-weight:800;color:#a8321f;font-size:20px;line-height:1}
+h3{margin:10px 0 10px;font-size:clamp(28px,3.6vw,42px);line-height:1.15;font-weight:800;letter-spacing:-.035em}
+h3 a{color:inherit;text-decoration-thickness:4px;text-decoration-color:#ff6847;text-underline-offset:.16em}
+h3 a::after{content:"";position:absolute;inset:0}
+h3 a:focus-visible{outline:none}
+.card:focus-within{outline:4px solid var(--lime);outline-offset:4px}
+.card:hover h3 a{text-decoration-color:var(--ink)}
+.card p{margin:0}
+footer{margin-top:clamp(56px,8vw,88px);padding:0 0 52px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;background:var(--lime);color:var(--ink);font-weight:700;text-decoration:none}
+.btn:hover{background:#d6ff7d}
+footer a:not(.btn){color:var(--cream);font-size:15px;text-underline-offset:.22em}
+@media (max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero>svg{width:78%;margin:8px auto 0}
+  .card{grid-template-columns:minmax(0,1fr)}
+  .card img{height:auto;aspect-ratio:2/1;border-radius:4px 4px 0 0;order:-1}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="hero">
+<h1><svg viewBox="18 26 806 410" role="img" aria-label="UltraSlopMania">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16">
+      <path fill="#251a45" d="M8 5a3 3 0 1 0 .01 0Z M0 -3a3 3 0 1 0 .01 0Z M16 -3a3 3 0 1 0 .01 0Z M0 13a3 3 0 1 0 .01 0Z M16 13a3 3 0 1 0 .01 0Z"/>
+    </pattern>
+    <path id="flash" d="M0 -38Q4 -5 32 0Q4 4 0 38Q-4 4 -32 0Q-4 -5 0 -38Z"/>
+    <path id="slop" fill-rule="evenodd" d="
+      M477 43H447V34Q447 26 439 26Q431 26 431 35Q431 42 440 47L458 57
+      Q479 69 479 92Q479 128 439 128Q400 128 400 95V84H431V94Q431 102 440 102
+      Q448 102 448 93Q448 86 439 81L421 71Q400 59 400 36Q400 -2 439 -2Q477 -2 477 32Z
+      M485 0H518V97H549V126H485Z
+      M554 38Q554 -2 594 -2Q634 -2 634 38V88Q634 128 594 128Q554 128 554 88Z
+      M586 36V90Q586 101 594 101Q602 101 602 90V36Q602 25 594 25Q586 25 586 36Z
+      M641 0H681Q718 0 718 37V49Q718 86 681 86H674V130Q674 140 664 140
+      Q654 140 654 132Q654 126 645 126H641Z
+      M674 27V59H678Q686 59 686 49V37Q686 27 678 27Z"/>
+  </defs>
+  <!-- ULTRA / MANIA -->
+  <g transform="translate(88 88) rotate(-4) skewX(-9)" fill="#fff5db">
+    <path fill-rule="evenodd" d="
+      M0 0H31V91Q31 101 38 101Q45 101 45 91V0H76V91Q76 128 38 128Q0 128 0 91Z
+      M82 0H114V97H144V126H82Z
+      M128 0H207V29H184V126H151V29H128Z
+      M212 0H252Q291 0 291 35V41Q291 61 274 68Q289 73 289 92V111L292 126H259
+      Q257 120 257 111V90Q257 80 248 80H244V126H212Z
+      M244 26V55H249Q258 55 258 46V35Q258 26 249 26Z
+      M296 126L317 0H366L386 126H352L350 106H331L329 126Z
+      M334 79H347L341 25Z"/>
+    <path transform="translate(0 6)" fill-rule="evenodd" d="
+      M0 286V144H52L66 213L80 144H132V286H94V213L79 286H52L37 213V286Z
+      M137 286L166 144H223L252 286H208L205 263H183L180 286Z
+      M187 233H201L194 174Z
+      M257 286V144H298L332 207V144H372V286H333L297 219V286Z
+      M380 144H421V286H380Z
+      M426 286L455 144H512L541 286H497L494 263H472L469 286Z
+      M476 233H490L483 174Z"/>
+
+    <!-- SLOP -->
+    <g fill="#14111f" stroke="#14111f" stroke-linejoin="round" stroke-width="17">
+      <use href="#slop" transform="translate(5 7)" stroke="#aa90ff"/>
+      <use href="#slop"/>
+    </g>
+    <use href="#slop" fill="#c0fa45"/>
+    <path d="M664 166Q674 177 674 184A10 10 0 0 1 654 184Q654 177 664 166Z"
+          fill="#c0fa45" stroke="#191621" stroke-width="7"/>
+    <path fill="#ff6847" d="M-5 319Q218 288 530 311L500 312L579 326Q342 313 -8 337L15 326Z"/>
+    <path fill="#ff6847" d="M555 286L591 195L618 195L589 286ZM603 286L661 207H692L643 286ZM657 286L703 246H735L702 286Z"/>
+    <path d="M-43 59H-12L-13 68ZM-62 81H-11L-11 90ZM-41 103H-7L-4 112Z"/>
+    <use href="#flash" transform="translate(728 152) scale(.75)"/>
+    <use href="#flash" transform="translate(751 193) scale(.36)"/>
+  </g>
+
+</svg></h1>
+<svg viewBox="783 30 475 410" role="img" aria-label="형광 잉크를 흘리는 주황색 프린터가 눈이 세 개인 웃는 얼굴을 인쇄합니다.">
+  <circle cx="1035" cy="228" r="184" fill="#9983fe"/>
+  <circle cx="1054" cy="236" r="185" fill="url(#dots)" opacity=".38"/>
+
+  <!-- 인쇄기 본체와 급지구 -->
+  <g transform="rotate(7 1025 226)" fill="#0c0913" stroke="#0c0913" stroke-width="9" stroke-linejoin="round">
+    <path d="M864 269L924 195H1187Q1210 195 1210 218V313Q1210 322 1202 330L1146 385
+             Q1137 394 1123 394H869Q851 394 851 376V289Q851 278 864 269Z"/>
+    <path fill="#c03932" d="M1116 252L1186 185Q1201 187 1201 204V299Q1201 310 1194 317L1137 373L1116 344Z"/>
+    <path fill="#ff9568" d="M848 260L908 191Q915 183 927 183H1181Q1192 183 1197 191L1133 267Z"/>
+    <path fill="#ff6847" d="M862 250H1120Q1142 250 1142 272V360Q1142 380 1120 380H862
+                            Q842 380 842 360V272Q842 250 862 250Z"/>
+    <path fill="none" stroke="#ffc395" stroke-width="6" stroke-linecap="round" d="M858 287V276Q858 266 869 266H949M961 266H968"/>
+    <path stroke-width="6" d="M902 224L922 201H1155L1134 224Z"/>
+    <path stroke-width="6" stroke-linecap="round" d="M1160 298L1184 272M1160 312L1184 286M1160 326L1184 300"/>
+    <circle cx="1109" cy="282" r="12" fill="#c0fa45" stroke-width="6"/>
+    <circle cx="1073" cy="282" r="8" stroke="none"/>
+    <rect x="869" y="304" width="245" height="47" rx="13" stroke="none"/>
+
+    <!-- 절취선이 있는 연속 용지 -->
+    <path d="M924 218Q950 157 877 66L899 75L913 60L936 71L952 54L976 66L994 52
+             L1017 62L1038 47L1060 58L1080 43L1102 53L1121 38
+             Q1174 117 1126 218Z" fill="#fffdf3"/>
+    <path d="M944 200L1127 180L1119 213H931Z" fill="#e4d5ff" stroke="none"/>
+    <path d="M918 86Q957 143 951 198M1107 66Q1136 129 1101 196"
+          fill="none" stroke-width="5" stroke-dasharray="6 8"/>
+    <path d="M920 218H1135" stroke-linecap="round"/>
+    <g transform="rotate(-9 1029 127)">
+      <g stroke="none">
+        <ellipse cx="986" cy="112" rx="12" ry="25"/>
+        <ellipse cx="1029" cy="108" rx="12" ry="25"/>
+        <ellipse cx="1072" cy="112" rx="12" ry="25"/>
+      </g>
+      <path d="M981 153Q1028 203 1077 153M974 158L987 147M1071 147L1084 158"
+            fill="none" stroke-linecap="round" stroke-width="8"/>
+    </g>
+
+    <!-- 잉크가 새는 배출구 -->
+    <path fill="#c0fa45" stroke-width="8" d="M885 340Q885 322 907 322H1083Q1098 322 1098 341
+      Q1098 353 1086 353H1064Q1044 353 1044 370V398Q1044 415 1028 415Q1012 415 1012 398V382
+      Q1012 371 1003 371Q995 371 995 381V389Q995 399 984 399Q973 399 973 389V367Q973 355 960 355
+      H942Q929 355 929 366V406Q929 424 912 424Q895 424 895 406V364Q895 356 890 352Q885 347 885 340Z"/>
+    <path d="M904 351Q904 338 917 338H936M907 370V392M1023 368Q1023 351 1036 346" stroke="#fffdf3"
+          stroke-width="6" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- 잉크 방울과 반짝임 -->
+  <g fill="#c0fa45" stroke="#17141e" stroke-width="7" stroke-linejoin="round">
+    <use href="#flash" transform="translate(1214 152) rotate(9) scale(1.1)"/>
+    <path d="M848 402Q816 432 804 414Q794 395 848 402Z"/>
+    <path d="M819 378Q788 383 789 370Q793 356 819 378Z" stroke-width="5"/>
+  </g>
+  <g fill="#fff5db">
+    <use href="#flash" transform="translate(1183 405) scale(.76)"/>
+    <use href="#flash" transform="translate(1216 375) scale(.33)"/>
+    <path d="M895 132L845 88L864 79ZM891 152L835 139L840 121ZM898 174L851 186L850 169Z"/>
+  </g>
+</svg>
+</div>
+<p class="intro"><strong>세 번째 눈은 일부러 그렸습니다.</strong> AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 찾는 작은 실험들의 모음입니다.</p>
+
+<h2>프로젝트</h2>
+<ul class="list">
+  <li class="card">
+    <div class="txt">
+      <span class="no">01</span>
+      <h3><a href="UltraAISlide/">UltraAISlide</a></h3>
+      <p>주제 한 줄로 발표 자료를 만드는 스킬입니다. 결과물은 인터넷 없이 열 수 있는 HTML 파일 하나입니다.</p>
+    </div>
+    <img src="UltraAISlide/social-preview.png" width="1280" height="640" alt="">
+  </li>
+</ul>
+</main>
+<footer class="wrap">
+  <a class="btn" href="https://github.com/baekenough/UltraSlopMania">GitHub 저장소</a>
+  <a href="fonts/LICENSE.txt">글꼴 라이선스</a>
+</footer>
+</body>
+</html>

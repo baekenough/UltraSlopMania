@@ -14,3 +14,12 @@ Versions, sources and licences are listed in [vendor/THIRD_PARTY_NOTICES.md](./p
 - [vendor/pretendard/LICENSE.txt](./projects/UltraAISlide/skills/ultra-ai-slide/vendor/pretendard/LICENSE.txt)
 - [vendor/lucide/LICENSE.txt](./projects/UltraAISlide/skills/ultra-ai-slide/vendor/lucide/LICENSE.txt)
 - [vendor/pptxgenjs/LICENSE.txt](./projects/UltraAISlide/skills/ultra-ai-slide/vendor/pptxgenjs/LICENSE.txt)
+
+## Font on the web pages
+
+`site/fonts/sans-subset.woff2` and `projects/UltraAISlide/site/fonts/sans-subset.woff2` are modified versions (subsets, renamed `Site Sans`) of Pretendard (https://github.com/orioncactus/pretendard), under the SIL Open Font License 1.1.
+Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard.
+The licence text stands next to each file:
+
+- [site/fonts/LICENSE.txt](./site/fonts/LICENSE.txt)
+- [projects/UltraAISlide/site/fonts/LICENSE.txt](./projects/UltraAISlide/site/fonts/LICENSE.txt)

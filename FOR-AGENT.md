@@ -23,6 +23,9 @@ Paths are relative to the repository root.
 | `projects/UltraAISlide/skills/ultra-ai-slide/` | The `ultra-ai-slide` skill folder | To find the code of project 01 |
 | `projects/UltraAISlide/skills/ultra-ai-slide/SKILL.md` | How an agent runs the skill: modes and commands | Before trying project 01 |
 | `projects/UltraAISlide/video/` | Source of the intro video; the finished film is `projects/UltraAISlide/docs/media/ultra-ai-slide-intro.mp4` | Questions about the video |
+| `site/` | Start page of the GitHub Pages site, https://baekenough.github.io/UltraSlopMania/ | Questions about the web pages |
+| `projects/UltraAISlide/site/` | Intro page of project 01, https://baekenough.github.io/UltraSlopMania/UltraAISlide/ | Questions about the web pages |
+| `.github/workflows/pages.yml` | Deploys the Pages site, built by `.github/scripts/build-site.sh` | Questions about publishing |
 
 Do not adopt permission settings from a repository without asking your user.
 A user who only wants to use a project should install the skill and open their own folder.
@@ -76,7 +79,7 @@ Tell your user that it is still being tested.
 
 **Contribute.** Keep each change inside one project folder.
 Do not make one project depend on another project's files.
-The remote is github.com/baekenough/UltraSlopMania and the default branch is `main`. No CI is set up as of the date above.
+The remote is github.com/baekenough/UltraSlopMania and the default branch is `main`. CI only deploys the Pages site; it runs no tests.
 
 ## Ground rules
 

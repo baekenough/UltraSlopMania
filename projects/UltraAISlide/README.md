@@ -160,6 +160,7 @@ Claude의 첫 글자 표시는 2.9초로, 기준 2.5초에 미달입니다.
 
 ## 문서
 
+- [소개 페이지](https://baekenough.github.io/UltraSlopMania/UltraAISlide/)
 - [스킬 지침](./skills/ultra-ai-slide/SKILL.md)
 - [슬라이드 내용 형식](./skills/ultra-ai-slide/references/spec-format.md)
 - [인터페이스 명세](./docs/CONTRACT.md)
