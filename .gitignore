@@ -47,3 +47,8 @@ projects/*/out/
 /.omcustom.lock.json
 .claude-pipeline-*
 .omcustom-backup-*/
+
+# Personal agent files at any depth
+**/.claude/settings.local.json
+**/.claude/outputs/
+**/.claude/agent-memory-local/
