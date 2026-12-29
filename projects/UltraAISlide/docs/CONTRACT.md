@@ -104,7 +104,7 @@ Packaging rules: folder name and frontmatter `name` are both `ultra-ai-slide`; f
 
 Licence:
 - The project is under the MIT licence, `Copyright (c) 2026 baekenough`. The text stands in `LICENSE` in the repository root and, because only the skill folder ships, as an identical copy in `skills/ultra-ai-slide/LICENSE`. The frontmatter of `SKILL.md` has `license: MIT`.
-- Not covered: the vendored parts, which keep their own licences (`LICENSE.txt` in each folder of `vendor/`, overview in `vendor/THIRD_PARTY_NOTICES.md`), and the development harness of the repository, which is listed in `THIRD_PARTY_NOTICES.md` in the repository root.
+- Not covered: the vendored parts, which keep their own licences (`LICENSE.txt` in each folder of `vendor/`, overview in `vendor/THIRD_PARTY_NOTICES.md`).
 - **Decks belong to their users.** The licence covers the skill, not what is made with it. The project claims no rights in the topic, texts, notes and arrangement of a deck and asks for no credit on the slides, and the drawings that the skill makes for a deck may be used with it without conditions. Only what is embedded in the HTML file as a part of its own keeps its licence and its notice: the player code (MIT), the Pretendard font (OFL-1.1) and the Lucide icons (ISC, partly MIT). The notices stand in the file (7.1) and stay there when it is passed on.
 
 Import rules:

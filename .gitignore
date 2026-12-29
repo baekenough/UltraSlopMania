@@ -39,11 +39,11 @@ venv/
 # Generated decks and exports
 projects/*/out/
 
-# Per-user harness state
-.claude/settings.local.json
-.claude/outputs/
-.claude/agent-memory-local/
+# Local development harness
+/.claude/
+/guides/
+/CLAUDE.md
+/.omcustomrc.json
+/.omcustom.lock.json
 .claude-pipeline-*
-
-# oh-my-customcode backups
 .omcustom-backup-*/

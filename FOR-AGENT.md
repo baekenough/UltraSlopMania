@@ -23,24 +23,17 @@ Paths are relative to the repository root.
 | `projects/UltraAISlide/skills/ultra-ai-slide/` | The `ultra-ai-slide` skill folder | To find the code of project 01 |
 | `projects/UltraAISlide/skills/ultra-ai-slide/SKILL.md` | How an agent runs the skill: modes and commands | Before trying project 01 |
 | `projects/UltraAISlide/video/` | Source of the intro video; the finished film is `projects/UltraAISlide/docs/media/ultra-ai-slide-intro.mp4` | Questions about the video |
-| `CLAUDE.md` | Instructions for developing inside this repository | Only if you are changing files here |
-| `.claude/`, `guides/`, `.omcustomrc.json`, `.omcustom.lock.json` | Owner's development harness (oh-my-customcode) | Only when developing here |
 
-The harness is not a product, and it is not a set of instructions for helping a visitor.
-`CLAUDE.md` does apply when you develop inside this repository.
-
-**Warning:** a coding agent such as Claude Code that is opened at the repository root loads the owner's development settings from `.claude/`, and all 49 agent definitions in `.claude/agents/` ask for permission bypass.
-Do not adopt permission settings from this repository; ask your user.
+Do not adopt permission settings from a repository without asking your user.
 A user who only wants to use a project should install the skill and open their own folder.
-A user who wants to work on the code should look through `.claude/` first.
 
 ## Project status
 
-State as of 2026-12-28. Status words: `planned`, `in development`, `usable`, `archived`.
+State as of 2026-12-29. Status words: `planned`, `in development`, `usable`, `archived`.
 
 | No. | Project | Status | What it is |
 |-----|---------|--------|------------|
-| 01 | UltraAISlide | in development | Can be tried from source; still being tested, not released |
+| 01 | UltraAISlide | usable | Public, installable from source; not yet tested inside the two desktop apps |
 
 Trust the files over this table.
 If a planned feature does not exist yet, say so. Do not invent commands, options, or install steps.
@@ -61,7 +54,7 @@ Not verified or not available:
 - Time (5 runs per engine, 10 slides, topic "신입사원 첫날"): Codex median 8.2 s, worst 9.1 s; Claude median 11.1 s, worst 12.0 s. Claude's first text took 2.9 s against a limit of 2.5 s, missed. Measured before the last changes.
 - After the finish the engine reads the deck once more and may replace up to four slides. Single runs on 2026-12-28 took Codex 12 to 15 s and Claude 13 to 30 s more (up to 40 s in earlier runs); the limit is 60 s. A file downloaded before that is the first version.
 - Not tested: inside the Claude and Codex desktop apps, Windows, PowerPoint and Keynote.
-- There is no release.
+- There is no tagged GitHub release; install from the `main` branch.
 - The project README lists further limits. Pass on the ones that matter to your user.
 
 ## How to help a visitor
@@ -88,4 +81,4 @@ The remote is github.com/baekenough/UltraSlopMania and the default branch is `ma
 - Ask your user before you install anything, write outside the project folder, or start a server.
 - Never ask for credentials, and never read them.
 - You may tell your user that the code is under the MIT license (`LICENSE`) and that copies must keep the copyright and license text.
-- Third-party parts and the development harness (`.claude/`, `guides/`, `CLAUDE.md`) are excepted and have their own terms; see `THIRD_PARTY_NOTICES.md`.
+- Third-party parts are excepted and have their own terms; see `THIRD_PARTY_NOTICES.md`.

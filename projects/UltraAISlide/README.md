@@ -5,7 +5,7 @@ https://github.com/user-attachments/assets/efc373ab-21ac-4bce-8027-5fd1621e4b48
 소리는 처음에 꺼져 있으며 재생기에서 켤 수 있습니다.
 
 주제 한 줄로 발표 자료를 만드는 스킬입니다.
-Claude Desktop과 Codex Desktop에서 쓸 수 있도록 개발하고 있습니다.
+Claude Desktop과 Codex Desktop에서 쓸 수 있도록 만들었습니다.
 로컬 세션에서 요청하면 여러 AI 작업자가 슬라이드를 나누어 작성합니다.
 작성 과정은 웹 화면에서 볼 수 있습니다.
 결과물은 CSS, JS, 글꼴을 모두 담은 HTML 파일 하나입니다.
@@ -13,7 +13,6 @@ Claude Desktop과 Codex Desktop에서 쓸 수 있도록 개발하고 있습니�
 Chromium, Google Chrome, WebKit에서 네트워크 요청이 한 건도 없는 것을 확인했습니다.
 
 > [!IMPORTANT]
-> 개발 중이며 아직 출시하지 않았습니다.
 > 아래 사용법의 전체 과정은 두 앱에서 아직 확인하지 않았습니다.
 
 ## 준비물
