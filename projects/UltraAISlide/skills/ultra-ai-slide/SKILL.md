@@ -136,7 +136,7 @@ You and your subagents write the slides, and the page shows them as they arrive.
 
    - **With subagents** (preferred): one slide per subagent, as many at the same time as the app allows, the rest in a queue. Never two writers for the same slide.
    - **Without subagents**: write and push slide 1, then slide 2, and so on. Push each slide as soon as it is written, so that the user sees progress.
-5. Read each result. Correct everything listed in `issues`, also when `skipped` is 0, and push that complete slide again. `unusedOmitted` counts further texts that are not on the slide and that `issues` had no room to list. Correct the listed `unused-text` entries, push again and look again until neither is left.
+5. Read each result. Correct everything listed in `issues`, also when `skipped` is 0, and push that complete slide again. `unusedOmitted` counts further texts that are not on the slide and that `issues` had no room to list. Correct the listed `unused-text` entries, push again and look again. If `issues` is empty but `unusedOmitted` remains, the limit of the run is used up: compare the fields of the slide with section 4 of `references/spec-format.md`, correct them, push once more and go on.
 6. When every slide is pushed, read the whole deck once as the audience, before you `fetch`. Correct at most 4 slides, and only for one of these reasons: a wrong figure, a contradiction in assumptions, contacts or terms between slides, a cell that does not say what to do, empty words, mixed speech level. Keep the claim, the kind, the picture and the number of items, and add no facts. Push each corrected slide completely with `--slide <n> --run <runId>`. If nothing is wrong, change nothing.
 7. Get the deck with `fetch` (section 2, step 4) and check `fallbacks` (section 5). Use `push --finish --run <runId> --port <port>` only to give up on missing slides.
 
@@ -146,7 +146,7 @@ Give each subagent exactly this:
 - the topic, the audience and all facts the user supplied that matter for this slide
 - the path of the outline file, and the number and kind of its own slide
 - the path of the file to write, and the exact `push` command with slide number, `runId` and port filled in
-- the instruction to push only its own slide, to correct everything in `issues` and push again until it is empty and `unusedOmitted` is gone, to change no other files and to return one line: slide number, accepted, skipped, exit code
+- the instruction to push only its own slide, to correct everything in `issues` and push again until it is empty, to compare the fields with section 4 of the guide and push only once more if `unusedOmitted` still remains, to change no other files and to return one line: slide number, accepted, skipped, `unusedOmitted` if any, exit code
 
 ## 4. Build mode
 
