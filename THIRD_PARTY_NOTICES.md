@@ -4,6 +4,7 @@ This repository is under the MIT licence in [LICENSE](./LICENSE), Copyright (c) 
 That licence does not cover the parts named in this file. They come from other projects and keep their own terms.
 
 Commits up to and including 9ca934b still contain the development harness (oh-my-customcode, PolyForm Noncommercial License 1.0.0) and other third-party files, and the terms for all of those commits are in the [THIRD_PARTY_NOTICES.md of commit 9ca934b](https://github.com/baekenough/UltraSlopMania/blob/9ca934b4f5978acb1356b05927a918bdbfbbc10b/THIRD_PARTY_NOTICES.md).
+Commits from 1777ee8 up to and including 21c6f29 also contain copies or translations of official Claude Code documentation by Anthropic in `guides/claude-code/`; the rights to these texts remain with Anthropic, and the MIT licence does not cover them.
 
 ## Code and font shipped with UltraAISlide
 
