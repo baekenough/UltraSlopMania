@@ -1,8 +1,8 @@
 # UltraAISlide
 
-<a href="./docs/media/ultra-ai-slide-intro.mp4"><img src="./docs/media/ultra-ai-slide-intro.gif" alt="주제 한 줄을 입력하면 이름표가 붙은 여러 AI 커서가 동시에 슬라이드를 그리는 소개 영상 미리보기" width="100%"></a>
+https://github.com/user-attachments/assets/efc373ab-21ac-4bce-8027-5fd1621e4b48
 
-[소리가 있는 33초 전체 영상은 이 링크에서 열립니다](./docs/media/ultra-ai-slide-intro.mp4)
+소리는 처음에 꺼져 있으며 재생기에서 켤 수 있습니다.
 
 주제 한 줄로 발표 자료를 만드는 스킬입니다.
 Claude Desktop과 Codex Desktop에서 쓸 수 있도록 개발하고 있습니다.
@@ -165,7 +165,7 @@ Claude의 첫 글자 표시는 2.9초로, 기준 2.5초에 미달입니다.
 - [슬라이드 내용 형식](./skills/ultra-ai-slide/references/spec-format.md)
 - [인터페이스 명세](./docs/CONTRACT.md)
 - [품질 기준](./docs/QUALITY.md)
-- [소개 영상 완성본(MP4, 33초, 소리 포함)](./docs/media/ultra-ai-slide-intro.mp4)
+- [소개 영상 완성본 내려받기(MP4, 33초, 소리 포함)](https://github.com/baekenough/UltraSlopMania/raw/main/projects/UltraAISlide/docs/media/ultra-ai-slide-intro.mp4)
 - [소개 영상을 렌더링하는 소스 코드](./video/)
 
 ## 라이선스
