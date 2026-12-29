@@ -191,6 +191,15 @@ function runInput(options, first) {
   };
 }
 
+// Check a reply of the lines request before its numbers are added up or sorted.
+function linesReply(reply) {
+  const count = value => Number.isSafeInteger(value) && value >= 0;
+  const list = value => Array.isArray(value) && value.every(entry => count(entry?.line));
+  const { accepted, skipped, unused = [], unusedOmitted = 0 } = reply ?? {};
+  if (!count(accepted) || !list(skipped) || !list(unused) || !count(unusedOmitted)) throw refused();
+  return { accepted, skipped, unused, unusedOmitted };
+}
+
 /** @param {ClientOptions & {outline?:boolean,slide?:number,file?:string,topic?:string,count?:number,finish?:boolean}} options
  * @returns {Promise<number>} */
 export async function pushLines(options) {
@@ -207,7 +216,7 @@ export async function pushLines(options) {
     let lineOffset = 0;
     let accepted = 0;
     let skipped = 0;
-    let unusedOmitted = 0;
+    let unusedTotal = 0;
     async function retry() {
       if (now() + 500 > until) throw refused('no-outline');
       await (options.sleep ?? wait)(500);
@@ -225,15 +234,14 @@ export async function pushLines(options) {
         const query = new URLSearchParams({ source, final: final ? '1' : '0' });
         if (options.slide) query.set('n', String(options.slide));
         try {
-          const result = await client.post('/api/runs/' + runId + '/lines?' + query, text, writer);
+          const result = linesReply(await client.post('/api/runs/' + runId + '/lines?' + query, text, writer));
           accepted += result.accepted;
           skipped += result.skipped.length;
-          // The 20-entry CLI preview is separate from the parser's reporting limits.
-          unusedOmitted += result.unusedOmitted ?? 0;
+          unusedTotal += result.unused.length + result.unusedOmitted;
           // Both lists are in request order. Preserve field order within a line,
           // even when an accepted line has several unused fields.
           const room = 20 - issues.length;
-          const pending = result.skipped.slice(0, room).concat((result.unused ?? []).slice(0, room));
+          const pending = result.skipped.slice(0, room).concat(result.unused.slice(0, room));
           for (const issue of pending.sort((a,b) => a.line - b.line).slice(0, room)) {
             issues.push({ ...issue, line: lineOffset + issue.line });
           }
@@ -262,6 +270,8 @@ export async function pushLines(options) {
       if (!runId || !/^[\w-]+$/.test(runId)) throw refused('no-outline');
       await client.post('/api/runs/' + runId + '/finish');
     }
+    // Omitted by the parser's limits or by the 20 entries of `issues`.
+    const unusedOmitted = unusedTotal - issues.filter(issue => issue.reason === 'unused-text').length;
     if (!options.json) {
       for (const issue of issues) {
         const message = issue.reason === 'unused-text'

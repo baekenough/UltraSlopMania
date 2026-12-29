@@ -237,9 +237,9 @@ test('A10 · combined push reports node.desc once on each affected line',async t
   assert.deepEqual(issues,[8,9].map(line=>({line,reason:'unused-text',detail:'node.desc'})));
 });
 
-test('A10 A11 · push and build aggregate only parser omissions, once per command',async t=>{
+test('A10 A11 · push and build aggregate omitted unused fields, once per command',async t=>{
   const ctx=await setup(t);
-  for (const [slides,fields,omitted] of [[1,10,0],[1,12,6],[7,10,10],[7,12,52]]) {
+  for (const [slides,fields,parserOmitted] of [[1,10,0],[1,12,6],[7,10,10],[7,12,52]]) {
     // Each slide is a separate request. Three items per request, unique field names.
     const chunks=[spec.replace('"count":1','"count":'+(slides+1))];
     for(let n=2;n<=slides+1;n++) {
@@ -251,6 +251,8 @@ test('A10 A11 · push and build aggregate only parser omissions, once per comman
         {t:'notes',text:'옷감을 펼쳐 봅니다'},{t:'end'}));
     }
     for(const command of ['push','build']) {
+      // Push also counts what its own 20 entries leave out.
+      const omitted=command==='push'?3*slides*fields-20:parserOmitted;
       const posts=ctx.posts.length;
       const args=command==='push'?['push','-']:['build','-','--out',slides+'-'+fields+'.html'];
       const result=await ctx.cli([...args,'--json'],'',0,{stdin:Readable.from(chunks)});
@@ -281,3 +283,81 @@ test('A10 A11 · push and build aggregate only parser omissions, once per comman
   assert.equal(plain.stdout.text,'accepted 4, skipped 0, runId '+run.id+'\n');
   assert.equal(plain.stderr.text.split('\n').filter(s=>s.includes('1건') && s.includes('생략')).length,1);
 });
+
+// A complete slide with one chip per entry of `fields`, each with that many unused fields.
+const chips=fields=>ndjson({t:'head',title:'실을 고릅니다',items:3},...fields.map((count,i)=>({t:'chip',text:'색 고르기 '+i,
+  ...Object.fromEntries(Array.from({length:count},(_,k)=>['extra'+i+'_'+k,'값']))})),
+{t:'notes',text:'실을 옷에 대 봅니다'},{t:'end'});
+const unusedIn=data=>data.issues.filter(i=>i.reason==='unused-text').length;
+
+test('A10 · unused texts beyond the 20 issues are counted, in one request and over several',async t=>{
+  const ctx=await setup(t);
+  const run=ctx.start(3);
+  const args=['push','--slide','3','--run',run.id,'-','--json'];
+  const rows=chips([9,9,7]).trimEnd().split('\n');
+  const bad='bad\n'.repeat(4);
+  const cases=[
+    ['one request',[rows.join('\n')+'\n'],20,5,0],
+    ['one request per line',rows.map(row=>row+'\n'),20,5,0],
+    ['skipped lines first',[bad+rows.join('\n')+'\n'],16,9,4],
+    ['skipped lines in between, over several requests',[rows[0]+'\n',rows[1]+'\n'+bad,rows.slice(2).join('\n')+'\n'],16,9,4],
+    ['skipped lines after a full list',[rows.join('\n')+'\n','bad\n'],20,5,1],
+    ['parser limit and full list',[chips([12,12,3])],20,7,0]
+  ];
+  for(const [name,chunks,listed,omitted,skipped] of cases) {
+    const result=await ctx.cli(args,'',0,{stdin:Readable.from(chunks)});
+    const data=JSON.parse(result.stdout.text);
+    assert.equal(data.accepted,6,name);
+    assert.equal(data.skipped,skipped,name);
+    assert.equal(data.issues.length,20,name);
+    assert.equal(unusedIn(data),listed,name);
+    assert.equal(data.unusedOmitted,omitted,name);
+    assert.match(result.stderr.text,new RegExp('^[^\\n]*\\b'+omitted+'건[^\\n]*생략[^\\n]*\\n$'),name);
+  }
+});
+
+test('A10 · exactly 20 unused texts leave unusedOmitted out',async t=>{
+  const ctx=await setup(t);
+  const run=ctx.start(3);
+  const args=['push','--slide','3','--run',run.id,'-','--json'];
+  for(const [fields,omitted] of [[[7,7,6],undefined],[[7,7,7],1]]) {
+    const result=await ctx.cli(args,chips(fields));
+    const data=JSON.parse(result.stdout.text);
+    assert.equal(unusedIn(data),20);
+    assert.equal(Object.hasOwn(data,'unusedOmitted'),omitted!==undefined);
+    assert.equal(data.unusedOmitted,omitted);
+    assert.equal(result.stderr.text==='',omitted===undefined);
+  }
+});
+
+const entry={line:1,reason:'unused-text',detail:'chip.extra'};
+const wrong=['1',-1,1.5,1e300,null];
+const malformed={
+  counts:[...[...wrong,undefined].map(accepted=>({accepted})),...wrong.map(unusedOmitted=>({unusedOmitted}))],
+  lists:[...['x',{length:1},null].flatMap(value=>[{unused:value},{skipped:value}]),{skipped:undefined},
+    {unused:[entry,3]},{unused:[null]},{skipped:[null]}],
+  'line numbers':[...wrong,undefined].flatMap(line=>[{unused:[{...entry,line}]},{skipped:[{line,reason:'not-json'}]}])
+};
+for(const [name,parts] of Object.entries(malformed)) {
+  test('A10 · push refuses a lines reply with malformed '+name+', without a retry',async t=>{
+    const ctx=await setup(t);
+    const run=ctx.start(1);
+    const health=(await call(ctx.app.handler,'/api/health')).data();
+    async function push(reply,code) {
+      // As over HTTP: undefined properties disappear.
+      const body=JSON.stringify(reply);
+      let sent=0;
+      const request=async opts=>opts.token ? (sent++,JSON.parse(body)) : health;
+      const result=await ctx.cli(['push','--slide','1','--run',run.id,'-','--json'],head('우산을 폅니다'),code,{request});
+      return {body,sent,stdout:result.stdout.text,stderr:result.stderr.text};
+    }
+    const good={accepted:1,skipped:[]};
+    assert.equal((await push(good,0)).sent,2);
+    for(const reply of [null,...parts.map(part=>({...good,...part}))]) {
+      const {body,sent,stdout,stderr}=await push(reply,6);
+      assert.equal(sent,1,body);
+      assert.equal(stdout,'',body);
+      assert.match(stderr,/요청이 거절되었습니다/,body);
+    }
+  });
+}

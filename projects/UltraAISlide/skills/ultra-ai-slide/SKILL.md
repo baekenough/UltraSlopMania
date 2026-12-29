@@ -125,7 +125,7 @@ You and your subagents write the slides, and the page shows them as they arrive.
    node "<skill>/scripts/ultra-ai-slide.mjs" push "<folder>/outline.ndjson" --outline --count <count> --port <port> --json
    ```
 
-   It prints `{"accepted","skipped","issues","runId"}`. **Note the `runId`** and give it to every later command: `push --run` and `stop --run` act only while this run is the current one. If another run has taken its place, they change nothing and end with code 6. `fetch --run` still works then: a server keeps its last three finished runs.
+   It prints `{"accepted","skipped","issues","runId"}`, and `unusedOmitted` if it is above 0 (step 5). **Note the `runId`** and give it to every later command: `push --run` and `stop --run` act only while this run is the current one. If another run has taken its place, they change nothing and end with code 6. `fetch --run` still works then: a server keeps its last three finished runs.
 
    If a line was skipped, `issues` holds its number and the reason. End this run with `push --finish --run <runId> --port <port>`, correct the file and push the whole outline again. That gives a new `runId`.
 4. Write the slides, one file and one `push` per slide:
@@ -136,7 +136,7 @@ You and your subagents write the slides, and the page shows them as they arrive.
 
    - **With subagents** (preferred): one slide per subagent, as many at the same time as the app allows, the rest in a queue. Never two writers for the same slide.
    - **Without subagents**: write and push slide 1, then slide 2, and so on. Push each slide as soon as it is written, so that the user sees progress.
-5. Read each result. Correct everything listed in `issues`, also when `skipped` is 0, and push that complete slide again.
+5. Read each result. Correct everything listed in `issues`, also when `skipped` is 0, and push that complete slide again. `unusedOmitted` counts further texts that are not on the slide and that `issues` had no room to list. Correct the listed `unused-text` entries, push again and look again until neither is left.
 6. When every slide is pushed, read the whole deck once as the audience, before you `fetch`. Correct at most 4 slides, and only for one of these reasons: a wrong figure, a contradiction in assumptions, contacts or terms between slides, a cell that does not say what to do, empty words, mixed speech level. Keep the claim, the kind, the picture and the number of items, and add no facts. Push each corrected slide completely with `--slide <n> --run <runId>`. If nothing is wrong, change nothing.
 7. Get the deck with `fetch` (section 2, step 4) and check `fallbacks` (section 5). Use `push --finish --run <runId> --port <port>` only to give up on missing slides.
 
@@ -146,7 +146,7 @@ Give each subagent exactly this:
 - the topic, the audience and all facts the user supplied that matter for this slide
 - the path of the outline file, and the number and kind of its own slide
 - the path of the file to write, and the exact `push` command with slide number, `runId` and port filled in
-- the instruction to push only its own slide, to correct everything in `issues`, to change no other files and to return one line: slide number, accepted, skipped, exit code
+- the instruction to push only its own slide, to correct everything in `issues` and push again until it is empty and `unusedOmitted` is gone, to change no other files and to return one line: slide number, accepted, skipped, exit code
 
 ## 4. Build mode
 
@@ -161,13 +161,13 @@ Works with nothing but Node: no server, no port, no account.
    ```
 
    Optional: `--pptx "<folder>/deck.pptx"` if the user wants PowerPoint, `--theme <id>`, `--transition fade|push|none`, `--no-steps` to show each slide complete at once.
-4. Read the JSON `{"html","pptx","slides","skipped","issues","fallbacks"}`. Exit code 0 alone does not mean that the deck is good:
+4. Read the JSON `{"html","pptx","slides","skipped","issues","fallbacks"}`, which can also hold `unusedOmitted` (section 3, step 5). Exit code 0 alone does not mean that the deck is good:
    - `slides` is the number you wrote.
    - `skipped`: correct these lines.
    - `issues`: shorten a text marked `truncated`, replace characters marked `uncovered`, reword the headline of a slide marked `duplicate-title`, check figures and units of a calculation marked `unit-mismatch`, use either figures or words for all terms of one marked `non-numeric-result`, and move a text marked `unused-text` to a field of the item or to `notes`.
    - `fallbacks`: see section 5.
 
-   Build again with `--overwrite` until all three lists are empty.
+   Build again with `--overwrite` until all three lists are empty and `unusedOmitted` is gone.
 
 In a remote session, save the file where the app offers files to the user, and hand it over there.
 
