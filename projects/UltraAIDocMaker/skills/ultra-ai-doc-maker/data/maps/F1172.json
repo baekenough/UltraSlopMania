@@ -1,0 +1,549 @@
+{
+  "v": 1,
+  "form": "F1172",
+  "sha256": "0046882b07d459ea8cdc99ca247cbff83f44fbb879fbb6c9480a607d7c2686eb",
+  "omit": [],
+  "fields": [
+    {
+      "key": "org",
+      "label": "통지서를 보내는 행정기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "행정기관명",
+      "find": "행정기관명",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "recipient",
+      "label": "수신자 성명과 괄호 안의 우편번호, 도로명주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "수신자  ",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "via",
+      "label": "경유기관과 최종 수신기관의 장",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "(경유)",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "petition",
+      "label": "민원 처리기간 연장 여부(이의신청 연장과 택일)",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "[  ]민원의 처리기간",
+      "options": [
+        "민원의 처리기간"
+      ],
+      "required": false
+    },
+    {
+      "key": "objection",
+      "label": "이의신청 결정기간 연장 여부(민원 연장과 택일)",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "[  ]이의신청의 결정기간",
+      "options": [
+        "이의신청의 결정기간"
+      ],
+      "required": false
+    },
+    {
+      "key": "caseNumber",
+      "label": "민원 또는 이의신청 접수번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 4
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "caseDate",
+      "label": "민원 또는 이의신청 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 34
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "petitionName",
+      "label": "신청한 민원명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 4
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "initialPeriod",
+      "label": "처음 안내한 처리기간",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 4
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "due",
+      "label": "처리를 마칠 예정일",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 34
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "reason",
+      "label": "처리기간을 연장한 사유",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 4
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "team",
+      "label": "민원 처리 담당자의 소속",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 9,
+        "col": 8
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contactName",
+      "label": "민원 처리 담당자의 이름",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 10,
+        "col": 8
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contactPhone",
+      "label": "민원 처리 담당자의 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 10,
+        "col": 35
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "remarks",
+      "label": "민원인에게 추가로 안내할 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "sender",
+      "label": "발신 명의",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "발신명",
+      "required": false
+    },
+    {
+      "key": "seal",
+      "label": "발신 기관장의 직인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "의직인",
+      "required": false
+    },
+    {
+      "key": "drafter",
+      "label": "기안자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 14,
+        "col": 0
+      },
+      "expect": "기안자  (직위/직급) 서명",
+      "required": false
+    },
+    {
+      "key": "reviewer",
+      "label": "검토자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 14,
+        "col": 15
+      },
+      "expect": " 검토자  (직위/직급)서명",
+      "required": false
+    },
+    {
+      "key": "approver",
+      "label": "결재권자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 14,
+        "col": 32
+      },
+      "expect": " 결재권자  (직위/직급)서명",
+      "required": false
+    },
+    {
+      "key": "cooperator1",
+      "label": "협조자란 1번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 3
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "cooperator2",
+      "label": "협조자란 2번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 7
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "cooperator3",
+      "label": "협조자란 3번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 16
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "cooperator4",
+      "label": "협조자란 4번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 17
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "cooperator5",
+      "label": "협조자란 5번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 31
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 4,
+      "required": false
+    },
+    {
+      "key": "cooperator6",
+      "label": "협조자란 6번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 44
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 5,
+      "required": false
+    },
+    {
+      "key": "cooperator7",
+      "label": "협조자란 7번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 47
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 6,
+      "required": false
+    },
+    {
+      "key": "dispatch",
+      "label": "문서 시행번호와 시행일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 16,
+        "col": 3
+      },
+      "expect": " 처리과명-일련번호(시행일)",
+      "required": false
+    },
+    {
+      "key": "inboundRecord",
+      "label": "문서 접수번호와 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 16,
+        "col": 31
+      },
+      "expect": "    처리과명-일련번호(접수일)",
+      "required": false
+    },
+    {
+      "key": "zip",
+      "label": "발신 기관의 우편번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 0
+      },
+      "expect": "우",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "address",
+      "label": "발신 기관의 도로명주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 3
+      },
+      "expect": "도로명주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "website",
+      "label": "발신 기관의 홈페이지 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 30
+      },
+      "expect": "홈페이지 주소",
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "phone",
+      "label": "발신 부서의 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 0
+      },
+      "expect": "전화번호(  )",
+      "slots": [
+        ")"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "fax",
+      "label": "발신 부서의 팩스번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 7
+      },
+      "expect": "팩스번호(  )",
+      "slots": [
+        ")"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "email",
+      "label": "담당자의 업무용 전자우편 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 30
+      },
+      "expect": "기안자의 전자우편주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "disclosure",
+      "label": "통지서 공개 구분과 비공개 사유의 호 번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 46
+      },
+      "expect": "공개구분",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    }
+  ]
+}

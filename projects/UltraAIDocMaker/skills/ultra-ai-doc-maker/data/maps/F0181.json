@@ -1,0 +1,235 @@
+{
+  "v": 1,
+  "form": "F0181",
+  "sha256": "565fba4eb8dcea36b27f98b12652207fc6687af2983de8c23662323d5f1d1886",
+  "omit": [],
+  "fields": [
+    {
+      "key": "noticeNumber",
+      "label": "주민자치위원 모집 공고번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "순창군 ○○읍면 공고 제    호",
+      "required": false
+    },
+    {
+      "key": "headerTown",
+      "label": "공고번호 앞에 적을 읍면 이름(읍면 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "순창군 ○○읍면 공고 제    호",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "titleTown",
+      "label": "모집 공고 제목에 쓸 읍면 이름(읍면 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 1
+      },
+      "expect": "순창군 ○○읍면 주민자치위원 모집 공고",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "centerTown",
+      "label": "주민자치센터가 있는 읍면 이름(읍면 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "  순창군 주민자치센터 설치 및 운영 조례 제17조 및 동 조례 시행규칙 제16조의 규정에 의하여 순창군 ○○읍면 주민자치센터 운영 등에 참여할 주민자치위원을 다음과 같이 모집합니다.",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "period",
+      "label": "모집 시작 연·월·일과 마감 연·월·일",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "  1. 모집기간 :     년   월   일  ~    년   월   일",
+      "required": true,
+      "slots": [
+        "년",
+        "월",
+        "일",
+        "년",
+        "월",
+        "일"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "officeTown",
+      "label": "서류를 받는 읍면사무소 이름(읍면사무소 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 5
+      },
+      "expect": "  2. 접수장소 : ○○읍면사무소 (☎           담당직원 :         )",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "officeContact",
+      "label": "접수처 전화번호와 담당 직원 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 5
+      },
+      "expect": "  2. 접수장소 : ○○읍면사무소 (☎           담당직원 :         )",
+      "required": true,
+      "slots": [
+        "        담당직원",
+        ")"
+      ],
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "inquiryTown",
+      "label": "문의할 읍면사무소 이름(읍면사무소 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 12
+      },
+      "expect": "  ※ 기타 궁금하신 사항은 ○○읍면사무소(☎        )로 문의하시기",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "inquiryPhone",
+      "label": "문의할 읍면사무소 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 12
+      },
+      "expect": "  ※ 기타 궁금하신 사항은 ○○읍면사무소(☎        )로 문의하시기",
+      "required": true,
+      "slots": [
+        ")로"
+      ],
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "noticeDate",
+      "label": "모집 공고문에 적을 공고일",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 14
+      },
+      "expect": "      년    월    일",
+      "required": true,
+      "slots": [
+        "년",
+        "월",
+        "일"
+      ]
+    },
+    {
+      "key": "issuerTown",
+      "label": "공고를 내는 읍면장 소속 읍면 이름(읍면 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 16
+      },
+      "expect": "전북 순창군  ○○읍면장",
+      "required": true,
+      "find": "○○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "author",
+      "label": "작성자(강사) 성명과 서명 또는 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 2
+      },
+      "expect": "                 작성자(강사) :                       (서명 또는 인)",
+      "required": false
+    },
+    {
+      "key": "verifier",
+      "label": "확인자(담당) 직급과 성명, 서명 또는 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 3
+      },
+      "expect": "                 확인자(담당) : 직급      성명        (서명 또는 인)",
+      "required": false
+    }
+  ]
+}

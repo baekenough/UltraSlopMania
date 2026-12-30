@@ -1,0 +1,760 @@
+{
+  "v": 1,
+  "form": "F1195",
+  "sha256": "7283d2187a506f4bafbe8959a0651c9f480a35da0f1d3561f8f93d2cdf13adaa",
+  "omit": [],
+  "fields": [
+    {
+      "key": "org",
+      "label": "통지서를 보내는 행정기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "행 정 기 관 명",
+      "find": "행 정 기 관 명",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "recipient",
+      "label": "수신자 성명과 괄호 안의 우편번호, 도로명주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "수신자",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "via",
+      "label": "경유기관과 최종 수신기관의 장",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "(경유)",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "decision",
+      "label": "이의신청에 대한 결정",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "제  목  이의신청 ([  ]인용 [  ]부분 인용 [  ]기각 [  ]각하) 결정 통지서 ",
+      "options": [
+        "인용",
+        "부분 인용",
+        "기각",
+        "각하"
+      ],
+      "required": true
+    },
+    {
+      "key": "caseNumber",
+      "label": "이의신청 접수번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "접수번호",
+      "required": false
+    },
+    {
+      "key": "caseDate",
+      "label": "이의신청 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 11
+      },
+      "expect": "접수일",
+      "required": false
+    },
+    {
+      "key": "objection",
+      "label": "청구인이 이의를 신청한 내용",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 2
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "hearing",
+      "label": "정보공개심의회 개최 여부(미개최 사유는 직접 작성)",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 2
+      },
+      "expect": "[  ]개최        [  ] 미개최 (사유:                                                  )",
+      "options": [
+        "개최",
+        "미개최 (사유: )"
+      ],
+      "required": true
+    },
+    {
+      "key": "decisionDetails",
+      "label": "이의신청에 대한 결정 내용과 이유",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 9,
+        "col": 2
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "releaseTime",
+      "label": "정보를 공개할 날짜와 시각",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "releasePlace",
+      "label": "정보를 공개할 장소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 19
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "view",
+      "label": "정보 공개 방법 중 열람ㆍ시청 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 13,
+        "col": 2
+      },
+      "expect": "[  ]열람ㆍ시청",
+      "options": [
+        "열람ㆍ시청"
+      ],
+      "required": false
+    },
+    {
+      "key": "copy",
+      "label": "정보 공개 방법 중 사본ㆍ출력물 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 13,
+        "col": 4
+      },
+      "expect": "[  ]사본ㆍ출력물",
+      "options": [
+        "사본ㆍ출력물"
+      ],
+      "required": false
+    },
+    {
+      "key": "file",
+      "label": "정보 공개 방법 중 전자파일 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 13,
+        "col": 8
+      },
+      "expect": "[  ]전자파일",
+      "options": [
+        "전자파일"
+      ],
+      "required": false
+    },
+    {
+      "key": "reproduction",
+      "label": "정보 공개 방법 중 복제ㆍ인화물 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 13,
+        "col": 17
+      },
+      "expect": "[  ]복제ㆍ인화물",
+      "options": [
+        "복제ㆍ인화물"
+      ],
+      "required": false
+    },
+    {
+      "key": "other",
+      "label": "정보 공개 방법 중 기타 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 13,
+        "col": 21
+      },
+      "expect": "[  ]기타",
+      "options": [
+        "기타"
+      ],
+      "required": false
+    },
+    {
+      "key": "visit",
+      "label": "교부 방법 중 직접 방문 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 2
+      },
+      "expect": "[  ]직접 방문",
+      "options": [
+        "직접 방문"
+      ],
+      "required": false
+    },
+    {
+      "key": "mail",
+      "label": "교부 방법 중 우편 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 4
+      },
+      "expect": "[  ]우편",
+      "options": [
+        "우편"
+      ],
+      "required": false
+    },
+    {
+      "key": "faxDelivery",
+      "label": "교부 방법 중 팩스 전송 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 8
+      },
+      "expect": "[  ]팩스 전송",
+      "options": [
+        "팩스 전송"
+      ],
+      "required": false
+    },
+    {
+      "key": "network",
+      "label": "교부 방법 중 정보통신망 선택 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 17
+      },
+      "expect": "[  ]정보통신망",
+      "options": [
+        "정보통신망"
+      ],
+      "required": false
+    },
+    {
+      "key": "emailDelivery",
+      "label": "교부 방법 중 전자우편 등 선택 여부(괄호 안은 직접 작성)",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "table": 0,
+        "row": 15,
+        "col": 21
+      },
+      "expect": "[  ]전자우편 등(    )",
+      "options": [
+        "전자우편 등( )"
+      ],
+      "required": false
+    },
+    {
+      "key": "fee",
+      "label": "정보공개 수수료(원 단위, 숫자와 쉼표만 입력)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 2,
+        "p": 1
+      },
+      "expect": "원",
+      "slots": [
+        "원"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "postage",
+      "label": "우송료(원 단위, 숫자와 쉼표만 입력)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 6,
+        "p": 1
+      },
+      "expect": "원",
+      "slots": [
+        "원"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "discount",
+      "label": "수수료 감면액(원 단위, 숫자와 쉼표만 입력)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 14,
+        "p": 1
+      },
+      "expect": "원",
+      "slots": [
+        "원"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "total",
+      "label": "최종 납부 금액(원 단위, 숫자와 쉼표만 입력)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 17,
+        "col": 20,
+        "p": 1
+      },
+      "expect": "원",
+      "slots": [
+        "원"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "calculation",
+      "label": "수수료를 계산한 내역",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 2
+      },
+      "expect": "수수료 산정 명세",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "account",
+      "label": "수수료를 받을 은행과 계좌번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 18,
+        "col": 13
+      },
+      "expect": "수수료 납입계좌(입금 시)",
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "sender",
+      "label": "발신 명의",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "  기관의 ",
+      "required": false
+    },
+    {
+      "key": "seal",
+      "label": "발신 기관장의 직인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "장 직인",
+      "required": false
+    },
+    {
+      "key": "drafter",
+      "label": "기안자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 21,
+        "col": 0
+      },
+      "expect": "기안자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "reviewer",
+      "label": "검토자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 21,
+        "col": 5
+      },
+      "expect": " 검토자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "approver",
+      "label": "결재권자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 21,
+        "col": 18
+      },
+      "expect": " 결재권자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "cooperator1",
+      "label": "협조자란 1번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 1
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "cooperator2",
+      "label": "협조자란 2번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 3
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "cooperator3",
+      "label": "협조자란 3번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 7
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "cooperator4",
+      "label": "협조자란 4번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 10
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "cooperator5",
+      "label": "협조자란 5번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 16
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 4,
+      "required": false
+    },
+    {
+      "key": "cooperator6",
+      "label": "협조자란 6번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 21
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 5,
+      "required": false
+    },
+    {
+      "key": "cooperator7",
+      "label": "협조자란 7번의 직위 또는 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 22,
+        "col": 22
+      },
+      "expect": "",
+      "group": "cooperators",
+      "index": 6,
+      "required": false
+    },
+    {
+      "key": "dispatch",
+      "label": "문서 시행번호와 시행일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 23,
+        "col": 1
+      },
+      "expect": " 처리과명-연도별 일련번호(시행일)",
+      "required": false
+    },
+    {
+      "key": "inbound",
+      "label": "접수 표시",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 23,
+        "col": 10
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "inboundRecord",
+      "label": "문서 접수번호와 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 23,
+        "col": 16
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "zip",
+      "label": "발신 기관의 우편번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 24,
+        "col": 0
+      },
+      "expect": "우",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "address",
+      "label": "발신 기관의 도로명주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 24,
+        "col": 1
+      },
+      "expect": " 도로명주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "website",
+      "label": "발신 기관의 홈페이지 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 24,
+        "col": 15
+      },
+      "expect": "홈페이지 주소",
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "phone",
+      "label": "발신 부서의 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 25,
+        "col": 0
+      },
+      "expect": "전화번호(   )",
+      "slots": [
+        ")"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "fax",
+      "label": "발신 부서의 팩스번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 25,
+        "col": 3
+      },
+      "expect": "팩스번호(   )",
+      "slots": [
+        ")"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "email",
+      "label": "담당자의 업무용 전자우편 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 25,
+        "col": 15
+      },
+      "expect": "공무원의 전자우편주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    }
+  ]
+}

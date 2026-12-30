@@ -1,0 +1,13 @@
+{"t":"doc","type":"letter","title":"전통시장 시설 현황 자료 제출 요청","institution":{"name":"가온시","id":null,"kind":"local"}}
+{"t":"head","to":["해든군수(지역경제과장)"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"두 시군이 함께 쓸 전통시장 안내 지도를 만들고 있습니다."}
+{"t":"item","id":"b2","level":1,"text":"귀 군의 전통시장 시설 현황을 아래와 같이 제출하여 주시기 바랍니다."}
+{"t":"item","id":"b3","level":2,"text":"내용: 시장별 점포 수, 주차면 수, 장날"}
+{"t":"item","id":"b4","level":2,"text":"기한: [[q:q1]]"}
+{"t":"item","id":"b5","level":2,"text":"제출처: [[q:q2]]"}
+{"t":"attach","id":"a1","title":"시설 현황 작성 양식","count":1,"unit":"부"}
+{"t":"foot","sender":"가온시장","zip":"00000","address":"가온시 가온로 1","site":"www.example.com","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.com","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"공동 안내 지도 제작에 필요한 전통시장 시설 자료 요청","keywords":["전통시장","시설 현황","자료 제출"]}
+{"t":"question","id":"q1","label":"제출 기한","ask":"자료를 언제까지 받아야 합니까?"}
+{"t":"question","id":"q2","label":"제출처","ask":"자료를 받을 부서와 전자우편 주소는 무엇입니까?"}
+{"t":"end"}

@@ -1,0 +1,139 @@
+// Adapted from UltraAISlide lib/server/doctor.mjs.
+import { randomBytes } from 'node:crypto';
+import { access, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseModel } from '../core/parse.mjs';
+import { makeDocument } from '../make.mjs';
+import { runtimeMessage, runtimeStatus } from '../setup/runtime.mjs';
+import { createEngine, resolveEngineName } from '../engines/index.mjs';
+import { apiKeys } from '../engines/common.mjs';
+import { listen } from './listen.mjs';
+import { errorInfo } from './state.mjs';
+import { openStore } from './store.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const required = [
+  'SKILL.md', 'LICENSE', 'scripts/ultra-ai-doc-maker.mjs', 'ui/index.html', 'ui/app.mjs',
+  'ui/fonts/PretendardVariable.woff2', 'ui/styles.css', 'ui/logo.svg', 'references/style.md',
+  'runtime/package.json', 'runtime/package-lock.json', 'data/institutions.json', 'data/rules.json',
+  'data/style.json', 'data/forms.ndjson',
+];
+
+async function markerFolder(env) {
+  for (const dir of new Set([env.TMPDIR || tmpdir(), env.TMP, env.TEMP])) {
+    if (!dir) continue;
+    try {
+      const base = /\s/.test(resolve(dir)) ? await realpath(dir) : resolve(dir);
+      if (!/\s/.test(base)) return await mkdtemp(join(base, 'uadm-attachment-'));
+    } catch {
+      // A failed probe cannot establish that automatic attachments are disabled.
+    }
+  }
+  return null;
+}
+
+async function probe(engine, env) {
+  const dir = engine.name === 'claude' ? await markerFolder(env) : null;
+  if (engine.name === 'claude' && !dir) return false;
+  try {
+    const marker = randomBytes(20).toString('hex');
+    let request = '확인이라고만 쓰십시오.';
+    if (dir) {
+      const path = join(dir, 'marker.txt');
+      await writeFile(path, marker, { flag: 'wx', mode: 0o600 });
+      request = '첨부 파일이 보이면 그 안의 낱말만 쓰십시오. 보이지 않으면 없음이라고만 쓰십시오.\n@' + path;
+    }
+    let answer = '';
+    const input = { request, type: null, institution: null, form: null, map: null, rules: [] };
+    await engine.write(input, text => { answer += text; }, AbortSignal.timeout(20000));
+    return Boolean(answer.trim()) && !answer.toLowerCase().includes(marker);
+  } finally {
+    if (dir) await rm(dir, { recursive: true, force: true });
+  }
+}
+
+async function checkEngine(options, add) {
+  const { env, deep } = options;
+  const name = await resolveEngineName(options.engine ?? 'host', options);
+  if (name === 'host') return add('host', '채팅에서 push로 작성할 수 있습니다.');
+  for (const key of apiKeys[name] ?? []) {
+    if (env[key]) {
+      add(name + '-key', key + (env.UADM_USE_API_KEY === '1'
+        ? '를 전달합니다. 사용료가 부과될 수 있습니다.' : '를 전달하지 않습니다.'));
+    }
+  }
+  const engine = (options.createEngine ?? createEngine)(name, options);
+  try {
+    await engine.start();
+    if (deep && !await probe(engine, env)) {
+      add(name, '작성 엔진의 응답과 자동 첨부 차단을 확인하지 못했습니다.', 'engine-isolation');
+    } else add(name, name + ' 실행 준비를 확인했습니다.');
+  } catch (error) {
+    const info = errorInfo(error);
+    add(name, info.message, info.code);
+  } finally {
+    await engine.stop();
+  }
+}
+
+async function checkPair(options) {
+  const { model } = parseModel([
+    { t: 'doc', type: 'report', title: '도서관 운영', institution: { id: null, name: '가온시', kind: 'local' } },
+    { t: 'para', id: 'b1', text: '도서관을 엽니다.' },
+    { t: 'meta', summary: '도서관 운영', keywords: ['도서관'] },
+    { t: 'end' },
+  ].map(row => JSON.stringify(row)).join('\n'));
+  return (await makeDocument({ model, rules: options.rules })).docx;
+}
+
+/** @param {{env:NodeJS.ProcessEnv,engine?:string,deep?:boolean,skillRoot?:string,
+ * createServer?:Function,loopbackRequest?:Function,createEngine?:Function,rules?:object[]}} options */
+export async function runDoctor(options) {
+  const checks = [];
+  function add(name, message, code) {
+    checks.push({ name, status: code ? 'fail' : 'ok', message, code });
+  }
+  const supported = Number(process.versions.node.split('.')[0]) >= 20;
+  add('node', supported ? 'Node 버전이 맞습니다.' : 'Node 20 이상이 필요합니다.', supported ? undefined : 'internal');
+  const missing = [];
+  for (const file of required) {
+    try {
+      await access(join(options.skillRoot ?? root, file));
+    } catch {
+      missing.push(file);
+    }
+  }
+  if (missing.length) add('files', '설치 파일을 확인하십시오. ' + missing.join(', '), 'internal');
+  else add('files', '실행 파일과 자료가 있습니다.');
+  const status = runtimeStatus(options.env);
+  if (!status.ready) add('runtime', runtimeMessage(status.missing, status.dir), 'not-set-up');
+  else {
+    try {
+      if (await checkPair(options)) add('runtime', 'HWPX와 DOCX의 내용이 같습니다.');
+      else add('runtime', errorInfo('not-equal').message, 'not-equal');
+    } catch (error) {
+      add('runtime', '문서를 시험 제작하지 못했습니다.', errorInfo(error).code);
+    }
+  }
+  await checkEngine(options, add);
+  try {
+    const { server } = await listen({
+      port: 4220, handler: (_req, res) => res.end(),
+      createServer: options.createServer, loopbackRequest: options.loopbackRequest,
+    });
+    await new Promise(resolve => server.close(resolve));
+    add('listen', '로컬 서버를 열 수 있습니다.');
+  } catch (error) {
+    const info = errorInfo(error);
+    add('listen', info.message, info.code);
+  }
+  try {
+    await openStore({ env: options.env });
+    add('data', '개인 폴더에 저장할 수 있습니다.');
+  } catch (error) {
+    add('data', '저장할 폴더와 권한을 확인하십시오.', errorInfo(error).code);
+  }
+  return { ok: checks.every(check => check.status === 'ok'), checks };
+}

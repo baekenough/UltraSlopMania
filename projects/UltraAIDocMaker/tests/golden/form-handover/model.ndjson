@@ -1,0 +1,16 @@
+{"t":"doc","type":"form","title":"업무인계·인수서","institution":{"name":"해든군","id":null,"kind":"local"},"form":"F0633"}
+{"t":"value","key":"duties","value":"공용차량 배차와 정비"}
+{"t":"item","id":"b1","level":1,"text":"상반기 정기 점검: 16대 가운데 9대 완료"}
+{"t":"item","id":"b2","level":1,"text":"전기차 2대 구매: 규격서 작성 중"}
+{"t":"value","key":"issues","value":"승합차 1대의 제동장치 수리가 늦어 대체 차량을 임차하고 있음"}
+{"t":"value","key":"pending","value":"점검하지 않은 차량 7대의 일정 확정"}
+{"t":"value","key":"documents","value":"차량관리대장 1권, 정비 내역 2권 (재무과 서고 3번 선반)"}
+{"t":"value","key":"assets","value":"차량 열쇠 16개, 주유 카드 4장"}
+{"t":"value","key":"remarks","value":"임차 계약은 2027. 4. 30. 끝남"}
+{"t":"value","key":"handoverDate","value":["2027","4","1"]}
+{"t":"value","key":"outgoing","value":"재무과 주무관 김하늘"}
+{"t":"value","key":"incoming","value":"재무과 주무관 이새별"}
+{"t":"value","key":"witness","value":"재무과 차량관리팀장 박나루"}
+{"t":"foot","disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"해든군 공용차량 업무의 진행 상황과 인계 물품","keywords":["업무인계","공용차량"]}
+{"t":"end"}

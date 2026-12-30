@@ -1,0 +1,718 @@
+{
+  "v": 1,
+  "form": "F0398",
+  "sha256": "490762f9ed7886131180642ba709d88f8cbcfd30b58a1de2874df07f2458f462",
+  "omit": [
+    {
+      "at": {
+        "paragraph": 2
+      },
+      "expect": "0000부 공고 제0000-00호",
+      "find": "0000부"
+    },
+    {
+      "at": {
+        "paragraph": 2
+      },
+      "expect": "0000부 공고 제0000-00호",
+      "find": "0000-00"
+    },
+    {
+      "at": {
+        "paragraph": 0
+      },
+      "expect": "<별지 제2호> 채용 공고문(예시) * 반드시 채용계획 내용과 동일하여야 함",
+      "find": "(예시) * 반드시 채용계획 내용과 동일하여야 함"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0,
+        "p": 0
+      },
+      "expect": "문화체육관광부 공무직 근로자 채용 공고문 (예시)  ",
+      "find": "(예시)"
+    },
+    {
+      "at": {
+        "paragraph": 18
+      },
+      "expect": "    ※ 수습기간 운영은 필수가 아니며, 만일 운영 시 근로계약서에 수습기간(_개월), 수습기간 평가에 관한 사항, 직무수행능력 및 직무수행태도 불량 시 계약 해지에 대한 사항 등을 반드시 명시",
+      "find": "    ※ 수습기간 운영은 필수가 아니며, 만일 운영 시 근로계약서에 수습기간(_개월), 수습기간 평가에 관한 사항, 직무수행능력 및 직무수행태도 불량 시 계약 해지에 대한 사항 등을 반드시 명시"
+    },
+    {
+      "at": {
+        "paragraph": 20
+      },
+      "expect": "3. 응시자격 및 우대조건(응시자격 또는 우대조건은 직종의 특성에 따라 결정)",
+      "find": "(응시자격 또는 우대조건은 직종의 특성에 따라 결정)"
+    },
+    {
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 1,
+        "p": 0
+      },
+      "expect": "우대사항 내용(예시)",
+      "find": "(예시)"
+    },
+    {
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "* 아르바이트 등 일용직 경력은 제외, 근무기간 및 상근여부 명시된 경우만 인정(또는 심의회를 거쳐 인정 범위 결정)",
+      "find": "(또는 심의회를 거쳐 인정 범위 결정)"
+    },
+    {
+      "at": {
+        "table": 4,
+        "row": 0,
+        "col": 1,
+        "p": 0
+      },
+      "expect": "우대사항 내용(예시)",
+      "find": "(예시)"
+    },
+    {
+      "at": {
+        "paragraph": 32
+      },
+      "expect": "4. 채용방법(예시)",
+      "find": "(예시)"
+    },
+    {
+      "at": {
+        "paragraph": 54
+      },
+      "expect": "6. 입시자원서 접수 및 제출서류 안내(3. 응시자격 및 우대조건과 관련있는 서류에 한하여 접수)",
+      "find": "(3. 응시자격 및 우대조건과 관련있는 서류에 한하여 접수)"
+    }
+  ],
+  "fields": [
+    {
+      "key": "noticeNumber",
+      "label": "공고 기관명과 기관에서 부여한 공고번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 2
+      },
+      "expect": "0000부 공고 제0000-00호",
+      "required": false
+    },
+    {
+      "key": "department",
+      "label": "채용 부서명에서 끝의 ‘과’를 뺀 이름",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 3
+      },
+      "expect": "문화체육관광부(0000과)에서 공무직 근로자를 다음과 같이 공개모집하오니, 많은 지원 바랍니다.",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "noticeDate",
+      "label": "채용계획에 정한 공고일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "paragraph": 4
+      },
+      "expect": "20  년  월   일",
+      "find": "20  년  월   일",
+      "required": true
+    },
+    {
+      "key": "authority",
+      "label": "채용권자의 직위 또는 명칭",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 5
+      },
+      "expect": "채 용 권 자 명 ",
+      "find": "채 용 권 자 명",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "position",
+      "label": "채용 직종과 담당 부서",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "직종(채용부서)",
+      "find": "직종(채용부서)",
+      "group": "jobs",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "headcount",
+      "label": "채용 인원(명 단위)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "0명",
+      "find": "0명",
+      "group": "jobs",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "firstDuty",
+      "label": "첫 번째 담당 업무",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 2
+      },
+      "expect": " ㅇ ",
+      "group": "jobs",
+      "index": 0,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "secondDuty",
+      "label": "두 번째 담당 업무",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 2,
+        "p": 1
+      },
+      "expect": " ㅇ ",
+      "group": "jobs",
+      "index": 0,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "region",
+      "label": "근무 지역명(시·도 또는 시·군·구 이름만 입력)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 3
+      },
+      "expect": "서울",
+      "find": "서울",
+      "group": "jobs",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 80,
+        "format": "region"
+      }
+    },
+    {
+      "key": "substitute",
+      "label": "기간제근로자의 휴직 대체 여부(괄호 없이 입력)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 9
+      },
+      "expect": " 가. 근무형태 : 공무직 근로자 / 기간제근로자(휴직대체 여부 표시)",
+      "find": "휴직대체 여부 표시",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "term",
+      "label": "기간제 계약 연수와 근무 예정 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 11
+      },
+      "expect": "               (기간제) 채용일로부터  년(’00.00월~’00.00월 예정)",
+      "find": "년(’00.00월~’00.00월 예정)",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "workplace",
+      "label": "근무지 주소 또는 시설명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 13
+      },
+      "expect": " 라. 근무장소 : ",
+      "required": true,
+      "short": {
+        "maxLength": 200,
+        "format": "address"
+      }
+    },
+    {
+      "key": "pay",
+      "label": "월 보수 총액, 기본급, 정액급식비 순서의 금액(원)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 14
+      },
+      "expect": " 마. 보수기준 : 월    원(기본급    원+정액급식비    원) ",
+      "slots": [
+        "원",
+        "원",
+        "원"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "probation",
+      "label": "수습기간(개월 단위)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 17
+      },
+      "expect": " 바. 최종 합격자 근로계약 체결 후 수습기간 운영(_개월)",
+      "find": "_개월",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "retirement",
+      "label": "응시자 정년을 나타내는 숫자(세)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 24
+      },
+      "expect": "   ㅇ 정년 __세를 초과하지 않은 자로서 업무를 원활히 수행할 수 있는 자 ",
+      "find": "__",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "birthCutoff",
+      "label": "응시연령을 계산할 때 기준이 되는 생년월일",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 25
+      },
+      "expect": "   ㅇ 응시연령 : 18세 이상(‘★★.12.31. 이전 출생자)  ",
+      "find": "‘★★.12.31.",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "experience",
+      "label": "우대하는 근무경력의 분야와 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "구체적인 관련 분야 근무경력 안내 필요",
+      "find": "구체적인 관련 분야 근무경력 안내 필요",
+      "group": "preferences",
+      "index": 0,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "degree",
+      "label": "우대하는 학위와 전공",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "구체적인 관련 분야 안내 필요",
+      "find": "구체적인 관련 분야 안내 필요",
+      "group": "preferences",
+      "index": 1,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "qualification",
+      "label": "우대하는 직무 관련 자격증",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "구체적인 관련 자격증 종류 안내 필요",
+      "find": "구체적인 관련 자격증 종류 안내 필요",
+      "group": "preferences",
+      "index": 2,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "language",
+      "label": "인정하는 어학시험과 성적, 유효기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "구체적인 어학성적(토익 등) 종류 안내 필요(어학 유효기간 확인)",
+      "find": "구체적인 어학성적(토익 등) 종류 안내 필요(어학 유효기간 확인)",
+      "group": "preferences",
+      "index": 3,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "computer",
+      "label": "우대하는 정보화 자격증",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "구체적인 자격증 종류 안내 필요",
+      "find": "구체적인 자격증 종류 안내 필요",
+      "group": "preferences",
+      "index": 4,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "overlap",
+      "label": "가산점 중복 인정 기준",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 30
+      },
+      "expect": "   ㅇ 가산점 : 중복인정 * 또는 가장 높은 가산점 1개만 인정 등 중복인정 여부 명시",
+      "find": "중복인정 * 또는 가장 높은 가산점 1개만 인정 등 중복인정 여부 명시",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "posting",
+      "label": "채용 공고 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  ) ~ ‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  ) ~ ‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "applications",
+      "label": "지원서 접수 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  ) ~ ‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  ) ~ ‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 1,
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "screening",
+      "label": "서류전형일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 2,
+      "required": true
+    },
+    {
+      "key": "screeningNote",
+      "label": "서류전형일의 추가 안내",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 5,
+        "row": 3,
+        "col": 2
+      },
+      "expect": "",
+      "group": "schedule",
+      "index": 2,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "shortlist",
+      "label": "서류전형 합격자 발표일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 3,
+      "required": true
+    },
+    {
+      "key": "interview",
+      "label": "면접전형일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 4,
+      "required": true
+    },
+    {
+      "key": "interviewNote",
+      "label": "면접전형일의 추가 안내",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 5,
+        "row": 5,
+        "col": 2
+      },
+      "expect": "",
+      "group": "schedule",
+      "index": 4,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "result",
+      "label": "최종 합격자 발표일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 5,
+      "required": true
+    },
+    {
+      "key": "startDate",
+      "label": "채용 예정일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 5,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "‘20. 0. 0.(  )",
+      "find": "‘20. 0. 0.(  )",
+      "group": "schedule",
+      "index": 6,
+      "required": true
+    },
+    {
+      "key": "applicationPeriod",
+      "label": "접수 안내에 적을 지원서 접수 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 55
+      },
+      "expect": " ㅇ 접수기간 : ’00.00.00.(  ) ~ ’00.00.00.(  ) 18:00",
+      "find": "’00.00.00.(  ) ~ ’00.00.00.(  )",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "applicationEmail",
+      "label": "지원서를 받을 전자우편 주소",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 57
+      },
+      "expect": "   - E-mail 접수 : ____________@korea.kr  * 접수기간 마감일 18:00까지 제출 시 유효함",
+      "find": "____________@korea.kr",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "postalAddress",
+      "label": "등기우편으로 지원서를 받을 주소",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 58
+      },
+      "expect": "   - 등기우편 접수 : (우편주소) 서울특별시 ㅇㅇㅇㅇ * 등기우편 접수는 접수마감일 소인분까지 유효함",
+      "find": "서울특별시 ㅇㅇㅇㅇ",
+      "required": true,
+      "short": {
+        "maxLength": 200,
+        "format": "address"
+      }
+    },
+    {
+      "key": "interviewDocuments",
+      "label": "면접전형 당일에 제출할 서류",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 6,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "deadline",
+      "label": "입사지원서 접수 마감일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "paragraph": 74
+      },
+      "expect": " 바. 입사지원서는 접수 마감기한(’00.00.00.( ) 18시)까지 정상적으로 제출된 경우에만 인정합니다.",
+      "find": "’00.00.00.( )",
+      "required": true
+    },
+    {
+      "key": "returnEmail",
+      "label": "채용서류 반환 청구용 전자우편 주소의 아이디와 도메인",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 75
+      },
+      "expect": " 사. 채용전형 중 제출된 원본서류의 반환을 원하는 경우「채용절차의 공정화에 관한 법률」에 따라 채용 여부가 확정된 날(최종합격자 발표일)로부터 3개월 내에 채용절차의 공정화에 관한 법률 시행규칙[별지 제3호서식]을 작성하여 이메일(   @    )로 제출(청구)하면 청구일로부터 14일 이내에 반환해 드립니다.(E-mail로 제출한 서류 제외)",
+      "slots": [
+        "@",
+        "    )로 제출"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "returnPeriod",
+      "label": "채용서류 반환을 청구할 수 있는 기간",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 76
+      },
+      "expect": "     ※ 채용서류 반환 청구 기간 : ’00.00.00.( ) ~ ’00.00.00.( ) * 최종합격자 발표일로부터 3개월",
+      "find": "’00.00.00.( ) ~ ’00.00.00.( )",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "inquiryPhone",
+      "label": "채용 문의 전화번호",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 80
+      },
+      "expect": " 차. 그 밖의 자세한 사항은 000-000-0000로 문의하시기 바랍니다.",
+      "find": "000-000-0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    }
+  ]
+}

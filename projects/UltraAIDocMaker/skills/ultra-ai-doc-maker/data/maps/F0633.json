@@ -1,0 +1,267 @@
+{
+  "v": 1,
+  "form": "F0633",
+  "sha256": "9ec919d743aad0833fff22c3915f9cc28400b72609d1f4bdcbff39ce793b59c2",
+  "omit": [
+    {
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "■ 행정 효율과 협업 촉진에 관한 규정 시행규칙 [별지 제12호서식] <개정 2021. 9. 7.>",
+      "find": "■ 행정 효율과 협업 촉진에 관한 규정 시행규칙 [별지 제12호서식] <개정 2021. 9. 7.>"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 0,
+        "p": 1
+      },
+      "expect": "비고(이 난은 서식에 포함하지 아니한다)",
+      "find": "비고(이 난은 서식에 포함하지 아니한다)"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 0,
+        "p": 2
+      },
+      "expect": " 1. 참관인은 인계자의 바로 위 상급자가 된다. 다만, 인계자가 기관장 및 부기관장인 경우에는 바로 아래 하급자가 된다.",
+      "find": " 1. 참관인은 인계자의 바로 위 상급자가 된다. 다만, 인계자가 기관장 및 부기관장인 경우에는 바로 아래 하급자가 된다."
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 0,
+        "p": 3
+      },
+      "expect": " 2. 기재 항목이나 내용은 기관의 실정이나 인계ㆍ인수 사항에 따라 조정하여 사용할 수 있다.",
+      "find": " 2. 기재 항목이나 내용은 기관의 실정이나 인계ㆍ인수 사항에 따라 조정하여 사용할 수 있다."
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 0,
+        "p": 4
+      },
+      "expect": " 3. 인계자, 인수자 및 참관인의 서명 또는 날인은 생략할 수 있다.",
+      "find": " 3. 인계자, 인수자 및 참관인의 서명 또는 날인은 생략할 수 있다."
+    }
+  ],
+  "fields": [
+    {
+      "key": "duties",
+      "label": "인계자가 맡은 업무",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 1
+      },
+      "expect": "  가. 담당 업무",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "progress",
+      "label": "주요 업무계획과 진행 상황",
+      "kind": "body",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "  나. 주요 업무계획 및 진행사항",
+      "required": true
+    },
+    {
+      "key": "issues",
+      "label": "인계할 업무의 현안과 문제점",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "  다. 현안사항 및 문제점",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "pending",
+      "label": "아직 처리하지 못한 주요 업무",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "  라. 주요 미결사항",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "documents",
+      "label": "인계할 문서와 보관 위치",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 8
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "assets",
+      "label": "인계할 물품과 예산 내역",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 12
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "remarks",
+      "label": "인수자가 참고할 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 16
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "handoverDate",
+      "label": "업무를 인계하고 인수한 날짜",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 0
+      },
+      "expect": "년       월       일",
+      "slots": [
+        "년",
+        "월",
+        "일"
+      ],
+      "required": true
+    },
+    {
+      "key": "outgoing",
+      "label": "인계자의 소속과 직위, 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 0
+      },
+      "expect": " 인계자",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "outgoingSign",
+      "label": "인계자의 서명 또는 인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "(서명 또는 인)",
+      "required": false
+    },
+    {
+      "key": "incoming",
+      "label": "인수자의 소속과 직위, 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 0
+      },
+      "expect": " 인수자",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "incomingSign",
+      "label": "인수자의 서명 또는 인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "(서명 또는 인)",
+      "required": false
+    },
+    {
+      "key": "witness",
+      "label": "입회자의 소속과 직위, 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 0
+      },
+      "expect": " 입회자",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "witnessSign",
+      "label": "입회자의 서명 또는 인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 1
+      },
+      "expect": "(서명 또는 인)",
+      "required": false
+    }
+  ]
+}

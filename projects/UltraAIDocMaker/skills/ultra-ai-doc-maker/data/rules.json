@@ -1,0 +1,3474 @@
+[
+  {
+    "id": "R001",
+    "group": "rule",
+    "title": "행정업무규정 적용 기관",
+    "text": "중앙행정기관과 소속기관, 지방자치단체의 기관, 교육청과 군 기관에 적용합니다. 다른 법령이 특별히 정한 사항은 그 법령을 따릅니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제2조, 제21조 제2항(지방교육행정기관)",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "가온시에는 행정업무규정이 적용되지 않습니다.",
+    "good": "가온시는 행정업무규정을 따릅니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R002",
+    "group": "rule",
+    "title": "공사와 공단의 자체 규정",
+    "text": "공사와 공단에는 행정업무규정이 직접 적용되지 않습니다. 해당 기관의 내부 규정과 서식을 확인하십시오.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.274",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "가온시설공단은 행정업무규정을 의무적으로 따릅니다.",
+    "good": "가온시설공단은 내부 규정을 따릅니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R003",
+    "group": "rule",
+    "title": "개방형 문서와 문서요지·키워드",
+    "text": "2026. 5. 19.부터 행정기관은 개방형 문서에 문서요지와 키워드를 모두 넣어 작성해야 합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제5조 제2항 제1호(2026. 5. 19. 개정)",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02",
+      "note": "편람 32쪽의 종전 표현은 2026. 12. 22. 수정표에서 고쳤습니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "metadata",
+    "params": {
+      "since": "2026-05-19",
+      "otherSource": "편람 32쪽과 2026. 12. 22. 수정표의 해당 항목"
+    },
+    "kordoc": [],
+    "bad": "문서요지: 시설 점검 안내",
+    "good": "문서요지: 시설 점검 안내\n키워드: 시설, 점검",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R004",
+    "group": "rule",
+    "title": "온나라 첨부 형식",
+    "text": "중앙과 지방 온나라 문서시스템에는 2026. 5. 18.부터 개방형 문서만 첨부합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "행정안전부 보도자료 (2026. 5. 12.)",
+      "place": "1쪽",
+      "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=125938",
+      "effective": "2026-05-18"
+    },
+    "scope": [
+      "central",
+      "local"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "attachment-format",
+    "params": {
+      "system": "onnara",
+      "extensions": [
+        "hwp"
+      ]
+    },
+    "kordoc": [],
+    "bad": "점검표.hwp",
+    "good": "점검표.hwpx",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R005",
+    "group": "rule",
+    "title": "개방형 문서의 예",
+    "text": "HWPX, ODT, DOCX는 개방형 문서의 예입니다. 편람 32쪽의 PDF는 여러 형식으로 함께 제공하는 예에 들어갑니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.32, 35",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "attachment-format",
+    "params": {
+      "extensions": [
+        "hwp"
+      ]
+    },
+    "kordoc": [],
+    "bad": "시설 점검 결과.hwp",
+    "good": "시설 점검 결과.docx",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R006",
+    "group": "rule",
+    "title": "표 구조와 특수문자",
+    "text": "셀을 합치거나 나누는 일, 표 안의 표와 대각선을 줄입니다. 도형과 편집기 전용 기호 대신 유니코드 문자를 씁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.35",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "simple-table",
+    "params": {},
+    "kordoc": [],
+    "bad": "진행 방향 ",
+    "good": "진행 방향 →",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R007",
+    "group": "rule",
+    "title": "행정안전부 보고서의 표와 문장",
+    "text": "행정안전부 보고서는 표와 그림 위에 번호와 제목을 붙입니다. 셀은 꼭 필요한 만큼만 합치고 문장은 서술식으로 씁니다. 장식은 덜어 냅니다.",
+    "severity": "warning",
+    "source": {
+      "name": "행정안전부 보도자료 (2026. 8. 24.)",
+      "place": "2쪽",
+      "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=128940",
+      "effective": "2026-08-24"
+    },
+    "scope": [
+      "central"
+    ],
+    "institutions": [
+      "행정안전부"
+    ],
+    "types": [
+      "report"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "표  점검 결과",
+    "good": "표 1  점검 결과",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R008",
+    "group": "rule",
+    "title": "행정안전부 보고서의 항목",
+    "text": "행정안전부 보고서는 큰 항목부터 Ⅰ., 1., 가., 1), 가) 순으로 나눕니다.",
+    "severity": "warning",
+    "source": {
+      "name": "행정안전부 보도자료 (2026. 8. 24.)",
+      "place": "2쪽",
+      "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=128940",
+      "effective": "2026-08-24",
+      "note": "일반 공문은 행정업무규정 시행규칙 제2조 제1항을 따릅니다."
+    },
+    "scope": [
+      "central"
+    ],
+    "institutions": [
+      "행정안전부"
+    ],
+    "types": [
+      "report",
+      "plan"
+    ],
+    "check": "item-order",
+    "params": {
+      "report": true,
+      "otherSource": "행정업무규정 시행규칙 제2조 제1항"
+    },
+    "kordoc": [],
+    "bad": "1. 점검 개요\n2. 점검 결과",
+    "good": "Ⅰ. 점검 개요\nⅡ. 점검 결과",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R009",
+    "group": "rule",
+    "title": "한글과 가로쓰기",
+    "text": "어문규범에 맞는 한글로 쓰고 특별한 사유가 없으면 가로로 적습니다. 뜻을 분명히 할 때만 한자나 외국어를 괄호에 넣습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "hangul",
+    "params": {},
+    "kordoc": [
+      "FOREIGN_FIRST"
+    ],
+    "bad": "AI(인공지능)를 활용합니다.",
+    "good": "인공지능(AI)을 활용합니다.",
+    "fix": false,
+    "edit": true
+  },
+  {
+    "id": "R010",
+    "group": "rule",
+    "title": "간결하고 분명한 표현",
+    "text": "독자에게 낯선 약어나 전문용어는 풀어 쓰고 문장의 뜻을 짧고 분명하게 전합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "terms",
+    "params": {
+      "words": [
+        "허가를 득",
+        "금번",
+        "적의 조치"
+      ]
+    },
+    "kordoc": [
+      "PLAIN_LANGUAGE"
+    ],
+    "bad": "허가를 득한 뒤 신청합니다.",
+    "good": "허가를 받은 뒤 신청합니다.",
+    "fix": false,
+    "edit": true
+  },
+  {
+    "id": "R011",
+    "group": "rule",
+    "title": "숫자 표기",
+    "text": "다른 표기가 필요한 특별한 사유가 없으면 아라비아 숫자를 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제4항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "arabic-number",
+    "params": {},
+    "kordoc": [],
+    "bad": "참석자 二十 명",
+    "good": "참석자 20명",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R012",
+    "group": "rule",
+    "title": "연월일 구분",
+    "text": "날짜는 숫자로 적고 연, 월, 일을 나타내는 글자 대신 각각 온점을 찍습니다. 특별한 사유가 있으면 달리 적을 수 있습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제5항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "date-notation",
+    "params": {},
+    "kordoc": [
+      "DATE_HYPHEN"
+    ],
+    "bad": "2027-02-01",
+    "good": "2027. 2. 1.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R013",
+    "group": "rule",
+    "title": "날짜 띄어쓰기",
+    "text": "연도와 월의 온점 뒤를 한 칸 띄웁니다. 한 자리 월과 일 앞에는 0을 붙이지 않습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.49",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12",
+      "note": "부호 명칭은 2026. 12. 22. 수정표 49쪽 항목을 따릅니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "date-format",
+    "params": {
+      "otherSource": "2026. 12. 22. 수정표의 49쪽 항목"
+    },
+    "kordoc": [
+      "DATE_NO_SPACE",
+      "DATE_ZERO_PAD"
+    ],
+    "bad": "2027.02.01.",
+    "good": "2027. 2. 1.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R014",
+    "group": "rule",
+    "title": "날짜 끝과 요일",
+    "text": "일을 적은 뒤에도 온점을 찍습니다. 요일은 그 온점 바로 뒤에 괄호로 묶어 적습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.44",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "date-end",
+    "params": {},
+    "kordoc": [
+      "DATE_NO_END_DOT"
+    ],
+    "bad": "2027. 2. 1 (월)",
+    "good": "2027. 2. 1.(월)",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R015",
+    "group": "rule",
+    "title": "24시각제",
+    "text": "특별한 사유가 없으면 시각은 24시각제로 적고 시와 분을 쌍점으로 구분합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제5항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "time-notation",
+    "params": {},
+    "kordoc": [
+      "TIME_AMPM",
+      "TIME_24H",
+      "TIME_COLON_SP"
+    ],
+    "bad": "오후 3시 20분",
+    "good": "15:20",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R016",
+    "group": "rule",
+    "title": "시와 분의 자릿수",
+    "text": "시와 분이 한 자리면 앞에 0을 붙여 두 자리씩 맞춥니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.49",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "time-format",
+    "params": {},
+    "kordoc": [],
+    "bad": "9:00",
+    "good": "09:00",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R017",
+    "group": "rule",
+    "title": "금액의 한글 표기",
+    "text": "편람은 금액을 아라비아 숫자로 쓰고 바로 뒤 괄호에 같은 금액을 한글로 적는 원칙을 안내합니다. 이 프로그램은 시행문·내부결재문·공고문에서 지급액이나 계약 금액이 확정되면 같은 금액에 한 번만 한글 병기를 요구합니다. 만·억 단위로 쓴 금액은 그대로 둡니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제2조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "money",
+    "params": {
+      "space": false
+    },
+    "kordoc": [
+      "MONEY_GEUM_SP",
+      "MONEY_NO_HANGUL",
+      "MONEY_HANGUL_MISMATCH"
+    ],
+    "bad": "금35,000원",
+    "good": "금35,000원(금삼만오천원)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R018",
+    "group": "rule",
+    "title": "읽기 쉬운 금액 단위",
+    "text": "독자가 금액을 바로 읽을 수 있게 천 원 단위로 줄인 수를 만 단위로 풀어 적습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.37",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "thousand-won",
+    "params": {},
+    "kordoc": [
+      "MONEY_CHEONWON"
+    ],
+    "bad": "사업비 금32,500천원(금삼천이백오십만원)",
+    "good": "사업비 금3,250만 원(금삼천이백오십만원)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R019",
+    "group": "rule",
+    "title": "쌍점과 물결표",
+    "text": "항목 이름에 쌍점을 붙이고 뒤를 한 칸 띄웁니다. 범위를 나타내는 물결표 양옆은 붙여 씁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.44",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12",
+      "note": "편람 79쪽 예시보다 44쪽 표기 원칙을 우선합니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "punctuation",
+    "params": {
+      "otherSource": "편람 79쪽 예시와 44쪽 표기 원칙"
+    },
+    "kordoc": [
+      "COLON_SPACE",
+      "TILDE_SPACE"
+    ],
+    "bad": "기간 :2월 ~ 3월",
+    "good": "기간: 2월~3월",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R020",
+    "group": "rule",
+    "title": "단위와 의존 명사",
+    "text": "한글로 적은 수와 단위 명사는 띄어 씁니다. 사이를 뜻하는 간은 띄고 기간을 뜻하는 접미사 간은 붙입니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.43",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "오십명",
+    "good": "오십 명",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R021",
+    "group": "rule",
+    "title": "기본 용지 크기",
+    "text": "특별한 사유가 없으면 가로 210mm, 세로 297mm인 A4 용지를 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제7조 제6항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "paper",
+    "params": {
+      "width": 210,
+      "height": 297,
+      "tolerance": 0.5
+    },
+    "kordoc": [],
+    "bad": "용지 216×279mm",
+    "good": "용지 210×297mm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R022",
+    "group": "rule",
+    "title": "항목 단계와 기호",
+    "text": "항목이 둘 이상이면 1., 가., 1), 가), (1), (가), ①, ㉮ 순으로 단계를 나눕니다. 필요한 경우 □, ○, -, ㆍ 등도 쓸 수 있습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제2조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28",
+      "note": "행정안전부 보고서는 2026. 8. 24. 보도자료 2쪽을 참고합니다. 기호는 편람 51쪽을 따릅니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "item-order",
+    "params": {
+      "report": false,
+      "otherSource": "행정안전부 2026. 8. 24. 보도자료 2쪽과 편람 51쪽"
+    },
+    "kordoc": [],
+    "bad": "1. 일정\n  1) 접수\n  2) 심사\n2. 장소",
+    "good": "1. 일정\n  가. 접수\n  나. 심사\n2. 장소",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R023",
+    "group": "rule",
+    "title": "한글 항목의 순서",
+    "text": "한글 항목이 하를 넘으면 거, 너, 더 순으로 이어 갑니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.51",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "hangul-order",
+    "params": {},
+    "kordoc": [],
+    "bad": "1. 일정\n  하. 접수\n  고. 심사\n2. 장소",
+    "good": "1. 일정\n  하. 접수\n  거. 심사\n2. 장소",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R024",
+    "group": "rule",
+    "title": "단계별 들여쓰기",
+    "text": "맨 위 단계의 기호는 왼쪽 기준선에 맞추고 한 단계 내려갈 때마다 두 칸 들여씁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.52",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "item-indent",
+    "params": {
+      "spaces": 2
+    },
+    "kordoc": [],
+    "bad": "1. 일정\n 가. 접수\n 나. 심사\n2. 장소",
+    "good": "1. 일정\n  가. 접수\n  나. 심사\n2. 장소",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R025",
+    "group": "rule",
+    "title": "항목의 둘째 줄 정렬",
+    "text": "줄이 넘어가면 내용의 첫 글자나 왼쪽 기준선에 맞춥니다. 한 문서에서는 같은 기준을 씁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.52",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "continuation-indent",
+    "params": {},
+    "kordoc": [],
+    "bad": "1. 신청\n   안내\n2. 심사\n결과",
+    "good": "1. 신청\n   안내\n2. 심사\n   결과",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R026",
+    "group": "rule",
+    "title": "항목 하나와 기호 뒤 공백",
+    "text": "같은 단계에 항목이 하나뿐이면 기호를 생략합니다. 기호를 쓸 때는 내용과 한 칸 띄웁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.53",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "item-space",
+    "params": {},
+    "kordoc": [],
+    "bad": "1. 신청서를 제출합니다.",
+    "good": "신청서를 제출합니다.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R027",
+    "group": "rule",
+    "title": "본문 간격",
+    "text": "항목 위아래의 여백과 줄 간격은 읽기 편하게 조정할 수 있습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.53",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "모든 공문의 줄 간격은 160%로 고정합니다.",
+    "good": "내용에 맞춰 줄 간격을 정합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R028",
+    "group": "rule",
+    "title": "일반기안문의 구성",
+    "text": "별지 제1호는 두문, 본문, 결문 순으로 작성합니다. 두문에 기관명과 수신란을 둡니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제1항, 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "header",
+    "params": {},
+    "kordoc": [],
+    "bad": "수신  해든군수(안전과장)",
+    "good": "가온시\n수신  해든군수(안전과장)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R029",
+    "group": "rule",
+    "title": "제목과 본문",
+    "text": "두문 다음에 제목과 내용을 씁니다. 붙임이 있으면 본문 끝에 표시합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제3항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "body",
+    "params": {},
+    "kordoc": [],
+    "bad": "수신  해든군수\n일정을 알립니다.",
+    "good": "수신  해든군수\n제목  점검 일정 안내\n일정을 알립니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R030",
+    "group": "rule",
+    "title": "이름이 같은 기관",
+    "text": "같은 이름의 기관이 여럿이면 바로 위 기관 이름을 함께 적어 구별할 수 있습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제2항 제1호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "가온시 가온시 도서관",
+    "good": "가온시 도서관",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R031",
+    "group": "rule",
+    "title": "내부결재 수신란",
+    "text": "보낼 상대가 없는 내부결재문서는 수신란에 내부결재라고 적습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제2항 제2호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "internal"
+    ],
+    "check": "internal",
+    "params": {},
+    "kordoc": [],
+    "bad": "수신  없음",
+    "good": "수신  내부결재",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R032",
+    "group": "rule",
+    "title": "업무를 처리할 부서",
+    "text": "수신자 뒤 괄호에 처리할 보조기관이나 보좌기관을 씁니다. 부서가 불분명하면 업무명에 업무담당과장을 붙일 수 있습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제2항 제2호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "recipient",
+    "params": {},
+    "kordoc": [],
+    "bad": "해든군수 안전과장",
+    "good": "해든군수(안전과장)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R033",
+    "group": "rule",
+    "title": "수신자가 여럿일 때",
+    "text": "수신자가 많아 첫 장에 본문을 담기 어려우면 두문에 수신자 참조라고 쓰고 발신 명의 바로 아래에 수신자 명단을 적습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제2항 제2호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "multiple-recipients",
+    "params": {},
+    "kordoc": [],
+    "bad": "수신  수신자 참조\n가온시장",
+    "good": "수신  수신자 참조\n가온시장\n수신자  해든군수(안전과장), 해든군의회의장(사무과장)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R034",
+    "group": "rule",
+    "title": "민원 회신 수신란",
+    "text": "민원인에게 회신할 때는 이름을 먼저 적고 우편번호와 도로명주소를 괄호에 넣습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.58",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "civil-reply",
+    "params": {
+      "civil": false
+    },
+    "kordoc": [],
+    "bad": "수신  김가온(가온시 해든로 1)",
+    "good": "수신  김가온(00000 가온시 해든로 1)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R035",
+    "group": "rule",
+    "title": "경유기관 표시",
+    "text": "경유기관이 없으면 칸을 비웁니다. 있으면 경유 순서대로 기관장을 쓰고 최종 수신기관의 장을 밝힙니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.58",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "via",
+    "params": {},
+    "kordoc": [],
+    "bad": "(경유) 없음",
+    "good": "(경유)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R036",
+    "group": "rule",
+    "title": "로고와 홍보문구 위치",
+    "text": "로고를 쓸 때는 기관명 줄 왼쪽 끝의 가로세로 2cm 안에 둡니다. 홍보문구는 기관명 바로 위에 둡니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.58",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "로고 3cm×3cm",
+    "good": "로고 2cm×2cm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R037",
+    "group": "rule",
+    "title": "관련 문서 인용",
+    "text": "문서를 만든 기관과 생산등록번호를 쓰고 날짜와 제목을 괄호에 넣습니다. 인용할 문서의 정보는 사용자에게 확인합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.59",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "related",
+    "params": {},
+    "kordoc": [],
+    "bad": "관련: 가온시 안전과-12",
+    "good": "관련: 가온시 안전과-12(2027. 2. 1., “점검 안내”)호",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R038",
+    "group": "rule",
+    "title": "붙임 목록",
+    "text": "본문 다음 줄에 붙임의 이름과 수량을 적습니다. 종류가 둘 이상이면 항목별로 나눕니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제4항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "attachments",
+    "params": {},
+    "kordoc": [],
+    "bad": "붙임  점검표  끝.",
+    "good": "붙임  점검표 1부.  끝.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R039",
+    "group": "rule",
+    "title": "붙임 표시와 공백",
+    "text": "붙임 뒤에는 쌍점이나 온점을 쓰지 않고 두 칸 띄운 뒤 목록을 시작합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.59~60",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12",
+      "note": "편람 72쪽 예시보다 59~60쪽의 붙임 예시를 우선합니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "attachment-space",
+    "params": {
+      "otherSource": "편람 72쪽 예시와 59~60쪽"
+    },
+    "kordoc": [
+      "BUNIM_COLON",
+      "BUNIM_SPACE"
+    ],
+    "bad": "별첨  점검표 1부.  끝.",
+    "good": "붙임  점검표 1부.  끝.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R040",
+    "group": "rule",
+    "title": "끝 표시 위치",
+    "text": "본문이나 마지막 붙임에서 한 글자만큼 띄우고 끝을 표시합니다. 오른쪽 끝에 닿으면 다음 줄 왼쪽에서 같은 만큼 띄웁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제5항 제1호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "end-mark",
+    "params": {
+      "dot": false
+    },
+    "kordoc": [
+      "END_MARK_MISSING"
+    ],
+    "bad": "알려드립니다.",
+    "good": "알려드립니다.  끝.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R041",
+    "group": "rule",
+    "title": "표로 끝나는 문서",
+    "text": "표가 다 차면 아래 줄 왼쪽에서 한 글자 띄워 끝을 표시합니다. 중간에서 멈추면 다음 칸에 이하 빈칸만 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제5항 제2호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28",
+      "note": "경기도교육청 안내 [3]의 다음 줄 예시보다 시행규칙의 다음 칸을 우선합니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "form"
+    ],
+    "check": "table-end",
+    "params": {
+      "otherSource": "경기도교육청 공문서 작성법 [3]의 표 작성 항목"
+    },
+    "kordoc": [],
+    "bad": "점검표 | 이하 빈칸\n  끝.",
+    "good": "점검표 | 이하 빈칸",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R042",
+    "group": "rule",
+    "title": "끝 앞 공백과 온점",
+    "text": "끝 표시 앞의 한 글자는 공백 두 칸입니다. 편람 예시에 따라 끝 뒤에 온점을 찍습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.61",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "end-mark",
+    "params": {
+      "dot": true
+    },
+    "kordoc": [
+      "END_MARK_SPACE"
+    ],
+    "bad": "알려드립니다. 끝",
+    "good": "알려드립니다.  끝.",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R043",
+    "group": "rule",
+    "title": "결문 항목",
+    "text": "결문에 발신 명의, 담당자 등의 직위와 서명란, 생산·접수 등록번호와 날짜를 둘 자리를 마련합니다. 우편번호, 주소, 누리집, 전화, 팩스, 전자우편과 공개 구분을 확인합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제4조 제6항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "footer",
+    "params": {
+      "required": [
+        "zip",
+        "address",
+        "site",
+        "phone",
+        "fax",
+        "email",
+        "disclosure"
+      ]
+    },
+    "kordoc": [],
+    "bad": "가온시장\n우 00000 가온시 해든로 1",
+    "good": "가온시장\n시행  접수\n우 00000 가온시 해든로 1 / https://gaon.example\n전화 000-0000-0000 팩스 000-0000-0000 / office@gaon.example / 공개",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R044",
+    "group": "rule",
+    "title": "발신 명의",
+    "text": "기관장 명의로 보냅니다. 합의제기관 소관은 그 기관, 기관 안의 보조·보좌기관 사이는 해당 부서 명의로 씁니다. 내부결재에는 발신 명의를 쓰지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제13조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "sender",
+    "params": {},
+    "kordoc": [],
+    "bad": "수신  내부결재\n발신  가온시장",
+    "good": "수신  내부결재",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R045",
+    "group": "rule",
+    "title": "결재와 서명란",
+    "text": "결재권자는 서명 날짜를 적고 전결·대결은 해당 칸에 표시합니다. 서명도 전결 표시도 하지 않는 사람의 칸은 두지 않습니다. 초안에서는 결재란을 비웁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제7조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "approval-date",
+    "params": {},
+    "kordoc": [],
+    "bad": "전결 김가온 (서명)",
+    "good": "전결 김가온 (서명) 2027. 2. 1.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R046",
+    "group": "rule",
+    "title": "발의자와 보고자 구분",
+    "text": "발의자는 ★, 보고자는 ⊙로 구분합니다. 직위나 직급 앞 또는 위에 표시하는 일은 결재 단계에 맡깁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제6조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "role-symbol",
+    "params": {},
+    "kordoc": [],
+    "bad": "발의자: ⊙과장\n보고자: ★주무관",
+    "good": "발의자: ★과장\n보고자: ⊙주무관",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R047",
+    "group": "rule",
+    "title": "대행과 대리의 표시",
+    "text": "권한대행이나 직무대리가 발신 명의에 본인 이름을 덧붙이면 대행·대리 구분과 직위를 함께 밝힙니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제10조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "acting-title",
+    "params": {},
+    "kordoc": [],
+    "bad": "직무대리 김가온",
+    "good": "직무대리 부시장 김가온",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R048",
+    "group": "rule",
+    "title": "시행란의 등록번호",
+    "text": "시스템에서 처리과명과 연도별 일련번호를 붙임표로 잇고 시행일을 괄호에 표시합니다. 처리과가 없으면 기관명이나 10자 이내 약칭을 씁니다. 초안은 비워 둡니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.64~65",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "시행  안전과-12(2027. 2. 1.)",
+    "good": "시행",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R049",
+    "group": "rule",
+    "title": "공개 여부와 사유",
+    "text": "공개, 부분공개, 비공개 중 하나를 표시합니다. 부분공개와 비공개는 정보공개법 제9조 제1항에서 해당하는 호 번호를 괄호에 적습니다.",
+    "severity": "error",
+    "source": {
+      "name": "공공기록물 관리에 관한 법률 시행규칙 (행정안전부령 제642호)",
+      "place": "제18조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289825",
+      "effective": "2026-09-11",
+      "note": "편람 72쪽의 대국민공개 대신 시행규칙의 공개를 씁니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "form"
+    ],
+    "check": "disclosure",
+    "params": {
+      "otherSource": "편람 72쪽의 공개 구분 예시 항목"
+    },
+    "kordoc": [],
+    "bad": "부분공개()",
+    "good": "부분공개(6)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R050",
+    "group": "rule",
+    "title": "발신할 수 없는 기안 서식",
+    "text": "별지 제2호와 제4호는 발신하지 않는 내부결재에만 씁니다. 이 서식으로 시행문을 만들지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제3조 제3항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "form-choice",
+    "params": {
+      "denied": [
+        2,
+        4
+      ]
+    },
+    "kordoc": [],
+    "bad": "별지 제2호서식 시행문",
+    "good": "별지 제1호서식 시행문",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R051",
+    "group": "rule",
+    "title": "결재 경로에 따른 서식",
+    "text": "기안문은 별지 제1호나 제2호를 씁니다. 대통령이나 국무총리 결재에는 제3호나 제4호를 쓰되 특별 절차에 별도 서식이 있는지 확인합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제3조 제1항, 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "form-choice",
+    "params": {
+      "allowed": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "kordoc": [],
+    "bad": "일반기안문 별지 제5호서식",
+    "good": "일반기안문 별지 제1호서식",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R052",
+    "group": "rule",
+    "title": "기안문과 시행문의 관계",
+    "text": "별지 제1호는 기안과 시행에 함께 씁니다. 결재를 마친 뒤 기관에서 필요한 날인이나 서명을 거쳐 시행합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.105",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "초안을 바로 시행합니다.",
+    "good": "기관에서 결재와 시행 절차를 밟습니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R053",
+    "group": "rule",
+    "title": "일괄기안의 등록과 시행",
+    "text": "관련 문서를 함께 기안해도 특별한 사유가 없으면 같은 날 시행하고 문서마다 다른 생산등록번호를 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제5조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "일괄기안은 같은 생산등록번호로 시행합니다.",
+    "good": "일괄기안은 각각 다른 생산등록번호로 시행합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R054",
+    "group": "rule",
+    "title": "일괄기안의 안 번호",
+    "text": "행정기관은 함께 기안한 개별 문서에 제1안이나 제2안처럼 안의 순서를 쓰지 않습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.76",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12",
+      "note": "법원사무관리규칙 제14조 제3항은 사법행정 문서에 한합니다."
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "batch-label",
+    "params": {
+      "otherSource": "법원사무관리규칙 제14조 제3항"
+    },
+    "kordoc": [],
+    "bad": "제1안  점검 계획",
+    "good": "점검 계획",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R055",
+    "group": "rule",
+    "title": "공동기안의 발신 순서",
+    "text": "공동으로 보내는 문서는 주관기관장 명의를 먼저 적고 바로 아래에 관계 기관장 명의를 씁니다. 주관기관을 추정하지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제5조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "주관: 가온시\n해든군수\n가온시장",
+    "good": "주관: 가온시\n가온시장\n해든군수",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R056",
+    "group": "rule",
+    "title": "공문서 분류",
+    "text": "목적에 따라 법규문서, 지시문서, 공고문서, 비치문서, 민원문서로 분류합니다. 어디에도 속하지 않으면 일반문서입니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제4조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [],
+    "check": "document-type",
+    "params": {
+      "types": [
+        "letter",
+        "internal",
+        "report",
+        "plan",
+        "announcement",
+        "minutes",
+        "press",
+        "form"
+      ]
+    },
+    "kordoc": [],
+    "bad": "event",
+    "good": "letter",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R057",
+    "group": "rule",
+    "title": "문서 종류별 번호",
+    "text": "법규문서와 훈령·예규는 해가 바뀌어도 번호를 잇습니다. 일일명령은 해마다 새로 매기고 지시와 공고문서는 연도와 번호를 붙임표로 잇습니다. 번호는 기관에서 부여합니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제8조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "announcement"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "공고 번호 형식: 일련번호",
+    "good": "공고 번호 형식: 연도-일련번호",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R058",
+    "group": "rule",
+    "title": "문서 성립과 효력",
+    "text": "결재권자가 서명해 결재하면 문서가 성립하고 수신자에게 도달하면 효력이 생깁니다. 공고문서는 별도 명시가 없으면 공고한 날부터 5일이 지나야 효력이 생깁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제6조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "초안 작성만으로 공문서가 성립합니다.",
+    "good": "결재권자가 결재하면 공문서가 성립합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R059",
+    "group": "rule",
+    "title": "기관의 날인과 서명",
+    "text": "기관장이나 합의제기관 명의의 발신문에는 원칙적으로 관인을 찍습니다. 기관장 명의이면 기관장이 직접 서명할 수도 있습니다. 초안에는 둘 다 넣지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제14조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "초안에 관인을 넣습니다.",
+    "good": "관인과 서명 자리는 비워 둡니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R060",
+    "group": "rule",
+    "title": "관보와 신문 게재",
+    "text": "관보나 신문 등에 실을 문서에는 관인을 찍거나 서명하지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 (대통령령 제36728호)",
+      "place": "제14조 제3항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290525",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "announcement"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "관보 게재문에 관인을 찍습니다.",
+    "good": "관보 게재문에는 날인하지 않습니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R061",
+    "group": "rule",
+    "title": "관인과 서명의 생략",
+    "text": "단순 지시나 자료요구·연락·통보 등은 발신 명의 오른쪽에 관인생략을 표시할 수 있습니다. 서명생략은 보조·보좌기관 사이에만 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제11조 제4항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "관인생략  가온시장",
+    "good": "가온시장  관인생략",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R062",
+    "group": "rule",
+    "title": "생략 표시 크기",
+    "text": "편람은 관인생략과 서명생략 표시의 크기를 가로 3cm, 세로 1cm로 제시합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.108",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "관인생략 1cm×3cm",
+    "good": "관인생략 3cm×1cm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R063",
+    "group": "rule",
+    "title": "쪽 번호와 발급번호",
+    "text": "전자문서의 쪽 번호는 아래 가운데에 둡니다. 순서가 중요한 문서는 전체 쪽수와 현재 쪽을 붙임표로 잇습니다. 증명 발급 문서는 왼쪽 아래에 발급번호를 둡니다.",
+    "severity": "error",
+    "source": {
+      "name": "행정업무의 운영 및 혁신에 관한 규정 시행규칙 (행정안전부령 제408호)",
+      "place": "제18조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=252189",
+      "effective": "2023-06-28"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "page-number",
+    "params": {},
+    "kordoc": [],
+    "bad": "머리말: 1쪽",
+    "good": "꼬리말: 1쪽",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R064",
+    "group": "rule",
+    "title": "법령 서식의 글꼴",
+    "text": "법령 서식을 설계할 때 명칭은 견고딕 16pt, 그 밖의 글자는 돋움체 10pt를 기본으로 삼습니다. 항목별 예외가 있고 글꼴은 바꿀 수 있습니다. 일반 공문 본문에는 적용하지 않습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.143, 149 (시행규칙 별표 4)",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "일반 공문 본문은 반드시 돋움체 10pt입니다.",
+    "good": "법령 서식의 기본 글자는 돋움체 10pt입니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R065",
+    "group": "rule",
+    "title": "큰글자 서식의 여백과 글자",
+    "text": "큰글자 서식으로 확인한 경우에만 기본 여백을 위 20mm, 양옆 15mm, 아래 10mm로 봅니다. 본문은 맑은고딕 13pt, 줄 간격은 130% 이상을 기본으로 하며 필요하면 조정합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.144, 147 (시행규칙 제24조 제2항, 별표 5)",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "form"
+    ],
+    "check": "margins",
+    "params": {
+      "largePrint": true,
+      "margins": {
+        "top": 20,
+        "left": 15,
+        "right": 15,
+        "bottom": 10
+      },
+      "tolerance": 0.5
+    },
+    "kordoc": [],
+    "bad": "시설 이용 신청서(큰글자 서식)\n위 20mm, 양옆 10mm, 아래 10mm",
+    "good": "시설 이용 신청서(큰글자 서식)\n위 20mm, 양옆 15mm, 아래 10mm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R066",
+    "group": "rule",
+    "title": "서식의 개인 식별 항목",
+    "text": "서식을 설계할 때는 주민등록번호 대신 생년월일을 받습니다. 신원조회 등 꼭 필요한 예외는 적용 근거와 절차를 확인합니다. 기존 서식의 인쇄 문구는 그대로 둡니다.",
+    "severity": "warning",
+    "source": {
+      "name": "2025 행정업무운영 편람 (행정안전부, 2025. 12.)",
+      "place": "p.139, 142",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=122878",
+      "effective": "2025-12"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "form"
+    ],
+    "check": "registration-field",
+    "params": {},
+    "kordoc": [],
+    "bad": "주민등록번호",
+    "good": "생년월일",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R067",
+    "group": "rule",
+    "title": "개방형 작성 의무 정정",
+    "text": "편람 32쪽은 수정표와 함께 읽습니다. 행정기관은 문서를 개방형으로 작성하고 문서요지와 키워드를 넣어야 합니다. 두 가지 모두 의무입니다.",
+    "severity": "warning",
+    "source": {
+      "name": "편람 수정사항 비교표 (행정안전부, 2026. 12. 22.)",
+      "place": "32쪽 항목",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=132008",
+      "effective": "2026-12-22"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "개방형 문서 작성은 권장 사항입니다.",
+    "good": "행정기관은 개방형 문서로 작성해야 합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R068",
+    "group": "rule",
+    "title": "편람의 표기 정정",
+    "text": "수정표에 따라 41쪽의 해당 단어는 백분율로, 49쪽의 날짜 부호 이름은 온점으로 읽습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "편람 수정사항 비교표 (행정안전부, 2026. 12. 22.)",
+      "place": "41쪽, 49쪽 항목",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000012&nttId=132008",
+      "effective": "2026-12-22"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "백분률",
+    "good": "백분율",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R069",
+    "group": "rule",
+    "title": "선거관리위원회 여백",
+    "text": "선거관리위원회 문서는 위 30mm, 왼쪽 20mm, 오른쪽과 아래 각 15mm를 비웁니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제5조 제2항",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "margins",
+    "params": {
+      "margins": {
+        "top": 30,
+        "left": 20,
+        "right": 15,
+        "bottom": 15
+      },
+      "tolerance": 0.5
+    },
+    "kordoc": [],
+    "bad": "위 20mm, 왼쪽 20mm, 오른쪽 15mm, 아래 15mm",
+    "good": "위 30mm, 왼쪽 20mm, 오른쪽 15mm, 아래 15mm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R070",
+    "group": "rule",
+    "title": "선거관리위원회 글자 색",
+    "text": "검은색이나 푸른색으로 씁니다. 도표나 수정, 주의 표시 등 특별한 이유가 있으면 다른 색도 쓸 수 있습니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제5조 제3항",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "본문 기본색은 빨간색입니다.",
+    "good": "본문 기본색은 검은색입니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R071",
+    "group": "rule",
+    "title": "선거관리위원회 항목",
+    "text": "단계는 1., 가., 1), 가), (1), (가), ①, ㉮ 순으로 표시하고 한글 기호는 하 다음에 거, 너로 잇습니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제12조",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "item-order",
+    "params": {
+      "report": false
+    },
+    "kordoc": [],
+    "bad": "1. 일정\n  1) 접수\n  2) 확인",
+    "good": "1. 일정\n  가. 접수\n  나. 확인",
+    "fix": true,
+    "edit": false
+  },
+  {
+    "id": "R072",
+    "group": "rule",
+    "title": "선거관리위원회 끝 표시",
+    "text": "본문이나 붙임 뒤 한 글자를 띄워 끝을 표시합니다. 오른쪽 끝에 닿거나 서식이 다 차면 아래 줄 왼쪽에서 한 글자 띄웁니다. 중간에 멈추면 다음 칸에 이하빈칸만 씁니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제13조",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "election-end",
+    "params": {},
+    "kordoc": [],
+    "bad": "통보합니다.",
+    "good": "통보합니다.  끝.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R073",
+    "group": "rule",
+    "title": "선거관리위원회 기안 서식",
+    "text": "기안과 시행에는 별지 제3호를 쓰며 제3호의2는 전자문서용입니다. 제3호의3은 내부결재에만 쓰고 시행문으로 바꾸지 않습니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제14조, 제23조",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter"
+    ],
+    "check": "form-choice",
+    "params": {
+      "allowed": [
+        "3",
+        "3-2"
+      ]
+    },
+    "kordoc": [],
+    "bad": "별지 제3호의3서식 시행문",
+    "good": "별지 제3호의2서식 시행문",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R074",
+    "group": "rule",
+    "title": "선거관리위원회 금액",
+    "text": "편람은 금액을 아라비아 숫자로 쓰고 바로 뒤 괄호에 같은 금액을 한글로 적는 원칙을 안내합니다. 선거관리위원회 예시에서는 금과 숫자 사이를 한 칸 띄웁니다. 이 프로그램은 시행문·내부결재문·공고문에서 지급액이나 계약 금액이 확정되면 같은 금액에 한 번만 한글 병기를 요구합니다. 만·억 단위로 쓴 금액은 그대로 둡니다.",
+    "severity": "error",
+    "source": {
+      "name": "선거관리위원회 사무관리규칙 시행규정 (중앙선거관리위원회훈령 제547호)",
+      "place": "제9조 제2항",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=1106061000",
+      "effective": "2025-01-01"
+    },
+    "scope": [
+      "election"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "money",
+    "params": {
+      "space": true
+    },
+    "kordoc": [],
+    "bad": "금35,000원(금삼만오천원)",
+    "good": "금 35,000원(금삼만오천원)",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R075",
+    "group": "rule",
+    "title": "법원 사법행정 문서",
+    "text": "한글과 아라비아 숫자를 쓰고 날짜는 온점, 시각은 24시각제와 쌍점으로 적습니다. 용지는 A4 세로가 원칙입니다. 기안문은 대법원내규를 확인하십시오. 여백을 내규로 정한다는 근거는 찾지 못했습니다.",
+    "severity": "error",
+    "source": {
+      "name": "법원사무관리규칙 (대법원규칙 제3276호)",
+      "place": "제10조, 제14조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289235",
+      "effective": "2026-09-01"
+    },
+    "scope": [
+      "court"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "court-text",
+    "params": {
+      "width": 210,
+      "height": 297,
+      "tolerance": 0.5
+    },
+    "kordoc": [],
+    "bad": "2027-02-01 오후 3시",
+    "good": "2027. 2. 1. 15:00",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R076",
+    "group": "rule",
+    "title": "법원의 일괄기안",
+    "text": "법원은 관련 문서를 한 용지에 제1안, 제2안으로 나눌 수 있습니다. 시행문을 자동 작성해 대조할 필요가 없는 시스템에서만 가능합니다.",
+    "severity": "error",
+    "source": {
+      "name": "법원사무관리규칙 (대법원규칙 제3276호)",
+      "place": "제14조 제3항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289235",
+      "effective": "2026-09-01",
+      "note": "행정기관에 관한 편람 76쪽과 적용 기관이 다릅니다."
+    },
+    "scope": [
+      "court"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "법원 일괄기안은 제1안 표시를 금지합니다.",
+    "good": "법원 일괄기안은 제1안으로 구분할 수 있습니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R077",
+    "group": "rule",
+    "title": "헌법재판소 사무관리",
+    "text": "사무관리에는 별도 규정이 없으면 사무관리 규칙을 따릅니다. 심판사무는 특별 규정이 없으면 제11조, 제13조, 제14조와 제3장만 적용합니다. 기안 서식은 내규를 확인하십시오.",
+    "severity": "error",
+    "source": {
+      "name": "헌법재판소 사무관리 규칙 (헌법재판소규칙 제433호)",
+      "place": "제2조, 제11조, 제16조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=234495",
+      "effective": "2021-08-02"
+    },
+    "scope": [
+      "constitutional"
+    ],
+    "institutions": [
+      "헌법재판소"
+    ],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "심판사무에 사무관리 규칙 전부를 적용합니다.",
+    "good": "심판사무에 적용할 조항을 확인합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R078",
+    "group": "rule",
+    "title": "국방부와 군의 기안 서식",
+    "text": "기안문 구성은 행정업무규정 시행규칙 제4조를 따릅니다. 국방부훈령에 별도 서식이 없으면 행정업무규정과 시행규칙을 따릅니다.",
+    "severity": "error",
+    "source": {
+      "name": "국방 행정업무의 효율적 운영에 관한 훈령 (국방부훈령 제3239호)",
+      "place": "제5조 제1항, 제43조",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000289288",
+      "effective": "2026-12-02"
+    },
+    "scope": [
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": "form-choice",
+    "params": {
+      "excludeInstitutions": [
+        "병무청",
+        "방위사업청"
+      ],
+      "allowed": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "kordoc": [],
+    "bad": "기안문 별지 제9호서식",
+    "good": "기안문 별지 제1호서식",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R079",
+    "group": "rule",
+    "title": "국방부와 군의 전자 보고서",
+    "text": "별지 제1호의3은 제목에 HY헤드라인M 20~22pt, 소제목에 청색 HY헤드라인M 17pt, 본문에 휴먼명조 15pt를 씁니다. 줄 간격은 170% 안팎에서 분량에 맞게 조절합니다.",
+    "severity": "error",
+    "source": {
+      "name": "국방 행정업무의 효율적 운영에 관한 훈령 (국방부훈령 제3239호)",
+      "place": "별지 제1호의3서식",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000289288",
+      "effective": "2026-12-02"
+    },
+    "scope": [
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "report",
+      "form"
+    ],
+    "check": null,
+    "params": {
+      "excludeInstitutions": [
+        "병무청",
+        "방위사업청"
+      ]
+    },
+    "kordoc": [],
+    "bad": "본문 휴먼명조 10pt",
+    "good": "본문 휴먼명조 15pt",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R080",
+    "group": "rule",
+    "title": "군 전자문서의 직위 표시",
+    "text": "기안·검토·협조·결재 담당자에게 직위와 직급 또는 계급이 함께 있으면 직위만 적습니다. 직위가 없을 때 직급이나 계급을 적습니다.",
+    "severity": "error",
+    "source": {
+      "name": "국방 행정업무의 효율적 운영에 관한 훈령 (국방부훈령 제3239호)",
+      "place": "제7조 제1항",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000289288",
+      "effective": "2026-12-02"
+    },
+    "scope": [
+      "military"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {
+      "excludeInstitutions": [
+        "병무청",
+        "방위사업청"
+      ]
+    },
+    "kordoc": [],
+    "bad": "과장 대령",
+    "good": "과장",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R081",
+    "group": "rule",
+    "title": "방위사업청 보도자료",
+    "text": "제목은 굵은 함초롬돋움 26pt, 소제목은 함초롬바탕 14pt로 20자 이내입니다. 본문은 바탕 14pt로 쓰고 줄 간격은 160%로 맞춥니다.",
+    "severity": "error",
+    "source": {
+      "name": "방위사업에 관한 홍보 규정 (방위사업청훈령 제834호)",
+      "place": "별지 제1호서식",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000236952",
+      "effective": "2024-02-29"
+    },
+    "scope": [
+      "military"
+    ],
+    "institutions": [
+      "방위사업청"
+    ],
+    "types": [
+      "press",
+      "form"
+    ],
+    "check": "subtitle",
+    "params": {
+      "max": 20
+    },
+    "kordoc": [],
+    "bad": "해든군과 함께 추진하는 하천 산책로 정비 계획",
+    "good": "해든군과 하천 산책로 정비",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R082",
+    "group": "rule",
+    "title": "경기도교육청 관련 문서",
+    "text": "관련 문서는 첫 항목에 적고 두 건이면 가와 나로 나눕니다. 안내서의 기본 줄 간격 123%는 예시입니다.",
+    "severity": "warning",
+    "source": {
+      "name": "한 곳에 정리한 공문서 작성법 (경기도교육청, 2024. 10.)",
+      "place": "[3] (PDF 5, 7쪽)",
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000000028/BBS_202410150153084250.pdf",
+      "effective": "2024-10",
+      "note": "표의 이하 빈칸 위치는 행정업무규정 시행규칙 제4조 제5항 제2호를 따릅니다."
+    },
+    "scope": [
+      "education"
+    ],
+    "institutions": [
+      "경기도교육청"
+    ],
+    "types": [
+      "letter",
+      "internal"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "2. 관련: 안전과-12",
+    "good": "1. 관련: 안전과-12",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R083",
+    "group": "rule",
+    "title": "보도자료 여백 권장값",
+    "text": "보도자료는 양옆 20mm, 위아래 15mm, 머리말과 꼬리말 10mm에 줄 간격 180%를 권합니다. 기관 서식이 있으면 먼저 확인합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "유형별로 알아보는 보도자료 작성 길잡이 (국립국어원, 2020. 11.)",
+      "place": "p.58",
+      "url": "https://www.korean.go.kr/common/download.do?c_file_name=2a74de42-f359-4e5a-b3ea-b96b6b1c978d.pdf&file_path=etcData&o_file_name=b.pdf",
+      "effective": "2020-11"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "press"
+    ],
+    "check": "margins",
+    "params": {
+      "margins": {
+        "left": 20,
+        "right": 20,
+        "top": 15,
+        "bottom": 15,
+        "header": 10,
+        "footer": 10
+      },
+      "tolerance": 0.5
+    },
+    "kordoc": [],
+    "bad": "양옆 10mm, 위아래 15mm, 머리말 10mm, 꼬리말 10mm",
+    "good": "양옆 20mm, 위아래 15mm, 머리말 10mm, 꼬리말 10mm",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R084",
+    "group": "rule",
+    "title": "보도자료 글꼴 권장값",
+    "text": "표제는 굵은 HY헤드라인M 20pt, 부제는 HY헤드라인M 15pt, 본문은 휴먼명조 14pt, 주석은 돋움 12pt를 권합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "유형별로 알아보는 보도자료 작성 길잡이 (국립국어원, 2020. 11.)",
+      "place": "p.58",
+      "url": "https://www.korean.go.kr/common/download.do?c_file_name=2a74de42-f359-4e5a-b3ea-b96b6b1c978d.pdf&file_path=etcData&o_file_name=b.pdf",
+      "effective": "2020-11"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "press"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "표제 12pt",
+    "good": "표제 20pt",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R085",
+    "group": "rule",
+    "title": "보도자료 구성",
+    "text": "기관명, 보도·배포 일시, 담당 부서와 책임자·담당자 연락처를 확인합니다. 표제와 부제, 주제문, 본문과 붙임을 갖추고 부제는 두 개 이내로 씁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "유형별로 알아보는 보도자료 작성 길잡이 (국립국어원, 2020. 11.)",
+      "place": "p.10, 118",
+      "url": "https://www.korean.go.kr/common/download.do?c_file_name=2a74de42-f359-4e5a-b3ea-b96b6b1c978d.pdf&file_path=etcData&o_file_name=b.pdf",
+      "effective": "2020-11"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "press"
+    ],
+    "check": "press",
+    "params": {
+      "max": 2
+    },
+    "kordoc": [],
+    "bad": "부제 1\n부제 2\n부제 3",
+    "good": "부제 1\n부제 2",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R086",
+    "group": "rule",
+    "title": "쉬운 공공언어",
+    "text": "국가기관, 지방자치단체, 공공기관과 특수법인은 국민이 이해하기 쉬운 말로 공문서를 씁니다. 한글로 쓰고 어문규범을 지킵니다.",
+    "severity": "warning",
+    "source": {
+      "name": "국어기본법 (법률 제21586호)",
+      "place": "제3조, 제14조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285635",
+      "effective": "2026-10-29"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "terms",
+    "params": {
+      "words": [
+        "익일",
+        "금일 중",
+        "당해 연도"
+      ]
+    },
+    "kordoc": [
+      "SPELLING_ERROR",
+      "DUEUM_ERROR",
+      "LOANWORD_ERROR"
+    ],
+    "bad": "행사를 익일 개최합니다.",
+    "good": "행사를 다음 날 엽니다.",
+    "fix": false,
+    "edit": true
+  },
+  {
+    "id": "R087",
+    "group": "rule",
+    "title": "공문서 평가와 공개",
+    "text": "문화체육관광부장관은 해마다 공공기관 등의 공문서 작성 기준 준수 여부를 평가해 결과를 공개합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "국어기본법 (법률 제21586호)",
+      "place": "제14조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285635",
+      "effective": "2026-10-29"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "작성 도구가 평가 결과를 인증합니다.",
+    "good": "담당 부처에서 공개한 연간 평가 결과를 확인합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R088",
+    "group": "rule",
+    "title": "한자와 외국 글자 병기",
+    "text": "뜻을 분명히 하거나 어렵고 낯선 전문어·신조어를 설명할 때는 한글 뒤 괄호에 한자나 외국 글자를 덧붙일 수 있습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "국어기본법 시행령 (대통령령 제36972호)",
+      "place": "제11조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=293527",
+      "effective": "2026-12-29"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "hangul",
+    "params": {},
+    "kordoc": [],
+    "bad": "災難(재난) 대응",
+    "good": "재난(災難) 대응",
+    "fix": false,
+    "edit": true
+  },
+  {
+    "id": "R089",
+    "group": "rule",
+    "title": "법령과 고시의 이용",
+    "text": "법률·명령·조례·규칙과 국가나 지방자치단체의 고시·공고·훈령 등은 저작권법의 보호 대상에서 제외됩니다. 개별 자료의 근거를 확인하십시오.",
+    "severity": "warning",
+    "source": {
+      "name": "저작권법 (법률 제21595호)",
+      "place": "제7조 제1호, 제2호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285693",
+      "effective": "2026-10-29"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "공개된 모든 자료를 배포합니다.",
+    "good": "각 서식의 근거와 배포 조건을 확인합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R090",
+    "group": "rule",
+    "title": "공공저작물 이용 범위",
+    "text": "국가나 지방자치단체가 업무상 작성해 공표한 저작물은 법정 예외를 확인한 뒤 이용합니다. 공공기관 저작물은 이용 조건을 따로 확인합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "저작권법 (법률 제21595호)",
+      "place": "제24조의2 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285693",
+      "effective": "2026-10-29"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "공단 서식을 허락 없이 배포합니다.",
+    "good": "공단 서식의 이용 조건을 확인합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R091",
+    "group": "rule",
+    "title": "공문서 위조와 행사",
+    "text": "행사할 목적의 공문서 위조·변조와 그 문서의 행사는 10년 이하 징역의 대상입니다. 등록·시행·접수 정보는 만들지 않습니다.",
+    "severity": "warning",
+    "source": {
+      "name": "형법 (법률 제22007호)",
+      "place": "제225조, 제229조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290185",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "등록번호를 임의로 만듭니다.",
+    "good": "등록번호는 비워 둡니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R092",
+    "group": "rule",
+    "title": "관인과 서명 보호",
+    "text": "행사할 목적으로 공무원이나 공무소의 인장·서명·기명·기호를 위조하거나 부정하게 쓰면 5년 이하 징역에 처할 수 있습니다. 초안의 관인과 서명 자리는 비웁니다.",
+    "severity": "warning",
+    "source": {
+      "name": "형법 (법률 제22007호)",
+      "place": "제238조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290185",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "직인을 만들어 넣습니다.",
+    "good": "날인은 기관에서 처리합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R093",
+    "group": "rule",
+    "title": "공전자기록 보호",
+    "text": "사무처리를 그르치게 할 목적으로 공무원이나 공무소의 전자기록을 거짓으로 만들거나 바꾸는 행위는 10년 이하 징역의 대상입니다.",
+    "severity": "warning",
+    "source": {
+      "name": "형법 (법률 제22007호)",
+      "place": "제227조의2",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290185",
+      "effective": "2026-10-02"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "결재 기록을 임의로 바꿉니다.",
+    "good": "결재 기록은 기관 시스템에서 관리합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R094",
+    "group": "rule",
+    "title": "개인정보 최소 수집",
+    "text": "개인정보처리자는 목적을 먼저 정하고 그 목적에 필요한 최소한의 정보만 적법하게 수집합니다. 필요한지는 담당자에게 확인합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "개인정보 보호법 (법률 제21445호)",
+      "place": "제3조 제1항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839",
+      "effective": "2026-09-11"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "privacy",
+    "params": {},
+    "kordoc": [],
+    "bad": "개인 전자우편: gaon@example.com",
+    "good": "문의처: 가온시 안전과",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R095",
+    "group": "rule",
+    "title": "생성형 인공지능 표시 주체",
+    "text": "생성형 인공지능을 이용한 결과임을 표시할 의무의 주체는 인공지능사업자입니다. 문서 작성자는 소속 기관의 표시 지침을 확인합니다.",
+    "severity": "warning",
+    "source": {
+      "name": "인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 (법률 제21311호)",
+      "place": "제31조 제2항",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=282791",
+      "effective": "2026-07-21"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public",
+      "private"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": null,
+    "params": {},
+    "kordoc": [],
+    "bad": "인공지능사업자는 생성 사실을 표시하지 않습니다.",
+    "good": "인공지능사업자는 생성 사실을 표시합니다.",
+    "fix": false,
+    "edit": false
+  },
+  {
+    "id": "R096",
+    "group": "rule",
+    "title": "상용 AI에 입력할 자료",
+    "text": "상용 AI에는 공개할 수 있는 자료만 넣어 주십시오. 민감정보와 비공개 업무자료가 들어가지 않도록 확인하십시오.",
+    "severity": "warning",
+    "source": {
+      "name": "국가·공공기관 AI보안 가이드북 (국가정보원, 2025. 12.)",
+      "place": "p.58",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do",
+      "effective": "2025-12-10"
+    },
+    "scope": [
+      "central",
+      "local",
+      "education",
+      "military",
+      "election",
+      "court",
+      "constitutional",
+      "assembly",
+      "public"
+    ],
+    "institutions": [],
+    "types": [
+      "letter",
+      "internal",
+      "report",
+      "plan",
+      "announcement",
+      "minutes",
+      "press",
+      "form"
+    ],
+    "check": "non-public",
+    "params": {},
+    "kordoc": [],
+    "bad": "비공개(6)",
+    "good": "공개",
+    "fix": false,
+    "edit": false
+  }
+]

@@ -1,0 +1,966 @@
+{
+  "fixed": [
+    "다음과 같이",
+    "아래와 같이",
+    "하고자 합니다",
+    "하여 주시기 바랍니다",
+    "알려드립니다",
+    "통보합니다",
+    "관련:",
+    "붙임",
+    "끝.",
+    "수신자 참조",
+    "이하 빈칸"
+  ],
+  "figure": "(?:(?<![\\d,.])\\d[\\d,.]*\\s*(?:%|％|건|명|개|원|분|초|회|배|곳|시간|일|주|년간|개월|대|종|점|쪽|톤|만|억|조|퍼센트|km|kg|[㎡㎞]|에서|으로)|(?<!\\d)\\d+\\s*~\\s*\\d+|절반|두 배|세 배)",
+  "rules": [
+    {
+      "id": "S01",
+      "group": "style",
+      "title": "꾸밈말",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K5",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "ornament",
+      "params": {
+        "message": "꾸밈말을 빼고 내용만 쓰십시오.",
+        "entries": [
+          {
+            "pattern": "혁신적(?:인|으로|이고)",
+            "suggest": ""
+          },
+          {
+            "pattern": "성공적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "효과적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "선도적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "독보적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "모범적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "획기적(?:인|이고)",
+            "suggest": ""
+          },
+          {
+            "pattern": "탁월한",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "눈부신",
+            "suggest": ""
+          },
+          {
+            "pattern": "괄목할\\s*만한",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "놀라운",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "비약적인",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "유례없는",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "차별화된",
+            "suggest": ""
+          },
+          {
+            "pattern": "다채로운",
+            "suggest": ""
+          },
+          {
+            "pattern": "풍성한",
+            "suggest": ""
+          },
+          {
+            "pattern": "내실\\s*있(?:는|게)",
+            "suggest": ""
+          },
+          {
+            "pattern": "체계적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "technical"
+          },
+          {
+            "pattern": "(?<!비)효율적(?:인|으로|이고)",
+            "suggest": "",
+            "unless": "technical"
+          },
+          {
+            "pattern": "적극적(?:으로|인(?=\\s*(?:참여|홍보|추진|대응|소통|협력)))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "선제적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "지속적으로(?=\\s*(?:확대|노력|관리|추진|지원|개선|강화|홍보|점검|협력|발굴))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "원활한(?=\\s*(?:행사|업무|사업|회의|진행|추진|운영|수행|협조|소통))",
+            "suggest": ""
+          },
+          {
+            "pattern": "최적의(?=\\s*(?:환경|서비스|여건|대안|방안|기회))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "쾌적한(?=\\s*(?:환경|도시|공간|거리|마을))",
+            "suggest": ""
+          },
+          {
+            "pattern": "세심하게",
+            "suggest": ""
+          },
+          {
+            "pattern": "철저히(?=\\s*(?:확인|점검|검토|준비|대비|이행|관리|준수|대응|조사|감독))",
+            "suggest": ""
+          },
+          {
+            "pattern": "심도\\s*있(?:는|게)",
+            "suggest": ""
+          },
+          {
+            "pattern": "뜻깊은",
+            "suggest": ""
+          },
+          {
+            "pattern": "성황리에",
+            "suggest": ""
+          },
+          {
+            "pattern": "대대적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "알찬(?=\\s*(?:내용|행사|교육|일정|구성|프로그램))",
+            "suggest": ""
+          },
+          {
+            "pattern": "발\\s*빠른",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "촘촘한(?=\\s*(?:지원|안전망|관리|대책|체계|돌봄))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "빈틈없(?:는|이)",
+            "suggest": ""
+          },
+          {
+            "pattern": "차질\\s*없(?:는|이)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "한층\\s*(?:더\\s*)?(?:강화된|향상된|발전된|발전한|나아진|높아진|나은|편리한)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "세계\\s*(?:최고|최상|일류)의",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "최고\\s*수준의",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "최상(?:급)?의",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "가슴\\s*벅찬",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "특색\\s*있(?:는|게)",
+            "suggest": ""
+          },
+          {
+            "pattern": "역동적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "독창적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "파격적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "압도적인",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "실효성\\s*있(?:는|게)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "민첩하게",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "적시적소에",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "아낌없이(?=\\s*(?:지원|도와|제공))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "흔들림\\s*없(?:는|이)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "열정적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "괄목할\\s*성장",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "비전\\s*있(?:는|게)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "획기적\\s*(?=개선|변화|성과)",
+            "suggest": ""
+          },
+          {
+            "pattern": "획을\\s*긋는",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "신선한(?=\\s*(?:시도|발상|변화|바람|아이디어))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "잘\\s*짜인",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "무한한(?=\\s*(?:가능성|잠재력|기회))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "선진적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "미래지향적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "지대한(?=\\s*(?:관심|기여|영향))",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "전폭적(?:인|으로)",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "혼신의\\s*힘을\\s*다해",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "비상한\\s*각오로",
+            "suggest": "",
+            "unless": "figure"
+          },
+          {
+            "pattern": "지속적이고\\s*체계적인",
+            "suggest": "",
+            "unless": "technical"
+          },
+          {
+            "pattern": "다양한",
+            "suggest": "",
+            "unless": "kinds"
+          },
+          {
+            "pattern": "근본적인(?=\\s*(?:혁신|도약|변화))",
+            "suggest": ""
+          },
+          {
+            "pattern": "더욱더(?=\\s*(?:명확|발전|확대|높|강화))",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?<=도록\\s)적극(?=\\s*노력하겠)",
+            "suggest": ""
+          },
+          {
+            "pattern": "작게나마(?=\\s*(?:기여|이바지|도움))",
+            "suggest": ""
+          }
+        ],
+        "kinds": "(?:[가-힣A-Za-z0-9]+(?:과|와|이나|나|부터|에서)\\s+\\S{1,40}\\s*(?:등|까지)|다양한\\s+\\S{1,40}[·ㆍ・/]\\S{1,40}|\\S{1,40}[·ㆍ・/]\\S{1,40}\\s*(?:등\\s*)?다양한|[^,\\s]{1,40},\\s*[^,\\s]{1,40}(?:,|\\s+등)|등\\s*다양한|다양한[^:()\\n]{1,16}[:(]|예를 들|이를테면|다양한\\s+\\S{1,40}란\\s)|다양한\\s+\\S{1,40}(?:으로|은|는|이란|란)\\s+[^.]{0,48}(?:및|과|와|등)\\s|(?:등)?까지\\s+다양한|다양한\\s+(?:온오프라인|온라인과 오프라인)|다양한\\s*(?:형식|장치|글꼴|종류의\\s*.{0,8}파일|행정정보시스템)",
+        "suggest": "",
+        "except": "(?:하여야|되어야|해야|야\\s*한다|의무를|의무가|아니한다|인정되는 경우|규정에 따른|정하는 바에|법령에 따라|각 호의|설치\\s*기준|적극행정\\s*운영|전문용어|용어의 정의|정의한다|(?:기능|방법|절차)을?\\s*제공하[여야])|(?:이란|이라 함은).{0,160}(?:시스템|뜻한)|(?:을|를)\\s*(?:말|의미|뜻)(?:한다|합니다)|(?:이라|라고)\\s*(?:말)?할 수 있다|(?:위원회|기관|부서)의 장은|(?:할|한|인|되는|하는)\\s*경우(?:에는|에만)|[가-힣]야 하는\\s*(?:기준|사항|안전)",
+        "technical": "(?:시스템|정보통신망|전자문서|개발·보급|분류\\s*체계|시행령|조례|규정|규격|관리\\s*기능|통계\\s*정보|관리계획|처리절차|제반 활동|종합적[·ㆍ]|단계별|(?:의|을|를)\\s*정의|일정한\\s*기준|(?:효율적|체계적)인\\s*\\S+가\\s*되지\\s*못|투명하고\\s*효율적)|(?:별로|별)\\s*체계적으로\\s*(?:분류|등록|정리)"
+      },
+      "kordoc": [],
+      "bad": "획기적인 대책을 마련했습니다.",
+      "good": "공사 효과를 조사합니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S02",
+      "group": "style",
+      "title": "구호와 다짐",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K5",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "slogan",
+      "params": {
+        "message": "구호나 다짐을 빼고 할 일을 쓰십시오.",
+        "entries": [
+          {
+            "pattern": "새로운\\s*(?:도약|시대|지평)",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:급변|빠르게 변화)하는\\s*(?:환경|사회|시대|세상|정세)",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:희망찬|찬란한|더 나은|밝은)\\s*미래",
+            "suggest": ""
+          },
+          {
+            "pattern": "새로운\\s*도전과\\s*기회",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:무한한|뜨거운)\\s*(?:성원|관심|열정)",
+            "suggest": ""
+          },
+          {
+            "pattern": "역사적인\\s*(?:자리|순간|발걸음)",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:더 큰|힘찬)\\s*도약",
+            "suggest": ""
+          },
+          {
+            "pattern": "한 단계 (?:더 )?도약",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:제?4차\\s*산업혁명|인공지능|디지털\\s*전환|저출생[·ㆍ\\s]*고령화|글로벌\\s*경쟁|무한\\s*경쟁|지방\\s*분권|기후\\s*위기|대전환|포스트\\s*코로나)\\s*시대(?:를\\s*맞(?:아|이하여)|에\\s*발맞추(?:어|고)|의\\s*흐름에\\s*따라)",
+            "suggest": ""
+          },
+          {
+            "pattern": "시대(?:적)?\\s*(?:흐름|변화|요구)에\\s*(?:발맞추어|부응하여|발맞춰)",
+            "suggest": ""
+          },
+          {
+            "pattern": "급격한\\s*(?:환경|사회|시대)\\s*변화\\s*속에서",
+            "suggest": ""
+          },
+          {
+            "pattern": "변화와\\s*혁신의\\s*(?:물결|시대|바람)",
+            "suggest": ""
+          },
+          {
+            "pattern": "새로운\\s*(?:전기|이정표|패러다임)를?\\s*(?:마련|제시)",
+            "suggest": ""
+          },
+          {
+            "pattern": "총력(?:을)?\\s*기울여(?=\\s*주)",
+            "suggest": ""
+          },
+          {
+            "pattern": "혼신의\\s*(?:힘|노력)을\\s*다하여",
+            "suggest": ""
+          },
+          {
+            "pattern": "그\\s*어느\\s*때보다(?:도)?",
+            "suggest": ""
+          },
+          {
+            "pattern": "무엇보다도\\s*중요한\\s*시점에",
+            "suggest": ""
+          },
+          {
+            "pattern": "한마음\\s*한뜻으로",
+            "suggest": ""
+          },
+          {
+            "pattern": "한마음으로\\s*힘을\\s*모아",
+            "suggest": ""
+          },
+          {
+            "pattern": "(?:희망|꿈)이\\s*가득한",
+            "suggest": ""
+          },
+          {
+            "pattern": "명실상부한",
+            "suggest": ""
+          },
+          {
+            "pattern": "한층\\s*더\\s*도약하(?:고자|기 위해)",
+            "suggest": ""
+          },
+          {
+            "pattern": "그간의\\s*노고에\\s*깊이\\s*감사",
+            "suggest": ""
+          },
+          {
+            "pattern": "만전을\\s*기하(?:겠|도록)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "최선(?:의 노력)?을\\s*다하(?:겠|도록)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:온 |모든 )?(?:역량|힘)을\\s*(?:다하|쏟|모으|집중하)겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:노력|정진)을?\\s*아끼지\\s*않겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:삶의 질|주민 행복|시민 행복|지역 발전|(?:시민|주민|국민|고객)\\s*만족도)\\s*(?:향상|제고)?에\\s*(?:(?:크게|이바지해|적극)\\s*)?(?:기여|이바지)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:아낌없는|변함없는)\\s*(?:관심|성원|지원)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "총력(?:을)?\\s*(?:기울이(?:겠|도록|고|고자)|기울였|다하겠|쏟겠)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "박차를\\s*가(?:하겠|하고|합|했|하였)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "심혈을\\s*기울(?:이겠|였|이고|인|여 왔)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "더\\s*나은\\s*내일을\\s*(?:열어|만들어|향해)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "귀\\s*(?:기관|사의|사|단체|교|부서)의?\\s*(?:무궁한|더 큰)\\s*(?:발전|번영)을\\s*기원",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:시민|주민|국민|모두)과?\\s*함께\\s*도약하는\\s*한\\s*해",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "적극행정을\\s*실현하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "한\\s*걸음\\s*더\\s*나아가겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "견인차\\s*역할을\\s*하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "마중물(?:이|로)\\s*(?:되겠|삼겠|활용하겠)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:새로운|힘찬)\\s*도약을\\s*(?:이루|시작|준비)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:소통|화합)의\\s*장(?:을|이)\\s*(?:마련하겠|되기를|펼치겠)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "더욱\\s*(?:더\\s*)?분발하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "막중한\\s*책임감(?:을 느끼|으로)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "적극적인\\s*관심과\\s*(?:성원|참여|협조)를?\\s*부탁",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:시민|주민|국민)의\\s*기대에\\s*부응하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:도약|성장)의\\s*발판을\\s*마련하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?:최선|만전)을\\s*(?:다할|기할)\\s*(?:계획|예정)",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "전력을\\s*다하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "가시적인\\s*성과를\\s*창출하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "^(?:(?:\\x00+|[가-힣]{1,16}(?:시|군|구|청|부|기관|공단|공사)|우리\\s*(?:시|군|기관|부서|구)|담당\\s*부서)(?:은|는|이|가)\\s*)?(?:공사를\\s*관리|사업을\\s*관리|업무를\\s*수행|사업을\\s*추진|맡은\\s*업무를\\s*처리)하겠습니다[.。]?$",
+            "whole": true,
+            "subject": true,
+            "suggest": ""
+          },
+          {
+            "pattern": "(?<!도록\\s)적극\\s*노력하겠",
+            "suggest": "",
+            "whole": true
+          },
+          {
+            "pattern": "(?<=준비|대비|관리|점검|예방|확인|대응)에\\s*만전을\\s*기(?=\\x00{6,})",
+            "suggest": ""
+          }
+        ],
+        "suggest": "",
+        "except": "(?:하여야|되어야|해야|야\\s*한다|야\\s*하며|의무를|의무가)",
+        "boundary": "(?:[며고]|지만|으나|는데|되나|하여)\\s*,\\s*",
+        "purpose": "^하(?:기\\s*(?:위해|위하여)|도록\\s)"
+      },
+      "kordoc": [],
+      "bad": "지원에 최선을 다하겠습니다.",
+      "good": "지원 신청서를 받습니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S03",
+      "group": "style",
+      "title": "군더더기",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K2, K5",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "frame",
+      "params": {
+        "message": "군더더기를 빼고 요점을 쓰십시오.",
+        "entries": [
+          {
+            "pattern": "(?:결론적으로|종합적으로 볼 때|요약하자면|결론부터 말씀드리면|한마디로 말해|요컨대|다시 말하자면|정리하자면|무엇보다 중요한 것은|주목할 점은|이처럼 볼 때|종합해 보면|종합하면|요약하면),?"
+          },
+          {
+            "pattern": "(?:이?라는|다는|는)\\s*점에서\\s*(?:큰 |중요한 )?의미가\\s*있(?:습니다|다|으며|으나|고|지만|는데|다는|음)|(?:이?라|다|는 것이라)\\s*고\\s*(?:할|볼)\\s*수\\s*있(?:습니다|다|으며|으나|고|지만|는데|다는|음)|(?:라|다)는\\s*사실입니다|임을 강조할 필요가 있습니다",
+            "unless": "possibility"
+          },
+          {
+            "pattern": "(?:다는|라는|는)\\s*데\\s*(?:큰\\s*)?(?:의의|의미)가\\s*있(?:습니다|다)|(?:이라|라)\\s*하겠(?:습니다|다)"
+          }
+        ],
+        "possibility": "(?:직접|누구나|원하면|원할 경우|경우에는?)\\s*.+(?:말하|대답하|답하|부르)",
+        "suggest": ""
+      },
+      "kordoc": [],
+      "bad": "결론적으로 대상은 두 곳입니다.",
+      "good": "대상은 두 곳입니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S04",
+      "group": "style",
+      "title": "번역투",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K2, K3",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "translated",
+      "params": {
+        "message": "문장이 복잡합니다. 누가 무엇을 하는지 동사로 쓰십시오.",
+        "entries": [
+          {
+            "pattern": "에\\s*있어서(?:는|도)?(?=\\s)|에\\s*있어(?=\\s)(?!\\s*(?:편리|불편|가깝|접근|이용|쉽|찾|보이|걸|바로|언제|근처|이동|방문|가능|안전|좋))",
+            "unless": "location"
+          },
+          {
+            "pattern": "필요로\\s*(?:하|한|합|했|함)|(?:을|를)\\s*가능하(?:게|도록)\\s*(?:한|하|합|했|만)|(?:을|를)\\s*가져다\\s*줍니다"
+          },
+          {
+            "pattern": "(?:에\\s*대한|(?:을|를)\\s*통(?:해|한|하여)|에\\s*관한)(?=[^,\\0.]{0,30}?(?:에\\s*대한|(?:을|를)\\s*통(?:해|한|하여)))",
+            "unless": "channel"
+          },
+          {
+            "pattern": "에\\s*대한\\s*(?:검토|논의|확인|추진|점검|분석|조사|지원|관리|평가)(?=[을를이가]\\s*(?:진행|실시|수행|시행|추진|하|필요))"
+          },
+          {
+            "pattern": "(?:시스템|플랫폼|제도|정책|보고서|계획|자료|결과)(?:은|는|이|가)\\s+[^.]{0,45}(?:말해\\s*줍니다|강조합니다|약속합니다|요청합니다|가능케\\s*합니다|시사합니다)"
+          }
+        ],
+        "location": "(?:옆|근처|앞|뒤|가운데|안|밖|층|위|아래|내|곁|사이|곳|동|청사|건물|시|군|학교|공원|로|길|사무실|도서관|센터|역|마을|거리|지하|주변)에\\s*있어",
+        "channel": "(?:길|문|통로|도로|입구|출구|창구|누리집|전화|우편|인터넷|온라인|시스템|플랫폼|방송|포털|경로|절차|터널|다리|홈페이지|PC|PC 등|시스템\\)등|전자우편)(?:을|를)\\s*통"
+      },
+      "kordoc": [],
+      "bad": "자료 정리를 필요로 합니다.",
+      "good": "자료 정리가 필요합니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S05",
+      "group": "style",
+      "title": "명사 나열",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K4",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "nominal",
+      "params": {
+        "message": "명사를 동사로 바꾸고 불필요한 말을 빼십시오.",
+        "entries": [
+          {
+            "pattern": "(?:검토|조사|점검|협의|분석|논의|교육|확인|처리|평가|추진|지원|계획 수립|접수|정비|신청|관리|운영|개선|대응|보고|협력|안내|선정|개최|실시|진행|변경|설치|시행|공사|공개|정리|구축|검사|측정|설문|심사|준비|확대|파악|제출|방문)(?:을|를)?\\s+(?:진행|실시|수행|시행|추진)(?:을|를)?\\s*(?:(?:하지\\s*)?(?:하|할|합|해|했|한|되|됩|될|되었|합니다))",
+            "unless": "project"
+          },
+          {
+            "pattern": "(?:절감|단축|감축|제고|개선|처리|확인|조정|검토|신청|제출|접수|조회|활용|이용|지원|변경|참여|관리|해결|확보|향상|확대|예방|예약|감소|증가)(?:이|가)\\s*가능(?:합니다|하다|할 수|했습니다|했다|하겠습니다)"
+          },
+          {
+            "pattern": "(?:검토|조사|점검|정비|추진|진행|제출|관리|접수)(?:을|를)\\s*(?:하지|할\\s*예정|하였|했|합)"
+          }
+        ],
+        "ending": "(?:다|요|오|죠|라|십시오|바랍니다)[.?!…]*\\s*$",
+        "project": "추진(?:을|를)?\\s*(?:하|할|합|해|했|한|되|됩|될)",
+        "schedule": "[0-9]|(?:올해|내년|지난해|다음\\s*(?:달|주|분기)|내달|이번\\s*(?:달|주|분기)|오늘|내일|상반기|하반기|분기별|매년|매월|연내|월말|연말|이달|착공일|준공일)",
+        "object": "(?:^|[\\s,])(?!(?:해당|관련|우선|먼저|이번|향후|이후|다시|계속|적극|적극적인|적극적으로|신속한|신속히|필요한|철저한|지속적인|체계적인|효율적인|빠른|일부|이를|위한|업무|우리|그|해당하는|동시에|기관에서|차질없이|차질\\s*없이)\\s)(?:[가-힣A-Za-z]{2,}(?<![는은]|에서|으로|하여|하게|하고|하며)|[가-힣A-Za-z]+(?:을|를))\\s*$",
+        "following": "(?:대상|구간|범위|장소)\\s*(?:[:：]|은|는)",
+        "except": "(?:하여야|되어야|해야)\\s*(?:한다|하며|한다는|할 것)|의무를\\s*.{0,25}하게 한다|(?:송신|수신|전송)처리를\\s*수행|(?:의 장|장관)은\\s*.{0,160}통보한다"
+      },
+      "kordoc": [],
+      "bad": "비용 절감이 가능합니다.",
+      "good": "회의 진행 순서를 적었습니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S06",
+      "group": "style",
+      "title": "이중 피동",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K3",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "passive",
+      "params": {
+        "message": "피동 표현이 겹칩니다. 한 번만 쓰십시오.",
+        "entries": [
+          {
+            "pattern": "(?:되어|돼|보여|쓰여|씌어|읽혀|놓여|잊혀|불려|바뀌어|나뉘어|만들어져|닫혀|열려|잡혀|담겨|정해져|전해져|이어져|이루어져|받아들여져)\\s*(?:지(?:고|게|는|면|다|겠|기|도|지|며|도록|더|만|시)|질|진|짐|집니다|졌다|졌|지는)"
+          }
+        ]
+      },
+      "kordoc": [],
+      "bad": "표가 보여집니다.",
+      "good": "표가 보입니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S07",
+      "group": "style",
+      "title": "접속어 반복",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K6",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "connective",
+      "params": {
+        "message": "접속어가 겹칩니다. 없어도 뜻이 통하는 말은 빼십시오.",
+        "pattern": "^\\s*(?:또한|그리고|아울러|한편|더불어|이와 함께|뿐만 아니라|덧붙여|이 밖에도)(?=[,\\s])[,]?",
+        "window": 3,
+        "min": 2,
+        "suggest": ""
+      },
+      "kordoc": [],
+      "bad": "또한 조사합니다. 한편 기록합니다.",
+      "good": "따라서 기록합니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S08",
+      "group": "style",
+      "title": "긴 문장",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K8",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "long-sentence",
+      "params": {
+        "message": "문장이 깁니다. ‘{cut}’ 뒤에서 나누어 보십시오.",
+        "max": 140,
+        "min": 2,
+        "clause": "(?:[가-힣](?:하고|하며|하여|해서|으며|거나|하여서|하되|지만|하고자|고|는데|면서|려면|므로|위하여|위해|때문에|도록|하므로|에서는|하고는|로서)|한편|또한|그리고)[, ]+",
+        "exception": "(?:다만[, ]|예외로|제외한|제외하고|한하여|하지 아니한|에도 불구하고|각 호의 어느 하나|법령에 따라)|제\\s*\\d+조|(?:조건|예외)(?:으로|로|인|를|에)|(?<!필요)한 경우|경우에만|특별한 사유가 없으면|때에는|(?:하는|되는|있는|없는|할|될|인|된)\\s*경우(?!에는)|(?:선정|완료|접수|변경)되면|(?:법률|규칙|법령|조례|규정|명령)\\s*(?:에 따라|에 의하여|제\\s*\\d+)|규정하고 있|규정한다|(?:을|를)\\s*경우|의무가 있|서식.{0,20}(?:비고|작성 방법)|(?:이란|이라 함은).{0,200}(?:시스템|말한다|뜻한다)|(?:을|를)\\s*(?:말한다|의미한다)|(?:하여|되어|어)야\\s*(?:하며|한다)|경우에는.{1,120}(?:수 있다|하도록 하였다)|시스템.{0,120}(?:기능|규격|제공할 수|처리절차)|규격\\(표준\\)|(?:제정|개정)하(?:였|고|기)|기능을\\s*제공(?:할|한|하여)|하도록\\s*규정|경우에는.{1,120}수 있도록 하였다|이라 한다\\)|규정을 제정할 수 있다|기능을 따로 제공할 수 있다"
+      },
+      "kordoc": [],
+      "bad": "시설을 점검하고 보수하며 담당 부서에 결과를 알려 주민이 시설을 다시 이용할 수 있도록 준비하고 필요한 예산과 인력을 배정하여 사업을 마친 뒤에 각 부서의 의견을 모으고 이에 따라 다음 해에 실시할 점검의 대상과 방법 및 구체적인 일정과 비용을 미리 정하여 공개합니다.",
+      "good": "시설을 점검합니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S09",
+      "group": "style",
+      "title": "근거 없는 강조",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K5",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "emphasis",
+      "params": {
+        "message": "근거가 보이지 않습니다. 출처나 수치를 밝히거나 강조를 빼십시오.",
+        "entries": [
+          {
+            "pattern": "(?:대폭(?:적(?:으로|인))?|크게(?!\\s*기여)|크나큰|현저히(?!\\s*해[할칠])|압도적(?:으로|인)|급격히|비약적으로|폭발적으로|엄청나게|놀랍게도|눈에 띄게|상당히|획기적으로|매우|월등히|(?<![가-힣])극적으로|뚜렷하게|가장 획기적인|전례 없(?:는|이)|가히|상당한|막대한|괄목할 만큼|대단히|엄청난)|(?:많은|수많은|여러|대다수(?:의)?|다수(?:의)?|국내외|저명한)\\s*(?:분야의?\\s*)?(?:전문가|학자|연구자|관계자|권위자)(?:들)?|(?<![가-힣])(?:전문가|학계|전문가들)(?:는|은|이|가|의 의견에 따르면)\\s(?=.{0,44}(?:권장|권고|평가|강조|주장|예상|전망|지적|입을 모|입을 모았|말했|말합|동의|인정|추천|밝혔|제안|꼽|보고 있|본다))",
+            "unless": "source"
+          }
+        ],
+        "source": "출처|자료[:：]|에\\s*(?:따르면|의하면)|조사\\s*결과|통계|연구\\s*결과|[가-힣]{2,4}\\s*(?:교수|박사|연구원|주무관|전문위원)",
+        "except": "크게\\s*(?:나누|구분|분류|보면)|크게\\s*(?:읽|쓰|적|말|틀|표시|확대|인쇄)|소리를 크게|크게.{1,60}(?:분류|나누|나뉘|구분|나눌|나눈|나눠)|크게.{1,36}기능,|전문가,\\s*[^.]*등|현저히\\s*(?:곤란|저해|침해|해치|손상|해할|해칠|침해할|낮은 경우|높은 경우)|(?:공개될 경우|우려가 있는 정보|법원|판결|결정례|판례|제\\s*\\d+조|법령에 따라|규정에 따라)",
+        "suggest": ""
+      },
+      "kordoc": [],
+      "bad": "처리 시간이 대폭 줄었습니다.",
+      "good": "처리 시간이 30% 줄었습니다.",
+      "fix": false,
+      "institutions": []
+    },
+    {
+      "id": "S10",
+      "group": "style",
+      "title": "대화체와 장식 기호",
+      "severity": "warning",
+      "source": {
+        "name": "humanizer-ko",
+        "place": "K5",
+        "url": "https://github.com/choconyam/humanizer-ko/tree/ecc2410",
+        "effective": "2026-11-03"
+      },
+      "scope": ["central", "local", "education", "military", "election", "court", "constitutional", "assembly", "public", "private"],
+      "types": ["letter", "internal", "report", "plan", "announcement", "minutes", "press", "form"],
+      "check": "chat",
+      "params": {
+        "message": "대화 문구나 장식 기호를 빼십시오.",
+        "entries": [
+          {
+            "pattern": "(?:도움이\\s*되(?:셨|었|시|길|기를|셨으|었으|길|실)|도움이 되기|도움이 되길|궁금한 (?:점|사항)이 (?:있으|있으시)|더 궁금하신|추가(?:로|적인)?\\s*(?:질문|문의|도움|수정).{0,18}(?:주|있|필요)|언제든지?\\s*(?:물어|질문|말씀)|원하시면.{0,32}(?:드리|드릴)|물론입니다|좋은 질문입니다|알겠습니다[.!]|(?:요청|말씀)하신\\s*(?:대로|내용을 바탕으로|문서|공문)|(?:아래|다음)는\\s*요청하신|(?:정리해|작성해|도와) 드리겠습니다|다음과 같이 작성했습니다|(?:저는 |제가 )?(?:인공지능|AI)\\s*(?:언어\\s*)?모델로서)",
+            "whole": true
+          },
+          {
+            "pattern": "[!！]+|(?:(?![▪▫▶◀◼◻◾◽☑✔➔↔])\\p{Extended_Pictographic}|[\\u{1F1E6}-\\u{1F1FF}]{2})(?:\\uFE0F|\\p{Emoji_Modifier}|\\u200D\\p{Extended_Pictographic})*|\\*\\*[^*\\n]+\\*\\*"
+          }
+        ],
+        "suggest": ""
+      },
+      "kordoc": [],
+      "bad": "도움이 되셨기를 바랍니다!",
+      "good": "문의는 담당 부서에 하십시오.",
+      "fix": false,
+      "institutions": []
+    }
+  ],
+  "plain": {
+    "free": [
+      "하",
+      "되",
+      "있"
+    ],
+    "for": {
+      "신속": [
+        "빨리"
+      ],
+      "필요로": [
+        "필요"
+      ],
+      "가능": [
+        "수"
+      ],
+      "절감": [
+        "줄이"
+      ],
+      "감축": [
+        "줄이"
+      ],
+      "이용": [
+        "쓰"
+      ],
+      "활용": [
+        "쓰"
+      ],
+      "제출": [
+        "내"
+      ],
+      "보여지": [
+        "보이"
+      ],
+      "쓰여지": [
+        "쓰이"
+      ],
+      "읽혀지": [
+        "읽히"
+      ],
+      "잊혀지": [
+        "잊히"
+      ],
+      "불려지": [
+        "불리"
+      ],
+      "되어지": [
+        "되"
+      ]
+    }
+  }
+}

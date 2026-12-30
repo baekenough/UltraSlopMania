@@ -1,0 +1,10 @@
+{"t":"doc","type":"letter","title":"가온시민회관 전기 설비 교체 알림","institution":{"name":"가온시","id":null,"kind":"local"}}
+{"t":"head","to":["해든군수"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"가온시는 새로운 도약을 위해 2027. 2. 1.(월)부터 전기 설비를 획기적으로 교체합니다."}
+{"t":"item","id":"b2","level":1,"text":"공사대금 금35,000,000원을 지급합니다."}
+{"t":"item","id":"b3","level":1,"text":"공사는 2027. 2. 1.(화)에 시작합니다."}
+{"t":"item","id":"b4","level":1,"text":"기간 :2월 ~ 3월"}
+{"t":"item","id":"b5","level":1,"text":"공사는 2027.02.01.에 시작해 오후 6:00에 끝납니다."}
+{"t":"foot","sender":"가온시장","zip":"00000","address":"가온시 가온로 1","site":"www.example.com","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.com","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"전기 설비 교체","keywords":["전기"]}
+{"t":"end"}

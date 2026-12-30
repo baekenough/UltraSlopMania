@@ -1,0 +1,279 @@
+{
+  "v": 1,
+  "form": "F0744",
+  "sha256": "89e22680fb96131a9d17dd458d44d557be4440003e947a41daa3e08ce5f1408a",
+  "omit": [],
+  "fields": [
+    {
+      "key": "committee",
+      "label": "회보를 발행하는 위원회명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "위   원   회   명",
+      "find": "위   원   회   명",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "bulletinNumber",
+      "label": "회보 발행번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 7
+      },
+      "expect": "제           호",
+      "required": false
+    },
+    {
+      "key": "bulletinDate",
+      "label": "회보 발행일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 7,
+        "p": 1
+      },
+      "expect": "      .       .      .",
+      "required": false
+    },
+    {
+      "key": "directions",
+      "label": "회보에 실을 지시사항",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "dailyOrder",
+      "label": "해당 일자의 일일명령",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 5
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "contactNotice",
+      "label": "직원에게 전할 연락사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 7
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "notice",
+      "label": "회보에 실을 공지사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 9
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "rewards",
+      "label": "포상과 징계에 관한 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 11
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "other",
+      "label": "회보에 실을 기타 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 13
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "sender",
+      "label": "회보를 보내는 위원장 직위",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 15
+      },
+      "expect": "발      신      명      의",
+      "find": "발      신      명      의",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "recipients",
+      "label": "회보 수신자",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 18
+      },
+      "expect": " 수신자",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "reader1",
+      "label": "회람자 1의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "reader2",
+      "label": "회람자 2의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 2
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "reader3",
+      "label": "회람자 3의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 4
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "reader4",
+      "label": "회람자 4의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 5
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "reader5",
+      "label": "회람자 5의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 6
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 4,
+      "required": false
+    },
+    {
+      "key": "reader6",
+      "label": "회람자 6의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 8
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 5,
+      "required": false
+    },
+    {
+      "key": "reader7",
+      "label": "회람자 7의 확인 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 9
+      },
+      "expect": "",
+      "group": "circulation",
+      "index": 6,
+      "required": false
+    }
+  ]
+}

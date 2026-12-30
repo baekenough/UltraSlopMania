@@ -1,0 +1,430 @@
+{
+  "v": 1,
+  "form": "F0745",
+  "sha256": "7fb23552bd138486f49a821360f4b9e95efe4f1bd94f93f8a320b5bcb0248994",
+  "omit": [],
+  "fields": [
+    {
+      "key": "session",
+      "label": "회의 차수",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 3
+      },
+      "expect": "제    차 회의",
+      "slots": [
+        "차"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "meetingTime",
+      "label": "회의 연도, 월, 일, 시작 시각의 시",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "     년    월    일    시",
+      "slots": [
+        "년",
+        "월",
+        "일",
+        "시"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "venue",
+      "label": "위원회 회의 장소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 2
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "present1",
+      "label": "참석위원 성명 1",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 4
+      },
+      "expect": "",
+      "group": "present",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "present2",
+      "label": "참석위원 성명 2",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 5
+      },
+      "expect": "",
+      "group": "present",
+      "index": 1,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "present3",
+      "label": "참석위원 성명 3",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 6
+      },
+      "expect": "",
+      "group": "present",
+      "index": 2,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "absent1",
+      "label": "결석위원 성명 1",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 7
+      },
+      "expect": "",
+      "group": "absent",
+      "index": 0,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "absent2",
+      "label": "결석위원 성명 2",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 8
+      },
+      "expect": "",
+      "group": "absent",
+      "index": 1,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "absent3",
+      "label": "결석위원 성명 3",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 9
+      },
+      "expect": "",
+      "group": "absent",
+      "index": 2,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "observer1",
+      "label": "배석자의 직위와 성명 1",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 10
+      },
+      "expect": "",
+      "group": "observer",
+      "index": 0,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "observer2",
+      "label": "배석자의 직위와 성명 2",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 11
+      },
+      "expect": "",
+      "group": "observer",
+      "index": 1,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "observer3",
+      "label": "배석자의 직위와 성명 3",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 12
+      },
+      "expect": "",
+      "group": "observer",
+      "index": 2,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "agenda1",
+      "label": "회의에 부친 안건 1",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 13
+      },
+      "expect": "",
+      "group": "agenda",
+      "index": 0,
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "agenda2",
+      "label": "회의에 부친 안건 2",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 14
+      },
+      "expect": "",
+      "group": "agenda",
+      "index": 1,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "agenda3",
+      "label": "회의에 부친 안건 3",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 15
+      },
+      "expect": "",
+      "group": "agenda",
+      "index": 2,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "agenda4",
+      "label": "회의에 부친 안건 4",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 16
+      },
+      "expect": "",
+      "group": "agenda",
+      "index": 3,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "minutes",
+      "label": "회의에서 논의한 내용과 의결 결과",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1,
+        "p": 17
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "recordDate",
+      "label": "회의록을 작성한 날짜",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 2
+      },
+      "expect": "년     월     일",
+      "slots": [
+        "년",
+        "월",
+        "일"
+      ],
+      "required": true
+    },
+    {
+      "key": "chairName",
+      "label": "위원장 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 2,
+        "p": 1
+      },
+      "expect": " 위원장",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "chairSeal",
+      "label": "위원장 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 4,
+        "p": 1
+      },
+      "expect": "(인)",
+      "required": false
+    },
+    {
+      "key": "standingName",
+      "label": "상임위원 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 2,
+        "p": 2
+      },
+      "expect": " 상임위원",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "standingSeal",
+      "label": "상임위원 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 4,
+        "p": 2
+      },
+      "expect": "(인)",
+      "required": false
+    },
+    {
+      "key": "secretaryName",
+      "label": "사무총장 등 회의록 담당자 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 2,
+        "p": 3
+      },
+      "expect": " 사무총장(사무처장ㆍ사무국장ㆍ사무과장ㆍ위촉간사)",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "secretarySeal",
+      "label": "사무총장 등 회의록 담당자 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 4,
+        "p": 3
+      },
+      "expect": "(인)",
+      "required": false
+    }
+  ]
+}

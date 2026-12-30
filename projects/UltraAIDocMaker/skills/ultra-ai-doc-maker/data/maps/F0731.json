@@ -1,0 +1,265 @@
+{
+  "v": 1,
+  "form": "F0731",
+  "sha256": "033615b663bc684ee0f6461fc483833e4591468be5040d11f734e0d28797aba5",
+  "omit": [],
+  "fields": [
+    {
+      "key": "committee",
+      "label": "기안 부서가 속한 위원회명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 1
+      },
+      "expect": "위 원 회 명",
+      "find": "위 원 회 명",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "recipient",
+      "label": "기안문 수신자명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 3
+      },
+      "expect": "수신자                     (                        )        ",
+      "slots": [
+        "                    ("
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "recipientPost",
+      "label": "수신기관에서 처리할 담당자의 직위",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 3
+      },
+      "expect": "수신자                     (                        )        ",
+      "slots": [
+        "                        )"
+      ],
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "via",
+      "label": "경유할 기관과 최종 수신기관을 밝힌 문장",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 4
+      },
+      "expect": "(경유)",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "title",
+      "label": "기안문 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 6
+      },
+      "expect": "제목 ",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "message",
+      "label": "기안문 본문",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 8
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "senderSeal",
+      "label": "발신 명의와 관인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 20
+      },
+      "expect": "발   신   명   의 [인]",
+      "required": false
+    },
+    {
+      "key": "recipientList",
+      "label": "수신자 참조로 표시할 때의 수신자 명단",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 21
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "approval",
+      "label": "기안자와 검토자, 결재권자의 직위 또는 직급과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 23
+      },
+      "expect": "기안자(직위/직급)  서명             검토자(직위/직급) 서명           결재권자 (직위/직급) 서명",
+      "required": false
+    },
+    {
+      "key": "cooperation",
+      "label": "협조자의 직위 또는 직급과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 24
+      },
+      "expect": "협조자(직위/직급)  서명",
+      "required": false
+    },
+    {
+      "key": "dispatchReceipt",
+      "label": "시행번호와 시행일, 접수번호와 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 25
+      },
+      "expect": "시행   처리과명-일련번호 (시행일자)        접수   처리과명-일련번호 (접수일자)",
+      "required": false
+    },
+    {
+      "key": "zip",
+      "label": "발신 위원회 우편번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 26
+      },
+      "expect": "우     주  소                            / 홈페이지 주소 ",
+      "slots": [
+        "    주  소"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "postalAddress",
+      "label": "발신 위원회 주소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 26
+      },
+      "expect": "우     주  소                            / 홈페이지 주소 ",
+      "slots": [
+        "  /"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "site",
+      "label": "발신 위원회 누리집 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 26
+      },
+      "expect": "우     주  소                            / 홈페이지 주소 ",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "phone",
+      "label": "발신 위원회의 전화 지역번호와 나머지 번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "전화(  )         전송(  )                 / 공무원의 공식 전자우편주소           / 공개구분",
+      "slots": [
+        "  )",
+        "        전송"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "fax",
+      "label": "발신 위원회의 팩스 지역번호와 나머지 번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "전화(  )         전송(  )                 / 공무원의 공식 전자우편주소           / 공개구분",
+      "slots": [
+        "  )          ",
+        "   / 공무원"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "email",
+      "label": "담당자의 공식 전자우편 주소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "전화(  )         전송(  )                 / 공무원의 공식 전자우편주소           / 공개구분",
+      "slots": [
+        "          / 공개구분"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "disclosure",
+      "label": "문서의 공개 구분",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "전화(  )         전송(  )                 / 공무원의 공식 전자우편주소           / 공개구분",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    }
+  ]
+}

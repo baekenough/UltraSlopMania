@@ -1,0 +1,10 @@
+{"t":"doc","type":"letter","title":"대형 폐기물 배출 방법 변경 안내","institution":{"name":"가온시","id":null,"kind":"local"}}
+{"t":"head","to":["가온동장(생활민원팀장)"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"급변하는 환경 속에서 우리 시는 시민 편의를 위한 획기적인 변화를 추진하고 있습니다."}
+{"t":"item","id":"b2","level":1,"text":"2027. 6. 1.부터 대형 폐기물 신고 방법이 전화에서 누리집으로 변경되어집니다."}
+{"t":"item","id":"b3","level":1,"text":"누리집을 쓰기 어려운 시민의 신고는 동 주민센터에서 접수를 진행합니다."}
+{"t":"item","id":"b4","level":1,"text":"변경 내용을 2027. 5. 20.(목)까지 게시판에 안내하여 주시기 바랍니다."}
+{"t":"attach","id":"a1","title":"안내문","count":1,"unit":"부"}
+{"t":"foot","sender":"가온시장","zip":"00000","address":"가온시 가온로 1","site":"www.example.com","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.com","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"대형 폐기물 신고 방법 변경과 주민 안내 요청","keywords":["대형 폐기물","신고"]}
+{"t":"end"}

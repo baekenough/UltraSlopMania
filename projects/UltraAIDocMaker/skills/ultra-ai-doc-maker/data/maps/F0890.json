@@ -1,0 +1,466 @@
+{
+  "v": 1,
+  "form": "F0890",
+  "sha256": "8f9f059796c5bba8f7d90999cb417ada76523edeaea6173cf0eb582863e8507f",
+  "omit": [],
+  "fields": [
+    {
+      "key": "basisDate",
+      "label": "업무 인계와 인수의 근거 및 날짜",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "1. 인계ㆍ인수 근거 및 일자 : ",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "department",
+      "label": "업무를 인계하는 부서명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 1
+      },
+      "expect": "2. 해당 부서 : ",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "task",
+      "label": "인계할 단위업무 이름",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "  □ 단위업무 : ",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "background",
+      "label": "업무를 추진한 근거와 배경",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "  가. 추진 근거 및 배경",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "step1",
+      "label": "업무 절차 1단계",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "1. ",
+      "group": "steps",
+      "index": 0,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "step2",
+      "label": "업무 절차 2단계",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 2
+      },
+      "expect": "2. ",
+      "group": "steps",
+      "index": 1,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "step3",
+      "label": "업무 절차 3단계",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 0
+      },
+      "expect": "3. ",
+      "group": "steps",
+      "index": 2,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "step4",
+      "label": "업무 절차 4단계",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 2
+      },
+      "expect": "4. ",
+      "group": "steps",
+      "index": 3,
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "results",
+      "label": "지금까지 이룬 주요 성과",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 8
+      },
+      "expect": "    (1) 주요성과",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "plan",
+      "label": "앞으로 추진할 업무 계획",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 9
+      },
+      "expect": "    (2) 향후계획",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "month1",
+      "label": "1월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month2",
+      "label": "2월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month3",
+      "label": "3월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month4",
+      "label": "4월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month5",
+      "label": "5월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month6",
+      "label": "6월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month7",
+      "label": "7월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month8",
+      "label": "8월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month9",
+      "label": "9월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month10",
+      "label": "10월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month11",
+      "label": "11월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month12",
+      "label": "12월 업무 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "budget",
+      "label": "업무와 관련된 법규와 예산",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 11
+      },
+      "expect": "  라. 관련 법규 및 예산",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "guidance",
+      "label": "업무 처리 요령과 유의사항",
+      "kind": "body",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 12
+      },
+      "expect": "  마. 업무요령 및 유의사항",
+      "required": true
+    },
+    {
+      "key": "notes",
+      "label": "업무를 인계할 때 참고할 사항",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0,
+        "p": 13
+      },
+      "expect": "4. 기타 참고사항 ",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "handoverDate",
+      "label": "업무 인계와 인수를 확인한 날짜",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "                                                                             년     월     일 ",
+      "slots": [
+        "년",
+        "월",
+        "일"
+      ],
+      "required": true
+    },
+    {
+      "key": "outgoing",
+      "label": "인계자의 직위, 직급 또는 계급, 성명과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "                        인계자",
+      "required": false
+    },
+    {
+      "key": "incoming",
+      "label": "인수자의 직위, 직급 또는 계급, 성명과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0,
+        "p": 5
+      },
+      "expect": "                        인수자",
+      "required": false
+    },
+    {
+      "key": "witness",
+      "label": "입회자의 직위, 직급 또는 계급, 성명과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0,
+        "p": 6
+      },
+      "expect": "                        입회자",
+      "required": false
+    }
+  ]
+}

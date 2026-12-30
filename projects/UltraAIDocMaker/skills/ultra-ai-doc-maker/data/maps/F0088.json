@@ -1,0 +1,501 @@
+{
+  "v": 1,
+  "form": "F0088",
+  "sha256": "12edd83d6207ded1022c0de3f528e4e837acb5189caf233935ae6f84a65f5670",
+  "omit": [],
+  "fields": [
+    {
+      "key": "org",
+      "label": "차량 정수 배정을 요청하는 행정기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "행 정 기 관 명",
+      "required": true,
+      "find": "행 정 기 관 명",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "to",
+      "label": "차량 정수 배정 요청을 받을 기관장과 담당 부서",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "수신자  ",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "via",
+      "label": "요청 공문이 거쳐 갈 기관",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "(경유)",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "category",
+      "label": "배정 구분(신규, 이체, 양여, 임시정수 중 하나)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "type",
+      "label": "요청 차량의 차종",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "size",
+      "label": "요청 차량의 차형",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 3
+      },
+      "expect": "",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "model",
+      "label": "차명과 해당하는 승차정원 또는 적재정량",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 6
+      },
+      "expect": "",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "quantity",
+      "label": "배정을 요청하는 차량 대수",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 8
+      },
+      "expect": " ",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "budget",
+      "label": "차량 구입비 또는 운영비 예산액",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 14
+      },
+      "expect": "",
+      "required": true,
+      "group": "vehicles",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remarks",
+      "label": "임시정수 요청 기간과 그 밖의 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 15
+      },
+      "expect": "",
+      "required": false,
+      "group": "vehicles",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "sender",
+      "label": "발신 기관장의 직위 또는 발신 명의",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "발신명의",
+      "required": true,
+      "find": "발신명의",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "seal",
+      "label": "발신 기관의 직인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "직인",
+      "required": false
+    },
+    {
+      "key": "drafter",
+      "label": "기안자 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 0
+      },
+      "expect": "기안자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "reviewer",
+      "label": "검토자 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 5
+      },
+      "expect": " 검토자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "approver",
+      "label": "결재권자 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 13
+      },
+      "expect": " 결재권자  직위(직급) 서명",
+      "required": false
+    },
+    {
+      "key": "cooperator1",
+      "label": "협조자 1의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 0
+    },
+    {
+      "key": "cooperator2",
+      "label": "협조자 2의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 1
+    },
+    {
+      "key": "cooperator3",
+      "label": "협조자 3의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 7
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 2
+    },
+    {
+      "key": "cooperator4",
+      "label": "협조자 4의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 9
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 3
+    },
+    {
+      "key": "cooperator5",
+      "label": "협조자 5의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 13
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 4
+    },
+    {
+      "key": "cooperator6",
+      "label": "협조자 6의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 16
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 5
+    },
+    {
+      "key": "cooperator7",
+      "label": "협조자 7의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 19
+      },
+      "expect": "",
+      "required": false,
+      "group": "cooperators",
+      "index": 6
+    },
+    {
+      "key": "dispatch",
+      "label": "시행번호와 시행일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 9,
+        "col": 2
+      },
+      "expect": " 처리과-일련번호(시행)",
+      "required": false
+    },
+    {
+      "key": "receipt",
+      "label": "접수번호와 접수일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 9,
+        "col": 13
+      },
+      "expect": "    처리과명-일련번호(접수)",
+      "required": false
+    },
+    {
+      "key": "zip",
+      "label": "발신 기관 우편번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 10,
+        "col": 0
+      },
+      "expect": "우",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "address",
+      "label": "발신 기관 도로명주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 10,
+        "col": 2
+      },
+      "expect": "주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "site",
+      "label": "발신 기관 누리집 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 10,
+        "col": 12
+      },
+      "expect": "홈페이지 주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "phone",
+      "label": "담당 부서 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 0
+      },
+      "expect": "전화번호(  )",
+      "required": true,
+      "slots": [
+        ")"
+      ],
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "fax",
+      "label": "담당 부서 팩스번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 4
+      },
+      "expect": "팩스번호(  )",
+      "required": false,
+      "slots": [
+        ")"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "email",
+      "label": "기안자 전자우편 주소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 11
+      },
+      "expect": "기안자의 전자우편주소",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "disclosure",
+      "label": "공개 구분과 해당하는 비공개 사유 번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 18
+      },
+      "expect": "공개구분",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    }
+  ]
+}

@@ -23,6 +23,13 @@ Paths are relative to the repository root.
 | `projects/UltraAISlide/skills/ultra-ai-slide/` | The `ultra-ai-slide` skill folder | To find the code of project 01 |
 | `projects/UltraAISlide/skills/ultra-ai-slide/SKILL.md` | How an agent runs the skill: modes and commands | Before trying project 01 |
 | `projects/UltraAISlide/video/` | Source of the intro video; the finished film is `projects/UltraAISlide/docs/media/ultra-ai-slide-intro.mp4` | Questions about the video |
+| `projects/UltraAIDocMaker/` | Project 02 | Questions about UltraAIDocMaker |
+| `projects/UltraAIDocMaker/README.md` | Project 02 overview, install and limits, in Korean | Before explaining or trying project 02 |
+| `projects/UltraAIDocMaker/docs/CONTRACT.md` | Interface contract for project 02 | Design or implementation details |
+| `projects/UltraAIDocMaker/skills/ultra-ai-doc-maker/` | The `ultra-ai-doc-maker` skill folder | To find the code of project 02 |
+| `projects/UltraAIDocMaker/skills/ultra-ai-doc-maker/SKILL.md` | How an agent runs the skill: steps and commands | Before trying project 02 |
+| `projects/UltraAIDocMaker/video/` | Source of the intro video of project 02 | Questions about the video |
+| `projects/UltraAIDocMaker/site/` | Intro page of project 02, https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/ | Questions about the web pages |
 | `site/` | Start page of the GitHub Pages site, https://baekenough.github.io/UltraSlopMania/ | Questions about the web pages |
 | `projects/UltraAISlide/site/` | Intro page of project 01, https://baekenough.github.io/UltraSlopMania/UltraAISlide/ | Questions about the web pages |
 | `.github/workflows/pages.yml` | Deploys the Pages site, built by `.github/scripts/build-site.sh` | Questions about publishing |
@@ -32,11 +39,12 @@ A user who only wants to use a project should install the skill and open their o
 
 ## Project status
 
-State as of 2026-12-29. Status words: `planned`, `in development`, `usable`, `archived`.
+State as of 2026-12-30. Status words: `planned`, `in development`, `usable`, `archived`.
 
 | No. | Project | Status | What it is |
 |-----|---------|--------|------------|
 | 01 | UltraAISlide | usable | Public, installable from source; not yet tested inside the two desktop apps |
+| 02 | UltraAIDocMaker | usable | Public, installable from source; its files have not been opened in 한글 or Word |
 
 Trust the files over this table.
 If a planned feature does not exist yet, say so. Do not invent commands, options, or install steps.
@@ -62,6 +70,28 @@ Not verified or not available:
 - There is no tagged GitHub release; install from the `main` branch.
 - The project README lists further limits. Pass on the ones that matter to your user.
 
+### 02 UltraAIDocMaker: what exists and what is not verified
+
+What exists in this repository:
+
+- The `ultra-ai-doc-maker` skill, an installer (`install.mjs`), tests (`tests/`) and a Korean README, all under `projects/UltraAIDocMaker/`.
+- A request becomes a draft of a Korean official document, as HWPX and DOCX with the same content, built on rhwp and kordoc.
+- Published forms of public institutions can be filled. 결재, 서명, 관인, numbers and 시행일 stay empty.
+- In the 26 shipped forms the author and last-saved-by properties and leftover user folder paths were emptied; text and look are unchanged, and `originalSha256` in `data/forms.ndjson` keeps the hash of the published original.
+- Exchange files of the electronic document standard are read and checked, never written or sent.
+
+Not verified or not available:
+
+- The files have not been looked at in Hancom Office or Word, and not checked in 온나라.
+- macOS Quick Look draws DOCX tables narrower and breaks lines inside words; this is the viewer.
+- Not tested: Firefox, Windows, and inside the Claude and Codex desktop apps.
+- In forms, cells that carry only a title of office or a word like 결재 or 확인 stay empty, so some ordinary blanks are filled in by hand.
+- Equations are not supported. HWP and PDF are not produced.
+- The output is a draft before approval. It is not an official service and says nothing about legal validity.
+- Time (2026-12-30, one Mac with other work running, web page, one-page documents, three runs each): medians to the finished file were 8.1 to 9.9 s with Claude and 10.5 to 10.8 s with Codex; no change of wording was applied in 11 of 12 runs, and changes take longer.
+- There is no tagged GitHub release; install from the `main` branch.
+- The project README lists further limits. Pass on the ones that matter to your user.
+
 ## How to help a visitor
 
 **Explain a project.** Read its files first.
@@ -76,6 +106,12 @@ Tell your user that it is still being tested.
 - Then follow "Build mode" in `SKILL.md`. `<skill>` there is the absolute path of the skill folder. Write the deck to a new folder, not into the skill folder.
 - Live mode uses your user's own Claude or Codex account. Say so when you ask to start the server.
 - To install, `SKILL.md` has no commands; take them from the project README and run its `--dry-run` form first.
+
+**Try UltraAIDocMaker.** Read its `SKILL.md` and README first, and take commands from them.
+
+- Tell your user to give a commercial AI only material that may be public.
+- It needs Node 20 or newer and, once, about 140 MB of npm packages. Run `setup --yes` only after your user agrees.
+- To install the skill, take the commands from the project README and run the `--dry-run` form first.
 
 **Contribute.** Keep each change inside one project folder.
 Do not make one project depend on another project's files.

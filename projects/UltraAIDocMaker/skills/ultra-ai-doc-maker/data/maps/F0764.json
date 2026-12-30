@@ -1,0 +1,2313 @@
+{
+  "v": 1,
+  "form": "F0764",
+  "sha256": "d94e2420f73e287425848b98a0595116cc8daa96b1332276178eb2a2d4a466ca",
+  "omit": [],
+  "fields": [
+    {
+      "key": "meeting",
+      "label": "개최 결과 보고 제목의 회차",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "제  회 조례규칙심의회 개최결과 보고",
+      "required": true,
+      "slots": [
+        "회"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "reportDate",
+      "label": "개최 결과 보고에 쓸 회의 연·월·일과 회차",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 7
+      },
+      "expect": "     년   월   일 제  회 조례규칙심의회의 회의진행상황 및   심의결과를 붙임과 같이 보고합니다.",
+      "required": true,
+      "slots": [
+        "년",
+        "월",
+        "일",
+        "회"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "when",
+      "label": "회의 연·월·일과 소요 시간(시간 단위 숫자)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "년   월   일   시간",
+      "required": true,
+      "slots": [
+        "년",
+        "월",
+        "일",
+        "시간"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "venue",
+      "label": "조례규칙심의회 개최 장소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "chair",
+      "label": "회의를 주재한 사람의 직위와 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "membersTotal",
+      "label": "재적위원 수",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "재적위원 oo명, 출석위원 oo명, 불참위원 oo명(대리출석 oo명)",
+      "required": true,
+      "find": "oo",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "membersPresent",
+      "label": "출석위원 수",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "재적위원 oo명, 출석위원 oo명, 불참위원 oo명(대리출석 oo명)",
+      "required": true,
+      "find": "oo",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "membersAbsent",
+      "label": "불참위원 수",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "재적위원 oo명, 출석위원 oo명, 불참위원 oo명(대리출석 oo명)",
+      "required": true,
+      "find": "oo",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "membersByProxy",
+      "label": "대리 출석자 수",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "재적위원 oo명, 출석위원 oo명, 불참위원 oo명(대리출석 oo명)",
+      "required": true,
+      "find": "oo",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "role1",
+      "label": "심의위원 1 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 2,
+        "col": 0
+      },
+      "expect": "",
+      "required": true,
+      "group": "members",
+      "index": 0,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name1",
+      "label": "심의위원 1 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "group": "members",
+      "index": 0,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status1",
+      "label": "심의위원 1 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 2,
+        "col": 2
+      },
+      "expect": "",
+      "required": true,
+      "group": "members",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role2",
+      "label": "심의위원 2 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 1,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name2",
+      "label": "심의위원 2 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 1,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status2",
+      "label": "심의위원 2 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 1,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role3",
+      "label": "심의위원 3 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 2,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name3",
+      "label": "심의위원 3 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 2,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status3",
+      "label": "심의위원 3 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 4,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 2,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role4",
+      "label": "심의위원 4 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 3,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name4",
+      "label": "심의위원 4 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 3,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status4",
+      "label": "심의위원 4 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 5,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 3,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role5",
+      "label": "심의위원 5 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 6,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 4,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name5",
+      "label": "심의위원 5 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 4,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status5",
+      "label": "심의위원 5 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 6,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 4,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role6",
+      "label": "심의위원 6 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 5,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name6",
+      "label": "심의위원 6 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 5,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status6",
+      "label": "심의위원 6 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 7,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 5,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role7",
+      "label": "심의위원 7 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 8,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 6,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name7",
+      "label": "심의위원 7 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 8,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 6,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status7",
+      "label": "심의위원 7 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 8,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 6,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role8",
+      "label": "심의위원 8 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 9,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 7,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name8",
+      "label": "심의위원 8 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 9,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 7,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status8",
+      "label": "심의위원 8 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 9,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 7,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role9",
+      "label": "심의위원 9 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 10,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 8,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name9",
+      "label": "심의위원 9 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 10,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 8,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status9",
+      "label": "심의위원 9 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 10,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 8,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role10",
+      "label": "심의위원 10 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 11,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 9,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name10",
+      "label": "심의위원 10 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 11,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 9,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status10",
+      "label": "심의위원 10 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 11,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 9,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role11",
+      "label": "심의위원 11 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 12,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 10,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name11",
+      "label": "심의위원 11 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 12,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 10,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status11",
+      "label": "심의위원 11 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 12,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 10,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role12",
+      "label": "심의위원 12 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 13,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 11,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name12",
+      "label": "심의위원 12 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 13,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 11,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status12",
+      "label": "심의위원 12 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 13,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 11,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role13",
+      "label": "심의위원 13 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 14,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 12,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name13",
+      "label": "심의위원 13 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 14,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 12,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status13",
+      "label": "심의위원 13 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 14,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 12,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role14",
+      "label": "심의위원 14 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 15,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 13,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name14",
+      "label": "심의위원 14 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 15,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 13,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status14",
+      "label": "심의위원 14 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 15,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 13,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role15",
+      "label": "심의위원 15 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 16,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 14,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name15",
+      "label": "심의위원 15 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 16,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 14,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status15",
+      "label": "심의위원 15 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 16,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 14,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role16",
+      "label": "심의위원 16 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 17,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 15,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name16",
+      "label": "심의위원 16 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 17,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 15,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status16",
+      "label": "심의위원 16 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 17,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 15,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role17",
+      "label": "심의위원 17 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 18,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 16,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name17",
+      "label": "심의위원 17 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 18,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 16,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status17",
+      "label": "심의위원 17 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 18,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 16,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role18",
+      "label": "심의위원 18 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 19,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 17,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name18",
+      "label": "심의위원 18 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 19,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 17,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status18",
+      "label": "심의위원 18 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 19,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 17,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role19",
+      "label": "심의위원 19 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 20,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 18,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name19",
+      "label": "심의위원 19 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 20,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 18,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status19",
+      "label": "심의위원 19 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 20,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 18,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role20",
+      "label": "심의위원 20 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 21,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 19,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name20",
+      "label": "심의위원 20 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 21,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 19,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status20",
+      "label": "심의위원 20 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 21,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 19,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role21",
+      "label": "심의위원 21 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 22,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 20,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name21",
+      "label": "심의위원 21 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 22,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 20,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status21",
+      "label": "심의위원 21 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 22,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 20,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role22",
+      "label": "심의위원 22 직책",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 23,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 21,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "name22",
+      "label": "심의위원 22 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 23,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 21,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "status22",
+      "label": "심의위원 22 출석 여부(대리 출석 시 ‘불참’ 뒤에 대리인 직위)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 23,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "members",
+      "index": 21,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "resultDate",
+      "label": "심의 결과에 쓸 회차, 연·월·일과 소요 시간(시간 단위 숫자)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "(제  회,   년  월  일  시간)",
+      "required": true,
+      "slots": [
+        "회",
+        "년",
+        "월",
+        "일",
+        "시간"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "proposalNo1",
+      "label": "안건 1에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 0
+    },
+    {
+      "key": "category1",
+      "label": "안건 1 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "group": "proposals",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title1",
+      "label": "안건 1 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "",
+      "required": true,
+      "group": "proposals",
+      "index": 0,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result1",
+      "label": "안건 1 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 3
+      },
+      "expect": "",
+      "required": true,
+      "group": "proposals",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark1",
+      "label": "안건 1 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo2",
+      "label": "안건 2에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 1
+    },
+    {
+      "key": "category2",
+      "label": "안건 2 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 1,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title2",
+      "label": "안건 2 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 1,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result2",
+      "label": "안건 2 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 1,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark2",
+      "label": "안건 2 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 2,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo3",
+      "label": "안건 3에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 2
+    },
+    {
+      "key": "category3",
+      "label": "안건 3 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 2,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title3",
+      "label": "안건 3 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 2,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result3",
+      "label": "안건 3 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 2,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark3",
+      "label": "안건 3 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 3,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 2,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo4",
+      "label": "안건 4에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 3
+    },
+    {
+      "key": "category4",
+      "label": "안건 4 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 3,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title4",
+      "label": "안건 4 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 3,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result4",
+      "label": "안건 4 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 3,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark4",
+      "label": "안건 4 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 4,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 3,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo5",
+      "label": "안건 5에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 4
+    },
+    {
+      "key": "category5",
+      "label": "안건 5 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 4,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title5",
+      "label": "안건 5 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 4,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result5",
+      "label": "안건 5 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 4,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark5",
+      "label": "안건 5 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 5,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 4,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo6",
+      "label": "안건 6에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 6,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 5
+    },
+    {
+      "key": "category6",
+      "label": "안건 6 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 5,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title6",
+      "label": "안건 6 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 6,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 5,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result6",
+      "label": "안건 6 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 6,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 5,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark6",
+      "label": "안건 6 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 6,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 5,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo7",
+      "label": "안건 7에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 7,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 6
+    },
+    {
+      "key": "category7",
+      "label": "안건 7 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 6,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title7",
+      "label": "안건 7 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 7,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 6,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result7",
+      "label": "안건 7 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 7,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 6,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark7",
+      "label": "안건 7 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 7,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 6,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo8",
+      "label": "안건 8에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 8,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 7
+    },
+    {
+      "key": "category8",
+      "label": "안건 8 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 8,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 7,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title8",
+      "label": "안건 8 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 8,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 7,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result8",
+      "label": "안건 8 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 8,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 7,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark8",
+      "label": "안건 8 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 8,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 7,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo9",
+      "label": "안건 9에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 9,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 8
+    },
+    {
+      "key": "category9",
+      "label": "안건 9 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 9,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 8,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title9",
+      "label": "안건 9 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 9,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 8,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result9",
+      "label": "안건 9 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 9,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 8,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark9",
+      "label": "안건 9 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 9,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 8,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo10",
+      "label": "안건 10에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 10,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 9
+    },
+    {
+      "key": "category10",
+      "label": "안건 10 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 10,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 9,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title10",
+      "label": "안건 10 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 10,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 9,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result10",
+      "label": "안건 10 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 10,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 9,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark10",
+      "label": "안건 10 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 10,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 9,
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo11",
+      "label": "안건 11에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 11,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 10
+    },
+    {
+      "key": "category11",
+      "label": "안건 11 구분",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 11,
+        "col": 1
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 10,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title11",
+      "label": "안건 11 의안명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 11,
+        "col": 2
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 10,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "result11",
+      "label": "안건 11 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 11,
+        "col": 3
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 10,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "remark11",
+      "label": "안건 11 참고 사항",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 3,
+        "row": 11,
+        "col": 4
+      },
+      "expect": "",
+      "required": false,
+      "group": "proposals",
+      "index": 10,
+      "multiLine": true
+    }
+  ]
+}

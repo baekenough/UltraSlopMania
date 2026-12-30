@@ -1,0 +1,345 @@
+{
+  "v": 1,
+  "form": "F0620",
+  "sha256": "4eedd66fc31e35937361494118d00777d0aff17ebebceb6c95bb98633f57c4cd",
+  "omit": [
+    {
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "■ 행정 효율과 협업 촉진에 관한 규정 시행규칙 [별지 제2호서식] <개정 2016. 7. 11.>",
+      "find": "■ 행정 효율과 협업 촉진에 관한 규정 시행규칙 [별지 제2호서식] <개정 2016. 7. 11.>"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 11,
+        "col": 2,
+        "p": 0
+      },
+      "expect": " ※ 필요한 경우 보고근거 및 보고내용을 요약하여 적을 수 있음",
+      "find": " ※ 필요한 경우 보고근거 및 보고내용을 요약하여 적을 수 있음"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 14,
+        "col": 0,
+        "p": 0
+      },
+      "expect": "비고(이 난은 서식에 포함하지 아니한다)",
+      "find": "비고(이 난은 서식에 포함하지 아니한다)"
+    },
+    {
+      "at": {
+        "table": 0,
+        "row": 14,
+        "col": 0,
+        "p": 1
+      },
+      "expect": " - 결재란의 크기 및 결재란 수는 필요에 따라 조정하여 사용할 수 있다.",
+      "find": " - 결재란의 크기 및 결재란 수는 필요에 따라 조정하여 사용할 수 있다."
+    },
+    {
+      "at": {
+        "section": 0,
+        "table": 1,
+        "row": 0,
+        "col": 1,
+        "p": 0
+      },
+      "expect": "또는",
+      "find": "또는"
+    }
+  ],
+  "fields": [
+    {
+      "key": "productionId",
+      "label": "생산등록번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "registeredOn",
+      "label": "문서 등록일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "approvedOn",
+      "label": "결재일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "disclosure",
+      "label": "공개 구분과 비공개 사유의 호 번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "role1",
+      "label": "결재란 1번의 직위 또는 직급",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 4
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "sign1",
+      "label": "결재란 1번의 서명과 결재일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 4
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "role2",
+      "label": "결재란 2번의 직위 또는 직급",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 5
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "sign2",
+      "label": "결재란 2번의 서명과 결재일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 5
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "role3",
+      "label": "결재란 3번의 직위 또는 직급",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 8
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "sign3",
+      "label": "결재란 3번의 서명과 결재일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 8
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "role4",
+      "label": "결재란 4번의 직위 또는 직급",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 10
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "sign4",
+      "label": "결재란 4번의 서명과 결재일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 10
+      },
+      "expect": "",
+      "group": "approvers",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "cooperators",
+      "label": "협조자의 직위와 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 5
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "title",
+      "label": "기안문 제목",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 9,
+        "col": 2
+      },
+      "expect": "( 제    목 )",
+      "find": "( 제    목 )",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "report",
+      "label": "기안문 본문",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 12,
+        "col": 0
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "bureauOrg",
+      "label": "국 이름과 함께 쓸 기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "○○○○부(처ㆍ청 또는 위원회 등)",
+      "find": "○○○○부(처ㆍ청 또는 위원회 등)",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "bureau",
+      "label": "보고하는 국 이름",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "○○○○국",
+      "find": "○○○○국",
+      "required": true,
+      "short": {
+        "maxLength": 160
+      }
+    },
+    {
+      "key": "divisionOrg",
+      "label": "과 이름과 함께 쓸 기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 2
+      },
+      "expect": "○○○○부(처ㆍ청 또는 위원회 등)",
+      "find": "○○○○부(처ㆍ청 또는 위원회 등)",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "division",
+      "label": "보고하는 과 이름",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "○○○○과",
+      "find": "○○○○과",
+      "required": true,
+      "short": {
+        "maxLength": 160
+      }
+    }
+  ]
+}

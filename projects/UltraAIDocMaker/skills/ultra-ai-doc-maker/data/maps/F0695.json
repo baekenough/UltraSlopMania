@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "form": "F0695",
+  "sha256": "cec7b75eb67c4857f767029a5a2bee5d8663f8ee2718db23bb6de912b091d5a2",
+  "omit": [],
+  "fields": [
+    {
+      "key": "name",
+      "label": "정보공개심의회 회의명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "when",
+      "label": "회의 날짜와 시작·종료 시각",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "host",
+      "label": "회의를 연 기관과 담당 부서",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "venue",
+      "label": "회의 장소",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 3
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "attendance",
+      "label": "참석자 명단과 참석 인원",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "order",
+      "label": "회의 진행 순서",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "agenda",
+      "label": "심의회에 상정한 안건",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "statements",
+      "label": "참석자별 발언 내용",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "outcome",
+      "label": "안건별 심의 결과",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "author",
+      "label": "회의록 작성자 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 8,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    }
+  ]
+}

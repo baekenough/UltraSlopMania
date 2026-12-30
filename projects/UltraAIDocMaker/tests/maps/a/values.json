@@ -1,0 +1,331 @@
+{
+  "F0620": {
+    "values": {
+      "disclosure": "공개",
+      "title": "도서관 운영 계획",
+      "bureauOrg": "가온시",
+      "bureau": "문화국",
+      "divisionOrg": "가온시",
+      "division": "도서관과"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "가온시 도서관을 토요일에도 엽니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "운영 시간은 09:00부터 18:00까지입니다."
+      }
+    ]
+  },
+  "F0633": {
+    "values": {
+      "duties": "도서관 자료 관리",
+      "issues": "서가 공간 부족",
+      "pending": "서가 배치 승인 요청",
+      "documents": "구입 목록은 자료실에 보관합니다.",
+      "assets": "이동식 서가 2대",
+      "remarks": "매주 월요일에 장비를 점검합니다.",
+      "handoverDate": "2027. 2. 1.",
+      "outgoing": "자료과 주무관 나하늘",
+      "incoming": "자료과 주무관 이새봄",
+      "witness": "자료과 주무관 곽다온"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "상반기 구입 목록을 작성했습니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "다음 달에 도서를 주문합니다."
+      }
+    ]
+  },
+  "F1172": {
+    "values": {
+      "org": "가온시",
+      "recipient": "나하늘(12345 해든군 가온길 7)",
+      "via": "해든군수를 거쳐 나하늘에게 보냅니다.",
+      "petition": true,
+      "objection": false,
+      "petitionName": "도서관 이용시간 연장",
+      "initialPeriod": "7일",
+      "due": "2027. 2. 5.",
+      "team": "가온시 자료과",
+      "contactName": "곽다온",
+      "contactPhone": "000-0000-0000",
+      "remarks": "결과는 우편으로 보냅니다.",
+      "zip": "12345",
+      "address": "가온시 가온길 1",
+      "website": "gaon.example",
+      "phone": "000-0000-0000",
+      "fax": "000-0000-0000",
+      "email": "a@gaon.example",
+      "disclosure": "공개"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "시설 점검이 필요합니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "점검에 이틀이 더 걸립니다."
+      }
+    ]
+  },
+  "F1176": {
+    "values": {
+      "org": "가온시",
+      "recipient": "나하늘(12345 해든군 가온길 7)",
+      "via": "해든군수를 거쳐 나하늘에게 보냅니다.",
+      "petitionName": "도서관 설치",
+      "rule1": "가온시 도서관 조례",
+      "review1": "도서관 입지",
+      "outcome1": "가",
+      "team1": "자료과",
+      "rule2": "가온시 건축 조례",
+      "review2": "출입구 위치",
+      "outcome2": "조건부 가",
+      "team2": "건축과",
+      "rule3": "가온시 안전 조례",
+      "review3": "대피로 확보",
+      "outcome3": "가",
+      "team3": "안전과",
+      "zip": "12345",
+      "address": "가온시 가온길 1",
+      "website": "gaon.example",
+      "phone": "000-0000-0000",
+      "fax": "000-0000-0000",
+      "email": "a@gaon.example",
+      "disclosure": "공개"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "출입구 위치를 바꾸면 설치할 수 있습니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "동쪽 출입구를 권합니다."
+      }
+    ]
+  },
+  "F1184": {
+    "values": {
+      "org": "가온시",
+      "recipient": "나하늘(12345 해든군 가온길 7)",
+      "via": "해든군수를 거쳐 나하늘에게 보냅니다.",
+      "request": "도서관별 운영 시간",
+      "initialPeriod": "10일",
+      "extension": "2027. 2. 1.~2027. 2. 5.",
+      "remarks": "결과는 우편으로 보냅니다.",
+      "zip": "12345",
+      "address": "가온시 가온길 1",
+      "website": "gaon.example",
+      "phone": "000-0000-0000",
+      "fax": "000-0000-0000",
+      "email": "a@gaon.example"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "도서관별 운영 시간을 확인하고 있습니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "분관 두 곳의 답변을 기다리고 있습니다."
+      }
+    ]
+  },
+  "F1192": {
+    "values": {
+      "org": "가온시",
+      "recipient": "나하늘(12345 해든군 가온길 7)",
+      "via": "해든군수를 거쳐 나하늘에게 보냅니다.",
+      "decision": "부분 공개",
+      "request": "도서관 운영 회의 자료",
+      "releaseTime": "2027. 2. 4. 14:00",
+      "releasePlace": "가온시 자료실",
+      "view": true,
+      "copy": true,
+      "file": true,
+      "reproduction": true,
+      "other": true,
+      "visit": true,
+      "mail": true,
+      "faxDelivery": true,
+      "network": true,
+      "emailDelivery": true,
+      "fee": "1,500",
+      "postage": "300",
+      "discount": "100",
+      "total": "1,700",
+      "paymentDate": "2027. 2. 3.",
+      "calculation": "15장×100원",
+      "account": "가온은행 12-34",
+      "legalBasis": "정보공개법 제9조제1항제5호",
+      "withheld": "심의 중인 안건은 공개하지 않습니다.",
+      "reviewPeriod": [
+        "심의",
+        "2027. 2. 8."
+      ],
+      "zip": "12345",
+      "address": "가온시 가온길 1",
+      "website": "gaon.example",
+      "phone": "000-0000-0000",
+      "fax": "000-0000-0000",
+      "email": "a@gaon.example"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "회의 안건을 공개합니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "의결 결과도 공개합니다."
+      }
+    ]
+  },
+  "F1195": {
+    "values": {
+      "org": "가온시",
+      "recipient": "나하늘(12345 해든군 가온길 7)",
+      "via": "해든군수를 거쳐 나하늘에게 보냅니다.",
+      "decision": "인용",
+      "objection": "심의가 끝난 회의 결과의 공개를 요청합니다.",
+      "hearing": "개최",
+      "releaseTime": "2027. 2. 4. 14:00",
+      "releasePlace": "가온시 자료실",
+      "view": true,
+      "copy": true,
+      "file": true,
+      "reproduction": true,
+      "other": true,
+      "visit": true,
+      "mail": true,
+      "faxDelivery": true,
+      "network": true,
+      "emailDelivery": true,
+      "fee": "2,400",
+      "postage": "500",
+      "discount": "1,000",
+      "total": "1,900",
+      "calculation": "24장×100원",
+      "account": "가온은행 12-34",
+      "zip": "12345",
+      "address": "가온시 가온길 1",
+      "website": "gaon.example",
+      "phone": "000-0000-0000",
+      "fax": "000-0000-0000",
+      "email": "a@gaon.example"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "이의신청을 받아들입니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "심의가 끝나 회의 결과를 공개합니다."
+      }
+    ]
+  },
+  "F0289": {
+    "values": {
+      "project": "가온시 도서관 이용 실태 조사",
+      "purpose": "주말 운영 수요를 조사합니다.",
+      "scope": "가온시 공공도서관 3곳",
+      "period": "2027. 2. 1.~2027. 5. 31.",
+      "team": "자료과가 조사하고 운영과가 검토합니다.",
+      "method": "방문객에게 설문지를 배부합니다.",
+      "schedule": "2월 준비, 3월 조사, 4월 분석, 5월 보고",
+      "conditions": "조사 대상자의 이름은 수집하지 않습니다.",
+      "remarks": "도서관 휴관일을 확인합니다."
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "방문객 수를 요일별로 집계합니다."
+      },
+      {
+        "id": "b2",
+        "t": "para",
+        "text": "희망 이용 시간을 조사합니다."
+      }
+    ]
+  },
+  "F0398": {
+    "values": {
+      "department": "자료",
+      "noticeDate": "2027. 2. 1.",
+      "authority": "가온시장",
+      "position": "자료 정리원(자료과)",
+      "headcount": "2명",
+      "firstDuty": "도서 분류",
+      "secondDuty": "대출 안내",
+      "region": "가온시",
+      "substitute": "휴직 대체",
+      "term": "1년(2027. 3.~2028. 2. 예정)",
+      "workplace": "가온시 도서관",
+      "pay": [
+        "2,300,000",
+        "2,150,000",
+        "150,000"
+      ],
+      "probation": "3개월",
+      "retirement": "60",
+      "birthCutoff": "2008. 12. 31.",
+      "experience": "자료 정리 경력 1년 이상",
+      "degree": "문헌정보학 학사",
+      "qualification": "정사서 자격증",
+      "language": "영어 회화 중급 이상, 2년 이내",
+      "computer": "컴퓨터활용능력 2급 이상",
+      "overlap": "가장 높은 가산점 한 가지만 인정",
+      "posting": "2027. 2. 1.~2027. 2. 12.",
+      "applications": "2027. 2. 8.~2027. 2. 12.",
+      "screening": "2027. 2. 15.",
+      "screeningNote": "비대면",
+      "shortlist": "2027. 2. 16.",
+      "interview": "2027. 2. 18.",
+      "interviewNote": "가온시 회의실",
+      "result": "2027. 2. 22.",
+      "startDate": "2027. 3. 2.",
+      "applicationPeriod": "2027. 2. 8.~2027. 2. 12.",
+      "applicationEmail": "job@gaon.example",
+      "postalAddress": "가온시 가온길 1 자료과",
+      "deadline": "2027. 2. 12.",
+      "returnEmail": [
+        "back",
+        "gaon.example"
+      ],
+      "returnPeriod": "2027. 2. 22.~2027. 5. 22.",
+      "inquiryPhone": "000-0000-0000"
+    },
+    "body": [
+      {
+        "id": "b1",
+        "t": "para",
+        "text": "응시표 1부와 자격증 원본"
+      }
+    ]
+  }
+}

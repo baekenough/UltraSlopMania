@@ -1,0 +1,463 @@
+{
+  "v": 1,
+  "form": "F0761",
+  "sha256": "b955a3f92802d33e71205dfeadd8181eaac32a74b535a25c074315e9e94075c0",
+  "omit": [],
+  "fields": [
+    {
+      "key": "subject",
+      "label": "협약서 제목에 들어갈 사업명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0
+      },
+      "expect": "○○○○○을 위한 업무제휴(협약)서",
+      "required": true,
+      "find": "○○○○○",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "partner",
+      "label": "협약을 체결하는 상대 기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "  경기도와 ○○○는 상호 간의 신뢰를 바탕으로 〇〇협력증진을 위하여 다음과 같이 업무제휴(협약)를 체결한다.",
+      "required": true,
+      "find": "○○○",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "sector",
+      "label": "협력을 늘릴 분야",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "  경기도와 ○○○는 상호 간의 신뢰를 바탕으로 〇〇협력증진을 위하여 다음과 같이 업무제휴(협약)를 체결한다.",
+      "required": true,
+      "find": "〇〇",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "goal",
+      "label": "제1조에 적을 협약 목적",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 5
+      },
+      "expect": "제1조(목적) 이 업무제휴(협약)는  ……을 목적으로 한다.",
+      "required": true,
+      "find": "……",
+      "multiLine": true
+    },
+    {
+      "key": "term1",
+      "label": "제2조 제1항에서 정의할 용어",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 7
+      },
+      "expect": "제2조(정의) ① “……”는……을 말한다.",
+      "required": true,
+      "find": "……",
+      "group": "definitions",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "definition1",
+      "label": "제2조 제1항에 적을 용어의 뜻",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 7
+      },
+      "expect": "제2조(정의) ① “……”는……을 말한다.",
+      "required": true,
+      "find": "……",
+      "group": "definitions",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "term2",
+      "label": "제2조 제2항에서 정의할 용어",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 8
+      },
+      "expect": "  ② “……”는 ……을 말한다.",
+      "required": true,
+      "find": "……",
+      "group": "definitions",
+      "index": 1,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "definition2",
+      "label": "제2조 제2항에 적을 용어의 뜻",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 8
+      },
+      "expect": "  ② “……”는 ……을 말한다.",
+      "required": true,
+      "find": "……",
+      "group": "definitions",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "province1",
+      "label": "도가 맡을 협력 사항 1",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 11
+      },
+      "expect": "  1. …………………………………………  ",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "province",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "province2",
+      "label": "도가 맡을 협력 사항 2",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 12
+      },
+      "expect": "  2. …………………………………………   ",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "province",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "partnerDuties",
+      "label": "제3조에서 협력 사항을 맡는 상대 기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 13
+      },
+      "expect": "  ② ○○○는 다음 사항을 협력한다.",
+      "required": true,
+      "find": "○○○",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "partnerTasks1",
+      "label": "상대 기관이 맡을 협력 사항 1",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 14
+      },
+      "expect": "  1. …………………………………………  ",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "partnerTasks",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "partnerTasks2",
+      "label": "상대 기관이 맡을 협력 사항 2",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 15
+      },
+      "expect": "  2. …………………………………………   ",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "partnerTasks",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "joint1",
+      "label": "두 기관이 함께 맡을 협력 사항 1",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 17
+      },
+      "expect": "  1. …………………………………………  ",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "joint",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "joint2",
+      "label": "두 기관이 함께 맡을 협력 사항 2",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0,
+        "p": 18
+      },
+      "expect": "  2. …………………………………………",
+      "required": true,
+      "find": "…………………………………………",
+      "group": "joint",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "duration",
+      "label": "협약 유효기간(연수만 입력)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "제7조(업무제휴(협약)서의 효력) ① 이 업무제휴(협약)서의 효력은 업무제휴(협약) 체결일부터 발생하고, 유효기간은 ○년으로 한다. 다만, 유효기간 내라도 업무제휴(협약)의 목적을 달성할 수 없거나 달성되었다고 판단될 때에는 어느 일방의 요청으로써 업무제휴(협약)를 해지할 수 있다.",
+      "required": true,
+      "find": "○",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "copies",
+      "label": "협약서 작성 부수(숫자만 입력)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0,
+        "p": 6
+      },
+      "expect": "이 업무제휴(협약) 체결을 증명하기 위하여 업무제휴(협약)서 〇부를 작성하여 서명하고 각 1부씩 보관한다.        ",
+      "required": true,
+      "find": "〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "year",
+      "label": "협약을 체결한 연도 끝 두 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0,
+        "p": 10
+      },
+      "expect": "20〇〇년 〇〇월  〇〇일",
+      "required": true,
+      "find": "〇〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "month",
+      "label": "협약을 체결한 월",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0,
+        "p": 10
+      },
+      "expect": "20〇〇년 〇〇월  〇〇일",
+      "required": true,
+      "find": "〇〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "day",
+      "label": "협약을 체결한 일",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 1,
+        "col": 0,
+        "p": 10
+      },
+      "expect": "20〇〇년 〇〇월  〇〇일",
+      "required": true,
+      "find": "〇〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "partnerName",
+      "label": "협약서 아래쪽에 표시할 상대 기관명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 0,
+        "col": 2
+      },
+      "expect": "○ ○ ○(기관명)",
+      "required": true,
+      "find": "○ ○ ○(기관명)",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "governorName",
+      "label": "협약서에 인쇄할 도지사 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "도지사  〇 〇 〇",
+      "required": true,
+      "find": "〇 〇 〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "partnerTitle",
+      "label": "상대 기관장 직위에서 ‘장’ 앞에 붙일 말",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "〇 장  〇 〇 〇",
+      "required": true,
+      "find": "〇",
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "representativeName",
+      "label": "협약서에 인쇄할 상대 기관장 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "〇 장  〇 〇 〇",
+      "required": true,
+      "find": "〇 〇 〇",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "governorSignature",
+      "label": "도지사 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "partnerSignature",
+      "label": "상대 기관장 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 2
+      },
+      "expect": "",
+      "required": false
+    }
+  ]
+}

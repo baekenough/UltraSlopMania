@@ -1,0 +1,12 @@
+{
+  "name": "ultra-ai-doc-maker-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "kordoc": "4.26.30",
+    "@rhwp/core": "0.9.3",
+    "docx": "9.22.0",
+    "jszip": "3.10.2",
+    "@xmldom/xmldom": "0.9.12"
+  }
+}

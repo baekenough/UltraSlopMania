@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="UltraAIDocMaker">
+  <title>세 눈으로 웃는 접힌 종이</title>
+  <g stroke="#0C0913" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#FF6847" d="M9 6h20l13 11v24c0 2-1 3-3 3H7c-3 0-4-2-3-5l3-28q0-4 2-5Z"/>
+    <path fill="#FFF5DB" d="M14 3h19l11 12-4 21q-.5 3-4 3H7c-1.6 0-2.8 1.3-2.8 2.4L10 6q.4-3 4-3Z"/>
+    <path fill="#9983FE" d="m33 3-1.8 9q-.6 3 2.5 3H44Z"/>
+    <path fill="none" d="M14 27q8 10 17 0"/>
+  </g>
+  <path stroke="#0C0913" stroke-width="4" stroke-linecap="round" d="m16 18-.5 3m7.5-3-.5 3m7.5-3-.5 3"/>
+</svg>

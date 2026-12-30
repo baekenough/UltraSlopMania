@@ -35,6 +35,28 @@ Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드�
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="100%">
+
+<img src="./projects/UltraAIDocMaker/site/social-preview.png" width="100%" alt="프로젝트 02 UltraAIDocMaker의 소개 그림입니다. 오른쪽에 가상 기관 해든군의 시행문이 있습니다.">
+
+### 02 [UltraAIDocMaker](./projects/UltraAIDocMaker/)
+
+Claude와 Codex에서 요청을 받아 한국어 공문서 초안을 쓰는 스킬입니다.
+
+[소개 페이지](https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/)
+
+- **HWPX와 DOCX** 파일을 같은 내용으로 함께 만듭니다.
+- **기관이 공개한 서식**에 맞춰 쓸 수 있습니다.
+- **[rhwp](https://github.com/edwardkim/rhwp)와 [kordoc](https://github.com/chrisryugj/kordoc)** 을 바탕으로 만들었습니다.
+- **결재, 서명, 관인, 번호, 시행일**은 사람이 채우도록 비워 둡니다.
+- 만든 파일을 한글과 Word에서 열어 확인하지 않았습니다.
+
+</td>
+</tr>
+</table>
+
 ## 프로젝트 구조
 
 `projects/` 아래에 프로젝트마다 폴더를 하나씩 두고 서로 파일을 공유하지 않습니다.
@@ -43,20 +65,28 @@ Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드�
 ```text
 site/                 GitHub Pages 시작 페이지
 projects/
-└── UltraAISlide/
+├── UltraAISlide/
+│   ├── README.md     사용 안내
+│   ├── install.mjs   설치 도구
+│   ├── docs/         설계 문서와 품질 기준
+│   ├── site/         소개 페이지
+│   ├── skills/       스킬 본체
+│   ├── tests/        시험 코드
+│   └── video/        소개 영상 원본
+└── UltraAIDocMaker/
     ├── README.md     사용 안내
     ├── install.mjs   설치 도구
-    ├── docs/         설계 문서와 품질 기준
+    ├── docs/         인터페이스 명세
     ├── site/         소개 페이지
     ├── skills/       스킬 본체
     ├── tests/        시험 코드
     └── video/        소개 영상 원본
 ```
 
-## 프로젝트 02 추가하기
+## 새 프로젝트 추가하기
 
 1. `projects/` 아래에 새 프로젝트 폴더를 만들고 코드와 문서를 넣으십시오.
-2. 01번 카드의 `<table>`을 복사해 바로 아래에 붙이고 번호를 02로 바꾸십시오.
+2. 마지막 카드의 `<table>`을 복사해 바로 아래에 붙이고 다음 번호를 붙이십시오.
 3. 새 카드의 이름, 링크, 소개와 그림을 수정하십시오.
 4. `projects/<이름>/site/index.html`을 만들고 그 페이지의 `social-preview.png`와 og 태그를 넣으십시오.
    `main`에 push하면 `https://baekenough.github.io/UltraSlopMania/<이름>/`에 자동으로 게시됩니다.

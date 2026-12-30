@@ -1,0 +1,12 @@
+{"t":"doc","type":"letter","title":"정수장 정기 점검에 따른 수돗물 공급 시간 변경 안내","institution":{"name":"가온물관리공단","id":null,"kind":"public"}}
+{"t":"head","to":["가온아파트 관리사무소장"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"가온정수장 정기 점검으로 수돗물 공급 시간이 바뀝니다."}
+{"t":"item","id":"b2","level":2,"text":"일시: 2027. 4. 14.(수) 22:00~2027. 4. 15.(목) 05:00"}
+{"t":"item","id":"b3","level":2,"text":"지역: 가온동, 새별동"}
+{"t":"item","id":"b4","level":2,"text":"내용: 수압이 낮아지고 고지대 일부는 물이 나오지 않습니다."}
+{"t":"item","id":"b5","level":1,"text":"귀 아파트는 점검 전에 저수조를 채우고 입주민에게 공급 시간을 알려 주시기 바랍니다."}
+{"t":"item","id":"b6","level":1,"text":"공급을 다시 시작하면 흐린 물이 나올 수 있습니다. 맑은 물이 나올 때까지 물을 흘려보낸 뒤 사용하시기 바랍니다."}
+{"t":"attach","id":"a1","title":"입주민 안내문","count":1,"unit":"부"}
+{"t":"foot","sender":"가온물관리공단 이사장","zip":"00000","address":"가온시 물길로 20","site":"www.example.com","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.com","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"가온정수장 점검 시간과 단수 가능 지역, 공동주택 준비 사항 안내","keywords":["정수장","점검","수돗물"]}
+{"t":"end"}

@@ -1,0 +1,450 @@
+{
+  "v": 1,
+  "form": "F0899",
+  "sha256": "214ff352f528772a1ad5fb173090e5fc37373c9dd6143293dd98b6ea6b0f4b3e",
+  "omit": [
+    {
+      "at": {
+        "paragraph": 70
+      },
+      "expect": "   나-2. 계약이행능력심사시 적용사항(적용기준 명시)",
+      "find": "(적용기준 명시)"
+    },
+    {
+      "at": {
+        "section": 0,
+        "paragraph": 18
+      },
+      "expect": "   ※ 입찰품목의 특성을 고려한 구체적인 입찰참가자격 기재  ",
+      "find": "   ※ 입찰품목의 특성을 고려한 구체적인 입찰참가자격 기재  "
+    },
+    {
+      "at": {
+        "section": 0,
+        "paragraph": 22
+      },
+      "expect": "   ※ 입찰참가자격을 확인할 수 있는 제출서류 목록 기재",
+      "find": "   ※ 입찰참가자격을 확인할 수 있는 제출서류 목록 기재"
+    }
+  ],
+  "fields": [
+    {
+      "key": "noticeNumber",
+      "label": "입찰 공고번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "",
+      "required": false,
+      "group": "items",
+      "index": 0
+    },
+    {
+      "key": "goods",
+      "label": "입찰 품명과 산업분류번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "unit",
+      "label": "물품 규격과 단위",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 2
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "quantity",
+      "label": "입찰 수량",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 3
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "method",
+      "label": "입찰 방법",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 4
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "selection",
+      "label": "낙찰자 결정 방법",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 5
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "registrationDeadline",
+      "label": "입찰 참가 등록 마감일과 시각",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 6
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0
+    },
+    {
+      "key": "submissionDeadline",
+      "label": "입찰서 제출 마감일과 시각",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 7
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0
+    },
+    {
+      "key": "openingTime",
+      "label": "개찰 날짜와 시각",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 8
+      },
+      "expect": "",
+      "required": true,
+      "group": "items",
+      "index": 0
+    },
+    {
+      "key": "qualifications",
+      "label": "품목별로 추가할 입찰 참가 자격",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 19
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "documents",
+      "label": "참가 자격을 확인할 추가 제출 서류 목록",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 30
+      },
+      "expect": "",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "equivalent",
+      "label": "계약 대상과 동등 이상으로 인정할 품목 범위",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 60
+      },
+      "expect": "      1) 계약목적물과 동등이상 범위 : \"예\"  당해품목에 한한다.",
+      "find": "\"예\"  당해품목에 한한다",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "priceBand",
+      "label": "추정가격 10억원 기준 구분(미만 또는 이상)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 68
+      },
+      "expect": "      3) 본 품목은 추정가격 10억원(미만 또는 이상)인 물품(제조 또는 구매) 용역 기준(배점한도) 적용한다.",
+      "find": "(미만 또는 이상)",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "supplyType",
+      "label": "물품 계약 구분(제조 또는 구매)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 68
+      },
+      "expect": "      3) 본 품목은 추정가격 10억원(미만 또는 이상)인 물품(제조 또는 구매) 용역 기준(배점한도) 적용한다.",
+      "find": "(제조 또는 구매)",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "assessment",
+      "label": "계약 이행 능력 심사 항목과 배점 한도의 적용 기준",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 71
+      },
+      "expect": "      1) 본 입찰은 계약이행능력 심사 항목 및 배점한도 적용시 (기준명시) 기준 적용합니다.",
+      "find": "(기준명시)",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "inspectionDays",
+      "label": "통보일부터 시제품 검사를 요청할 때까지의 일수",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 96
+      },
+      "expect": "   너. 업체 생산능력 확인 대상품목 중 시제품검사 대상업체로 통보받은 경우에는 통보받은 날로부터 (  )일 이내에 필요한 서류를 갖추어 시제품 검사요청을 완료하여야 하며, 기한내에 검사요청을 완료하지 아니할 경우 낙찰자 결정대상에서 제외할 수 있습니다.",
+      "slots": [
+        ")일"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contractDivision",
+      "label": "조달 판단과 구매·계약 담당 전력사업지원부 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 101
+      },
+      "expect": "       (1) 조달판단/구매/계약사항 안내 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contractTeam",
+      "label": "조달 판단과 구매·계약 담당 전력사업전력운영계약팀 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 101
+      },
+      "expect": "       (1) 조달판단/구매/계약사항 안내 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contractPhoneLine",
+      "label": "조달 판단과 구매·계약 문의 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 101
+      },
+      "expect": "       (1) 조달판단/구매/계약사항 안내 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "enquiryPhoneLine",
+      "label": "신규업체 입찰 참가 자격 신청 문의 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 102
+      },
+      "expect": "       (2) 신규업체 입찰참가자격 신청안내 : 방위사업청 계약제도발전과[☎(02) 2079-0000]",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "depositDivision",
+      "label": "입찰보증금과 공장등록증명서 제출 담당 전력사업지원부 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 103
+      },
+      "expect": "       (3) 입찰보증금 및 공장등록증명서 제출 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "depositTeam",
+      "label": "입찰보증금과 공장등록증명서 제출 담당 전력사업전력운영계약팀 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 103
+      },
+      "expect": "       (3) 입찰보증금 및 공장등록증명서 제출 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "depositPhoneLine",
+      "label": "입찰보증금과 공장등록증명서 제출 문의 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 103
+      },
+      "expect": "       (3) 입찰보증금 및 공장등록증명서 제출 : 00전력사업지원부 00전력사업전력운영계약팀[☎(02) 2079-0000]",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "specDivision",
+      "label": "규격 상담 담당 전력사업지원부 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 105
+      },
+      "expect": "       (5) 규격상담 안내 : 00전력사업지원부 00전력사업표준자원관리팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "specTeam",
+      "label": "규격 상담 담당 전력사업표준자원관리팀 이름의 앞부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 105
+      },
+      "expect": "       (5) 규격상담 안내 : 00전력사업지원부 00전력사업표준자원관리팀[☎(02) 2079-0000]",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "specPhoneLine",
+      "label": "규격 상담 문의 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 105
+      },
+      "expect": "       (5) 규격상담 안내 : 00전력사업지원부 00전력사업표준자원관리팀[☎(02) 2079-0000]",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "publicationDate",
+      "label": "입찰 공고일",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 109
+      },
+      "expect": "20  년   월   일",
+      "required": false
+    },
+    {
+      "key": "issuerSeal",
+      "label": "공고 기관장의 관인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 111
+      },
+      "expect": "방  위  사  업  청  장",
+      "required": false
+    }
+  ]
+}

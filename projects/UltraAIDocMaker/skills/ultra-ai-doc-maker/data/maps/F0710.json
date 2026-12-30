@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "form": "F0710",
+  "sha256": "04c362f42a02db1743b26a817af24997fcfa250846e23ec2a0b5ca6eba69d407",
+  "omit": [],
+  "fields": [
+    {
+      "key": "handoverDate",
+      "label": "교육감 사무 인계·인수 기준일",
+      "kind": "date",
+      "action": "put",
+      "at": {
+        "paragraph": 12
+      },
+      "expect": " 1.     년  월  일 현재 전남광주통합특별시교육감의 사무를 별첨과 같이 인계·인수함. ",
+      "required": true,
+      "slots": [
+        "년",
+        "월",
+        "일"
+      ]
+    },
+    {
+      "key": "outgoing",
+      "label": "인계자의 전 직위, 성명과 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 20
+      },
+      "expect": "\t\t\t\t      ○ 인계자 : 전 직 위\t        성명\t       (인)",
+      "required": false
+    },
+    {
+      "key": "incoming",
+      "label": "인수자의 직위, 성명과 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 23
+      },
+      "expect": "\t\t\t\t      ○ 인수자 : 직    위\t        성명\t       (인)\t ",
+      "required": false
+    },
+    {
+      "key": "witness",
+      "label": "참관인의 직위, 성명과 날인",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 26
+      },
+      "expect": "\t\t\t\t      ○ 참관인 : 직    위\t        성명\t       (인)",
+      "required": false
+    }
+  ]
+}

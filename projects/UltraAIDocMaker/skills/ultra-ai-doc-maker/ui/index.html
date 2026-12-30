@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>UltraAIDocMaker</title>
+  <link rel="icon" href="/ui/logo.svg" type="image/svg+xml">
+  <link id="page-style" rel="stylesheet" href="/ui/styles.css">
+  <script type="module" src="/ui/app.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="pair mast-inner">
+      <div class="brand"><img src="/ui/logo.svg" width="40" height="40" alt=""><span>UltraAI<b>DocMaker</b></span></div>
+      <ol class="steps" id="steps" aria-label="작성 단계" hidden>
+        <li id="step-request"><span>1</span>요청</li>
+        <li id="step-write"><span>2</span>작성</li>
+        <li id="step-done"><span>3</span>완료</li>
+      </ol>
+    </div>
+  </header>
+  <div class="alerts" role="status" aria-live="polite" aria-atomic="true">
+    <p id="connection">서버에 연결하고 있습니다.</p>
+    <p id="notice"></p>
+    <p id="error"></p>
+  </div>
+  <button id="retry" class="btn" type="button" hidden>다시 연결</button>
+  <main>
+    <form id="login" autocomplete="off" hidden>
+      <h1><label for="code">채팅에서 받은 코드</label></h1>
+      <p class="sub" id="code-hint">채팅창에서 새 일회용 코드를 받아 8자를 입력하십시오.</p>
+      <input id="code" type="password" minlength="8" maxlength="8" required
+        autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="code-hint">
+      <button id="enter" class="btn solid" type="submit">연결</button>
+      <details id="recovery" hidden>
+        <summary>입력한 내용 보기</summary>
+        <p class="sub">새 링크를 열기 전에 필요한 내용을 복사하십시오. 이 탭을 닫으면 사라집니다.</p>
+        <div id="draft-text"></div>
+      </details>
+    </form>
+    <section id="start" aria-labelledby="request-title" hidden>
+      <div class="folder">
+        <div class="tab row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V4h7l2 3h9v13H3ZM3 10h18"/></svg>새 공문</div>
+        <form id="compose" autocomplete="off">
+          <div class="pair lede">
+            <h1 id="request-title"><label for="request">작성할 공문 내용</label></h1>
+            <svg class="art" viewBox="0 0 148 66" aria-hidden="true">
+  <g stroke="#282337" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#EEE9FF" d="m28 24 75-6 14 33-76 11Z"/>
+    <path fill="#FFF5DB" d="m23 16 73-5 19 32-77 10Z"/>
+    <path fill="#FFFFFF" d="m20 11 74-3 18 31-78 7Z"/>
+    <path fill="none" stroke-width="1.6" d="m36 19 35-2m-32 8 27-2m-24 8 18-1"/>
+    <path fill="#FF6847" d="m74 34 10-12 40-19q6-1 9 5t-1 10L91 36Z"/>
+    <path fill="#9983FE" d="m115 7 9-4q6-1 9 5t-1 10l-9 4Z"/>
+    <path fill="#FFF5DB" d="m74 34 10-12 7 14Z"/>
+    <path fill="#282337" d="m74 34 5-6 3 7Z"/>
+    <path d="m92 23 22-11" stroke="#FFF5DB"/>
+    <path fill="none" d="m8 29-4 3m10 3-5 6m11 0-1 5"/>
+  </g>
+</svg>
+          </div>
+          <div class="privacy" id="privacy">
+            <p>상용 AI에는 공개할 수 있는 자료만 넣어 주십시오.</p>
+            <details class="sub"><summary>국가정보원 「국가·공공기관 AI보안 가이드북」 58쪽 · 2025. 12. 10.</summary>검사 기준 R096</details>
+          </div>
+          <input id="request" required placeholder="예) 협조 요청 공문을 작성해 주세요" aria-describedby="privacy">
+          <div class="fields">
+            <label for="institution">기관
+              <input id="institution" list="agencies" placeholder="기관명 입력" autocomplete="off">
+              <datalist id="agencies"></datalist>
+            </label>
+            <label for="kind">문서 종류
+              <select id="kind">
+                <option value="">요청 내용에 맞게 선택</option>
+                <option value="letter">시행문</option>
+                <option value="internal">내부결재</option>
+                <option value="report">보고서</option>
+                <option value="plan">계획서</option>
+                <option value="announcement">공고문</option>
+                <option value="minutes">회의록</option>
+                <option value="press">보도자료</option>
+                <option value="form">별지 서식</option>
+              </select>
+            </label>
+          </div>
+          <div class="catalog">
+            <div class="row">
+              <label for="query">기관 서식</label>
+              <input id="query" type="search" placeholder="서식명 입력" aria-label="기관 서식 이름">
+              <button class="btn" id="search" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6m-3-3v6"/></svg>찾기</button>
+            </div>
+            <label class="check-option"><input id="all-institutions" type="checkbox">모든 기관에서 찾기</label>
+            <label for="forms" class="sr">공개 서식 선택</label>
+            <select id="forms" aria-describedby="basis">
+              <option value="">서식 선택 안 함</option>
+            </select>
+            <p class="sub" id="basis" role="status"></p>
+            <button type="button" class="btn" id="analyse" hidden>서식 내려받아 분석</button>
+          </div>
+          <section id="drop" class="drop" aria-labelledby="file-title">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>
+            <div class="drop-info">
+              <strong id="file-title">내 서식 사용</strong>
+              <p class="sub" id="file-hint" role="status">20MB 이하의 HWP 또는 HWPX 파일을 놓으면 이 기기에서 입력 위치를 분석합니다.</p>
+            </div>
+            <div class="file-actions">
+              <label for="file" class="sr">내 서식 파일</label>
+              <input id="file" type="file" accept=".hwp,.hwpx" hidden>
+              <button type="button" id="remove" class="textlink" hidden>선택 취소</button>
+              <button type="button" id="pick" class="btn"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 11 10 20a5 5 0 0 1-7-7L13 3a3.5 3.5 0 0 1 5 5L8 18a2 2 0 0 1-3-3l9-9"/></svg>파일 선택</button>
+            </div>
+          </section>
+          <section id="proposal" aria-labelledby="proposal-title" hidden>
+            <h2 id="proposal-title" tabindex="-1">서식 입력 위치</h2>
+            <p class="sub" id="proposal-status" role="status"></p>
+            <p class="sub" id="original-status" role="status"></p>
+            <div id="proposal-body"></div>
+            <div class="row">
+              <button type="button" class="btn solid" id="confirm">이 자리로 채우기</button>
+              <button type="button" class="btn" id="refuse">사용하지 않기</button>
+              <button type="button" class="btn" id="free-document" hidden>서식 없이 작성</button>
+            </div>
+          </section>
+          <section id="other-institution" hidden>
+            <p id="institution-pair" role="status"></p>
+            <label class="check-option"><input id="allow-other" type="checkbox" aria-describedby="institution-pair">이 문서에 해당 기관 서식을 사용하겠습니다.</label>
+          </section>
+          <footer class="pair">
+            <p id="guidance">같은 내용으로 HWPX와 DOCX를 만듭니다.</p>
+            <button type="submit" id="create" class="btn solid">작성하기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          </footer>
+        </form>
+      </div>
+    </section>
+    <section class="bench" id="workspace" aria-labelledby="doc-title" hidden>
+      <div class="desk">
+        <div class="pair tools">
+          <div>
+            <h1 id="doc-title" tabindex="-1" aria-live="polite">문서 작성</h1>
+            <p class="sub" id="meta"></p>
+          </div>
+          <div class="switch" role="group" aria-label="문서 보기">
+            <button class="choice" id="fit" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M9 8h6v8H9Z"/></svg>A4 보기</button>
+            <button class="choice" id="read" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19 8 5l5 14m-8-5h6m5-4h5m-5 4h5m-5 4h5"/></svg>본문 읽기</button>
+          </div>
+        </div>
+        <div class="review">
+          <div class="thumbs" id="thumbs" role="group" aria-label="쪽 선택" hidden></div>
+          <div class="viewport" id="view" tabindex="0" role="region" aria-label="문서 미리 보기">
+            <div class="mat">
+              <p id="empty">첫 쪽을 기다리고 있습니다.</p>
+              <div class="stack" id="stack" hidden>
+                <div id="paper"></div>
+                <div class="worker writer" id="writer" hidden>본문 작성</div>
+                <div class="worker checker" id="checker" hidden>서식 검사</div>
+              </div>
+            </div>
+          </div>
+          <article class="viewport" id="reading" aria-label="파일 본문" tabindex="0" hidden></article>
+        </div>
+        <div class="transport">
+          <div class="pair">
+            <div>
+              <p id="activity" role="status" aria-live="polite" aria-atomic="true"></p>
+              <p class="sub" id="page-info"></p>
+            </div>
+            <div class="row">
+              <button class="btn" type="button" id="cancel">작성 취소</button>
+              <button class="btn" type="button" id="again" hidden>새 공문 작성</button>
+            </div>
+          </div>
+          <p id="preview-note" class="sub" role="status"></p>
+          <button id="redraw" class="textlink" type="button" hidden>다시 불러오기</button>
+        </div>
+      </div>
+      <aside class="panel" aria-label="결과와 검사 기록" tabindex="0">
+        <div id="finished" hidden>
+          <div class="panel-head">
+            <h2 class="row"><svg id="complete-mark" class="icon" aria-hidden="true" hidden viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-13 0 3 3 5-6"/></svg><span id="outcome"></span></h2>
+            <p id="summary" tabindex="-1"></p>
+          </div>
+          <div class="downloads">
+            <button id="hwpx" type="button" class="btn solid">HWPX로 받기</button>
+            <button id="docx" type="button" class="btn solid">DOCX로 받기</button>
+          </div>
+          <p id="missing" class="sub"></p>
+          <p class="sub" id="save-help" role="status">여기서 파일을 받을 수 없으면 채팅창에서 저장을 요청하십시오.</p>
+          <div id="open"></div>
+          <div id="human"></div>
+          <div id="metadata"></div>
+        </div>
+        <div class="panel-head pair">
+          <h2 class="row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 21H4V3h13v6m-9-1h5m-5 4h2m9 3a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm-1 3 3 3"/></svg>검사 기록</h2>
+          <span id="count"></span>
+        </div>
+        <div id="wording" role="status"></div>
+        <div id="findings"></div>
+        <div id="fixes"></div>
+        <div id="changes"></div>
+        <div id="deletions"></div>
+        <div id="kept"></div>
+        <details id="rejected" hidden>
+          <summary id="rejected-title"></summary>
+          <div id="rejected-list"></div>
+        </details>
+        <div id="style-notes"></div>
+        <div id="help"></div>
+        <p class="panel-foot">결재, 서명, 관인과 문서 번호는 담당자가 소속 기관의 문서시스템에서 처리하십시오.</p>
+      </aside>
+    </section>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="pair loupe-header">
+      <h2 id="detail-title">부분 확대</h2>
+      <button class="btn" id="close" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>닫기</button>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>

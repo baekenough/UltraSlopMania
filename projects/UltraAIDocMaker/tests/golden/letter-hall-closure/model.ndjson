@@ -1,0 +1,14 @@
+{"t":"doc","type":"letter","title":"가온시민회관 임시 휴관 알림","institution":{"name":"가온시","id":null,"kind":"local"}}
+{"t":"head","to":["해든군수(문화관광과장)"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"가온시민회관은 전기 설비를 교체하기 위해 다음과 같이 휴관합니다."}
+{"t":"item","id":"b2","level":2,"text":"기간: 2027. 2. 1.(월)~2. 12.(금)"}
+{"t":"item","id":"b3","level":2,"text":"대상: 대공연장, 소공연장, 회의실 3곳"}
+{"t":"item","id":"b4","level":2,"text":"교체 설비: 수전반 1대, 분전반 4대"}
+{"t":"item","id":"b5","level":1,"text":"휴관 기간에 회관을 대관한 귀 기관의 행사는 아래 표와 같이 장소를 옮길 수 있습니다. 옮길 장소를 정해 2027. 1. 15.(금)까지 회신하여 주시기 바랍니다."}
+{"t":"table","id":"b6","caption":"대체 장소","head":["장소","좌석","사용 가능 시간"],"rows":[["가온문화센터 강당","240석","09:00~21:00"],["가온시청 대회의실","120석","09:00~18:00"]],"align":["left","right","center"]}
+{"t":"para","id":"b7","text":"대체 장소의 사용료는 가온시민회관과 같습니다."}
+{"t":"attach","id":"a1","title":"대체 장소 배치도","count":1,"unit":"부"}
+{"t":"attach","id":"a2","title":"장소 변경 신청서","count":1,"unit":"부"}
+{"t":"foot","sender":"가온시장","zip":"00000","address":"가온시 가온로 1","site":"www.example.com","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.com","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"가온시민회관 전기 설비 교체에 따른 휴관 기간과 대체 장소 안내","keywords":["시민회관","휴관","대체 장소"]}
+{"t":"end"}

@@ -1,0 +1,226 @@
+{
+  "v": 1,
+  "form": "F0900",
+  "sha256": "6e24ab4417ba7841767fa32e6e2e6f0360447873dc2a140990d6a53c83368faa",
+  "omit": [
+    {
+      "at": {
+        "paragraph": 3
+      },
+      "expect": " 가급적 기사 형태로 작성, 두괄식, 자료 내용이 많을 경우 별첨 형태로 첨부.",
+      "find": "가급적 기사 형태로 작성, 두괄식, 자료 내용이 많을 경우 별첨 형태로 첨부."
+    }
+  ],
+  "fields": [
+    {
+      "key": "pressDate",
+      "label": "보도를 시작할 날짜와 요일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "0000. 0. 0.(월) 00:00",
+      "find": "0000. 0. 0.(월)",
+      "required": true
+    },
+    {
+      "key": "pressTime",
+      "label": "보도를 시작할 시각",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "0000. 0. 0.(월) 00:00",
+      "find": "00:00",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "distributionDate",
+      "label": "보도자료를 배포할 날짜와 요일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 3
+      },
+      "expect": "0000. 0. 0.(월) 08:00",
+      "find": "0000. 0. 0.(월)",
+      "required": true
+    },
+    {
+      "key": "distributionTime",
+      "label": "보도자료를 배포할 시각",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 3
+      },
+      "expect": "0000. 0. 0.(월) 08:00",
+      "find": "08:00",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "title",
+      "label": "보도자료 제목",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 0,
+        "col": 0
+      },
+      "expect": "제목(함초롬돋움, 볼드체, 26pt)",
+      "find": "제목(함초롬돋움, 볼드체, 26pt)",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "subtitle",
+      "label": "보도자료 소제목 20자 이내",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "- 소제목(20자 이내, 함초롬바탕, 14pt) ",
+      "find": "소제목(20자 이내, 함초롬바탕, 14pt)",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "release",
+      "label": "보도자료 본문",
+      "kind": "body",
+      "action": "swap",
+      "at": {
+        "paragraph": 2
+      },
+      "expect": " 본문(바탕, 14pt, 줄간격 160%)",
+      "find": "본문(바탕, 14pt, 줄간격 160%)",
+      "required": true
+    },
+    {
+      "key": "division",
+      "label": "담당 정책관실 이름에서 정책관실을 뺀 부분",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "○○정책관실",
+      "find": "○○",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "manager",
+      "label": "책임을 맡은 국장 또는 부장 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 4
+      },
+      "expect": "○○○",
+      "find": "○○○",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "managerPhoneLine",
+      "label": "책임자 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 0,
+        "col": 5
+      },
+      "expect": "(02-2079-0000)",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "department",
+      "label": "담당 과 이름",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "○○○○과",
+      "find": "○○○○과",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contact",
+      "label": "담당 과장 또는 팀장 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 4
+      },
+      "expect": "○○○",
+      "find": "○○○",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contactPhoneLine",
+      "label": "담당자 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 3,
+        "row": 1,
+        "col": 5
+      },
+      "expect": "(02-2079-0000)",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "v": 1,
+  "form": "F0289",
+  "sha256": "b1c9c17776394286c1c9d996e16e8c0e35d23da094a7b41080fa19c9ec5e8252",
+  "omit": [
+    {
+      "at": {
+        "section": 0,
+        "paragraph": 1
+      },
+      "expect": "과 업 지 시 서(예시)",
+      "find": "(예시)"
+    },
+    {
+      "at": {
+        "section": 0,
+        "paragraph": 2
+      },
+      "expect": "※ 과제목적, 특성 등에 따라 내용수정 가능함",
+      "find": "※ 과제목적, 특성 등에 따라 내용수정 가능함"
+    },
+    {
+      "at": {
+        "section": 0,
+        "paragraph": 3
+      },
+      "expect": "(단, 연구윤리 준수 사항은 포함하여 작성)",
+      "find": "(단, 연구윤리 준수 사항은 포함하여 작성)"
+    }
+  ],
+  "fields": [
+    {
+      "key": "project",
+      "label": "정책연구 과업명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 6
+      },
+      "expect": " (1) 과업명",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "purpose",
+      "label": "정책연구 과업의 목적",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 7
+      },
+      "expect": " (2) 과업의 목적",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "scope",
+      "label": "조사 대상과 과업 범위",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 8
+      },
+      "expect": " (3) 과업의 범위",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "period",
+      "label": "과업 시작일과 종료일",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 9
+      },
+      "expect": " (4) 과업 기간 ",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "tasks",
+      "label": "과업별 세부 내용",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 13
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "team",
+      "label": "과업 참여자와 역할 분담",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 15
+      },
+      "expect": " (1) 과업 수행체계",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "method",
+      "label": "과업 수행 방법",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 16
+      },
+      "expect": " (2) 과업 수행방법",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "schedule",
+      "label": "단계별 추진 일정",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 25
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "conditions",
+      "label": "과업 수행 조건",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 31
+      },
+      "expect": "",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "remarks",
+      "label": "과업 수행 시 참고할 사항",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 32
+      },
+      "expect": "8. 기타 사항",
+      "required": false,
+      "multiLine": true
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "v": 1,
+  "form": "F0425",
+  "sha256": "0ccefdf51b2c1c3f654c6b508c5e8cab6a0e98a09b81fd649361a138e5332413",
+  "omit": [],
+  "fields": [
+    {
+      "key": "embargo",
+      "label": "보도할 수 있는 날짜와 시각",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "paragraph": 1
+      },
+      "expect": "이 보도자료는 2026. 10. 2.(금) 12시부터 보도하여 주시고, 공개되는 범죄사실은 재판에 의하여 확정된 사실이 아님을 유의하여 주시기 바랍니다.",
+      "find": "2026. 10. 2.(금) 12시",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "지방공소청 이름 앞에 붙는 지역명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "○○지방공소청",
+      "find": "○○",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "pressDate",
+      "label": "보도자료 작성일과 요일",
+      "kind": "date",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 0,
+        "col": 3,
+        "p": 1
+      },
+      "expect": " 2026. 10. 2.(금)",
+      "find": "2026. 10. 2.(금)",
+      "required": true
+    },
+    {
+      "key": "spokesperson",
+      "label": "전문공보관 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "전문공보관 ○○○",
+      "find": "○○○",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "phoneArea",
+      "label": "전문공보관 전화번호 지역번호",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "phoneExchange",
+      "label": "전문공보관 전화번호 국번",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "phoneLine",
+      "label": "전문공보관 전화번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "faxArea",
+      "label": "전문공보관 팩스번호 지역번호",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "00",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "faxExchange",
+      "label": "전문공보관 팩스번호 국번",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "faxLine",
+      "label": "전문공보관 팩스번호 끝 네 자리",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1,
+        "p": 1
+      },
+      "expect": "전화 00-0000-0000 / 팩스 00-0000-0000",
+      "find": "0000",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "caseName",
+      "label": "제목에 넣을 사건명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 2
+      },
+      "expect": "○○○ 사건 처분 결과",
+      "find": "○○○",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "charges",
+      "label": "제11조 제1항에 따른 공소사실 등 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 0
+      },
+      "expect": " ☐  피고인, 죄명, 공소사실 요지, 공소제기 일시, 공소제기 방식, 진행경과 및 사건의 의의 등(제11조 제1항)",
+      "required": false
+    },
+    {
+      "key": "trial",
+      "label": "공판에서 나온 정보의 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 0,
+        "p": 1
+      },
+      "expect": " ☐  공판에서 해당 내용이 현출된 경우(제11조 제2항 제1호) 제7조 제2호 내지 제6호의 공개금지정보",
+      "required": false
+    },
+    {
+      "key": "priorApproval",
+      "label": "소속 공소청장의 승인을 받은 정보의 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 2,
+        "col": 0,
+        "p": 2
+      },
+      "expect": " ☐  제9조 제1항 제1호 내지 제6호의 어느 하나에 해당하고 미리 공개가 필요한 상당한 이유가 있다고 인정되어 소속 공소청의 장의 승인이 있는 경우(제11조 제2항 제2호) 제7조 제2호 내지 제6호의 공개금지정보",
+      "required": false
+    },
+    {
+      "key": "related",
+      "label": "관련 불기소 사건의 처분 결과 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "☐  관련사건을 공소제기 하면서 결과를 발표하는 경우의 불기소사건(제10조 제1항 제3호)",
+      "required": false
+    },
+    {
+      "key": "disposition",
+      "label": "제10조 제2항에 따른 처분 내용 등의 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 3,
+        "col": 0,
+        "p": 1
+      },
+      "expect": " - ☐  피의자, 처분일시, 죄명, 처분주문, 진행경과 및 사건의 의의 등(제10조 제2항)",
+      "required": false
+    },
+    {
+      "key": "nonProsecution",
+      "label": "제10조 제4항에 따른 불기소 이유 등의 공개 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 3,
+        "col": 0,
+        "p": 2
+      },
+      "expect": " - ☐  혐의사실 요지, 불기소이유 요지, 제7조 제2호 내지 제6호의 공개금지정보 중 공개가 필요한 상당한 이유가 인정되어 소속 공소청의 장의 승인이 있거나 피의자의 공개 요청이 있는 내용(제10조 제4항)",
+      "required": false
+    },
+    {
+      "key": "knownName",
+      "label": "이미 알려진 실명과 지위의 공개 승인 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "☐  형사사건과 관련하여 언론에 실명이 이미 공개되어 대중에게 널리 알려진 경우로서 오보 또는 추측성 보도의 방지, 공소제기 여부 결정 및 공소유지의 공정성을 위하여 예외적 실명 공개가 필요하다고 인정되어 소속 공소청의 장의 승인이 있는 때, 실명과 구체적인 지위(제12조 제1항 제1호)",
+      "required": false
+    },
+    {
+      "key": "knownGround",
+      "label": "이미 알려진 실명 공개에 해당하는 제12조 제2항의 호",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 4,
+        "col": 0,
+        "p": 1
+      },
+      "expect": " - (  제12조 제2항 각호 중 해당사항을 기재  )",
+      "find": "제12조 제2항 각호 중 해당사항을 기재",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "publicFigure",
+      "label": "공적 인물의 실명과 지위 공개 승인 여부",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 1,
+        "row": 4,
+        "col": 0,
+        "p": 2
+      },
+      "expect": "☐  사건관계인이 공적(公的) 인물인 경우로서 오보 또는 추측성 보도의 방지, 공소제기 여부 결정 및 공소유지의 공정성을 위하여 예외적 실명 공개가 필요하다고 인정되어 소속 공소청의 장의 승인이 있는 때, 실명과 구체적인 지위(제12조 제1항 제2호)",
+      "required": false
+    },
+    {
+      "key": "publicGround",
+      "label": "공적 인물 실명 공개에 해당하는 제12조 제2항의 호",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 4,
+        "col": 0,
+        "p": 3
+      },
+      "expect": " - (  제12조 제2항 각호 중 해당사항을 기재  )",
+      "find": "제12조 제2항 각호 중 해당사항을 기재",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "release",
+      "label": "기소 뒤 공개할 사건 처분 내용",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 4
+      },
+      "expect": "",
+      "required": true
+    }
+  ]
+}

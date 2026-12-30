@@ -1,0 +1,15 @@
+{"t":"doc","type":"plan","title":"민원 창구 직원 응대 교육 계획","institution":{"name":"해든군","id":null,"kind":"local"}}
+{"t":"info","date":"[[q:q1]]","dept":"민원봉사과","contact":""}
+{"t":"heading","id":"b1","level":1,"text":"교육 개요"}
+{"t":"item","id":"b2","level":1,"text":"대상: 군청과 읍면 민원 창구 직원 42명"}
+{"t":"item","id":"b3","level":1,"text":"일시: [[q:q2]]"}
+{"t":"item","id":"b4","level":1,"text":"장소: 해든군청 대강당"}
+{"t":"heading","id":"b5","level":1,"text":"교육 내용"}
+{"t":"table","id":"b6","caption":"시간별 교육 내용","head":["순서","내용","시간"],"rows":[["1","자주 받는 질문과 답변","60분"],["2","폭언 민원 대응 절차","60분"],["3","창구별 사례 토론","40분"]],"align":["center","left","right"]}
+{"t":"heading","id":"b7","level":1,"text":"예산"}
+{"t":"para","id":"b8","text":"강사료: [[q:q3]]"}
+{"t":"meta","summary":"민원 창구 직원 42명의 응대 교육 대상과 내용","keywords":["민원","직원 교육"]}
+{"t":"question","id":"q1","label":"작성일","ask":"계획서에 적을 작성일은 언제입니까?"}
+{"t":"question","id":"q2","label":"교육 일시","ask":"교육 날짜와 시작 시각은 언제입니까?"}
+{"t":"question","id":"q3","label":"강사료","ask":"강사료로 쓸 금액은 얼마입니까?"}
+{"t":"end"}

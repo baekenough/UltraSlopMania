@@ -1,0 +1,646 @@
+{
+  "v": 1,
+  "form": "F0805",
+  "sha256": "3ba412e41fa955ea75bdf1ae815f482eacd5a76ae4a4824be839e8d05dc95f39",
+  "omit": [
+    {
+      "at": {
+        "paragraph": 47
+      },
+      "expect": "：",
+      "find": "："
+    },
+    {
+      "at": {
+        "paragraph": 48
+      },
+      "expect": "：",
+      "find": "："
+    },
+    {
+      "at": {
+        "paragraph": 56
+      },
+      "expect": "：",
+      "find": "："
+    },
+    {
+      "at": {
+        "paragraph": 57
+      },
+      "expect": "：",
+      "find": "："
+    }
+  ],
+  "fields": [
+    {
+      "key": "coverYear",
+      "label": "표지에 쓸 정보공개심의회 개최 연도",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "00년 제00차 정보공개심의회 회의록",
+      "required": true,
+      "find": "00",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "coverSession",
+      "label": "표지에 쓸 심의회 회차",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "00년 제00차 정보공개심의회 회의록",
+      "required": true,
+      "find": "00",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "coverMonth",
+      "label": "표지의 20 뒤에 쓸 연도 끝 두 자리와 월(예시 27. 3)",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 18
+      },
+      "expect": "20  .   ",
+      "required": true,
+      "slots": [
+        "  ."
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "bureau",
+      "label": "회의록 작성 부서의 소속 국 이름(국 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 29
+      },
+      "expect": "0  0  국  ",
+      "required": true,
+      "find": "0  0",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "division",
+      "label": "회의록 작성 부서 이름(과 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 30
+      },
+      "expect": "(00000과)",
+      "required": true,
+      "find": "00000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "headDivision",
+      "label": "작성 부서 과장 직위 앞에 쓸 부서명(과 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "find": "000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "headName",
+      "label": "작성 부서 과장 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "find": "000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "team",
+      "label": "회의록 담당 팀 이름(팀 제외)",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "find": "000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "teamHead",
+      "label": "회의록 담당 팀장 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "find": "000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contact",
+      "label": "회의록 담당자 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "find": "000",
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "headPhone",
+      "label": "작성 부서 과장 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "slots": [
+        " -"
+      ],
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "teamPhone",
+      "label": "회의록 담당 팀장 전화번호",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "slots": [
+        "    담당"
+      ],
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "contactPhone",
+      "label": "회의록 담당자 전화번호",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 1,
+        "row": 0,
+        "col": 1
+      },
+      "expect": "000 과장 : 000 ☎  -    000팀장 : 000 ☎       담당 : 000 ☎",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "meetingYear",
+      "label": "본문 제목에 쓸 심의회 개최 연도",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 36
+      },
+      "expect": "｢ 00년 제00차 정보공개심의회 ｣ 회의",
+      "required": true,
+      "find": "00",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "meetingSession",
+      "label": "본문 제목에 쓸 심의회 회차",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 36
+      },
+      "expect": "｢ 00년 제00차 정보공개심의회 ｣ 회의",
+      "required": true,
+      "find": "00",
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "meetingTime",
+      "label": "개최 연월, 일, 요일, 시작 시와 분, 종료 시",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0
+      },
+      "expect": " ◆ 일   시 :    .   . (  )  :  ∼  :",
+      "required": true,
+      "slots": [
+        ".",
+        ".",
+        ")",
+        ":",
+        "∼",
+        ":"
+      ],
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "endMinute",
+      "label": "회의 종료 시각의 분",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0
+      },
+      "expect": " ◆ 일   시 :    .   . (  )  :  ∼  :",
+      "required": true,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "venue",
+      "label": "정보공개심의회 장소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 1
+      },
+      "expect": " ◆ 장   소 : ",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "members",
+      "label": "참석한 심의위원 명단",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 3
+      },
+      "expect": "   - 심의위원 : ",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "guests",
+      "label": "회의 배석자 명단",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 4
+      },
+      "expect": "   - 배    석 : ",
+      "required": false,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "count",
+      "label": "상정한 안건 수",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 5
+      },
+      "expect": " ◆ 안   건 : ",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "topic1",
+      "label": "회의 개요에 적을 안건 1의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 6
+      },
+      "expect": "   - ",
+      "required": true,
+      "group": "agenda",
+      "index": 0,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "topic2",
+      "label": "회의 개요에 적을 안건 2의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 7
+      },
+      "expect": "   - ",
+      "required": false,
+      "group": "agenda",
+      "index": 1,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "topic3",
+      "label": "회의 개요에 적을 안건 3의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 8
+      },
+      "expect": "   - ",
+      "required": false,
+      "group": "agenda",
+      "index": 2,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "topic4",
+      "label": "회의 개요에 적을 안건 4의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 9
+      },
+      "expect": "   - ",
+      "required": false,
+      "group": "agenda",
+      "index": 3,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "decisions",
+      "label": "회의 개요의 안건 순서대로 적은 심의 결과",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "table": 2,
+        "row": 3,
+        "col": 0,
+        "p": 11
+      },
+      "expect": "   - 부분인용, 기각, 인용, 기각, 기각, 부분인용",
+      "required": true,
+      "find": "부분인용, 기각, 인용, 기각, 기각, 부분인용",
+      "multiLine": true
+    },
+    {
+      "key": "proposalNo1",
+      "label": "안건 1에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 41
+      },
+      "expect": "【 의안번호   -  】",
+      "required": false,
+      "group": "minutes",
+      "index": 0
+    },
+    {
+      "key": "title1",
+      "label": "안건 1 발언 기록의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 42
+      },
+      "expect": "제목 : ",
+      "required": true,
+      "group": "minutes",
+      "index": 0,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "speaker1",
+      "label": "안건 1에 발언한 위원 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 44
+      },
+      "expect": "<000 위원>",
+      "required": true,
+      "find": "000",
+      "group": "minutes",
+      "index": 0,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "statement1",
+      "label": "안건 1에 대한 위원의 첫 발언",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 45
+      },
+      "expect": "○ ",
+      "required": true,
+      "group": "minutes",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "nextStatement1",
+      "label": "안건 1에 대한 위원의 추가 발언",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 46
+      },
+      "expect": "○",
+      "required": false,
+      "group": "minutes",
+      "index": 0,
+      "multiLine": true
+    },
+    {
+      "key": "otherStatements",
+      "label": "첫 번째 안건에 대한 다른 위원들의 발언 내용",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 49
+      },
+      "expect": "",
+      "required": false
+    },
+    {
+      "key": "proposalNo2",
+      "label": "안건 2에 부여된 의안번호",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 50
+      },
+      "expect": "【 의안번호   -  】",
+      "required": false,
+      "group": "minutes",
+      "index": 1
+    },
+    {
+      "key": "title2",
+      "label": "안건 2 발언 기록의 제목",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 51
+      },
+      "expect": "제목 : ",
+      "required": false,
+      "group": "minutes",
+      "index": 1,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "speaker2",
+      "label": "안건 2에 발언한 위원 성명",
+      "kind": "text",
+      "action": "swap",
+      "at": {
+        "paragraph": 53
+      },
+      "expect": "<000 위원>",
+      "required": false,
+      "find": "000",
+      "group": "minutes",
+      "index": 1,
+      "short": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "statement2",
+      "label": "안건 2에 대한 위원의 첫 발언",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 54
+      },
+      "expect": "○ ",
+      "required": false,
+      "group": "minutes",
+      "index": 1,
+      "multiLine": true
+    },
+    {
+      "key": "nextStatement2",
+      "label": "안건 2에 대한 위원의 추가 발언",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 55
+      },
+      "expect": "○",
+      "required": false,
+      "group": "minutes",
+      "index": 1,
+      "multiLine": true
+    }
+  ]
+}

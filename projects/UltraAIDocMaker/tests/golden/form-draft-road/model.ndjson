@@ -1,0 +1,15 @@
+{"t":"doc","type":"form","title":"가온대로 보도 정비","institution":{"name":"가온시","id":null,"kind":"local"},"form":"F0620"}
+{"t":"value","key":"title","value":"가온대로 보도 정비"}
+{"t":"value","key":"disclosure","value":"공개"}
+{"t":"value","key":"bureauOrg","value":"가온시"}
+{"t":"value","key":"bureau","value":"건설국"}
+{"t":"value","key":"divisionOrg","value":"가온시"}
+{"t":"value","key":"division","value":"도로과"}
+{"t":"item","id":"b1","level":1,"text":"가온대로의 파손된 보도를 다음과 같이 정비하고자 합니다."}
+{"t":"item","id":"b2","level":2,"text":"구간: 가온역 사거리~시청 앞 620m"}
+{"t":"item","id":"b3","level":2,"text":"기간: 2027. 4. 5.(월)~4. 30.(금)"}
+{"t":"item","id":"b4","level":2,"text":"내용: 보도블록 1,860㎡ 교체, 턱 낮춤 6곳"}
+{"t":"item","id":"b5","level":1,"text":"공사 기간에는 보행 안내원 2명을 배치합니다."}
+{"t":"foot","disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"가온대로 보도 620m 정비 구간과 기간","keywords":["보도","정비","가온대로"]}
+{"t":"end"}

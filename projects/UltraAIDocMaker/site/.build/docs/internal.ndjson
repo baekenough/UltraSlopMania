@@ -1,0 +1,13 @@
+{"t":"doc","type":"internal","title":"청사 주차장 야간 개방 시범 운영","institution":{"name":"해든군","id":null,"kind":"local"}}
+{"t":"head","to":["내부결재"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"군청 주변의 야간 주차 공간이 부족해 청사 주차장을 시범 개방하고자 합니다."}
+{"t":"item","id":"b2","level":2,"text":"기간: 2027. 3. 2.(화)~5. 31.(월)"}
+{"t":"item","id":"b3","level":2,"text":"시간: 평일 19:00~다음 날 07:00"}
+{"t":"item","id":"b4","level":2,"text":"규모: 제1주차장 84면"}
+{"t":"item","id":"b5","level":2,"text":"요금: 무료"}
+{"t":"item","id":"b6","level":1,"text":"필요한 예산은 금3,600,000원(금삼백육십만원)이며 청사관리 예산에서 지출합니다."}
+{"t":"table","id":"b7","caption":"예산 내역","head":["항목","금액"],"rows":[["안내판 4개","금1,200,000원(금일백이십만원)"],["야간 순찰 용역 3개월","금2,400,000원(금이백사십만원)"]],"align":["left","right"]}
+{"t":"item","id":"b8","level":1,"text":"시범 운영이 끝나면 이용 대수와 민원을 집계해 2027. 6. 18.(금)까지 계속 개방할지 보고하겠습니다."}
+{"t":"foot","sender":"","zip":"00000","address":"해든군 해든읍 군청길 10","site":"www.example.org","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.org","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"청사 제1주차장 야간 시범 개방의 기간, 규모와 예산","keywords":["청사","주차장","야간 개방"]}
+{"t":"end"}

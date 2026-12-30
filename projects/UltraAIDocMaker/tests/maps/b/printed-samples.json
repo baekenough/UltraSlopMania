@@ -1,0 +1,225 @@
+{
+  "F0425": {
+    "fields": [
+      {
+        "key": "embargo",
+        "label": "보도할 수 있는 날짜와 시각",
+        "kind": "date",
+        "action": "swap",
+        "at": {
+          "paragraph": 1
+        },
+        "expect": "이 보도자료는 2026. 10. 2.(금) 12시부터 보도하여 주시고, 공개되는 범죄사실은 재판에 의하여 확정된 사실이 아님을 유의하여 주시기 바랍니다.",
+        "find": "2026. 10. 2.(금) 12시",
+        "required": true
+      },
+      {
+        "key": "pressDate",
+        "label": "보도자료 작성일과 요일",
+        "kind": "date",
+        "action": "swap",
+        "at": {
+          "table": 0,
+          "row": 0,
+          "col": 3,
+          "p": 1
+        },
+        "expect": " 2026. 10. 2.(금)",
+        "find": "2026. 10. 2.(금)",
+        "required": true
+      },
+      {
+        "key": "knownGround",
+        "label": "이미 알려진 실명 공개에 해당하는 제12조 제2항의 호",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "table": 1,
+          "row": 4,
+          "col": 0,
+          "p": 1
+        },
+        "expect": " - (  제12조 제2항 각호 중 해당사항을 기재  )",
+        "find": "제12조 제2항 각호 중 해당사항을 기재",
+        "required": false
+      },
+      {
+        "key": "publicGround",
+        "label": "공적 인물 실명 공개에 해당하는 제12조 제2항의 호",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "table": 1,
+          "row": 4,
+          "col": 0,
+          "p": 3
+        },
+        "expect": " - (  제12조 제2항 각호 중 해당사항을 기재  )",
+        "find": "제12조 제2항 각호 중 해당사항을 기재",
+        "required": false
+      }
+    ],
+    "omit": [],
+    "values": {
+      "embargo": "2027. 3. 4.(목) 13시",
+      "pressDate": "2027. 3. 3.(수)",
+      "knownGround": "제12조 제2항 제1호",
+      "publicGround": "제12조 제2항 제2호"
+    }
+  },
+  "F0887": {
+    "fields": [
+      {
+        "key": "attachment",
+        "label": "붙임 자료 이름",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "paragraph": 17
+        },
+        "expect": "붙임  마바사아 1부(휴먼명조 15 point).  끝.",
+        "find": "마바사아",
+        "required": true
+      }
+    ],
+    "omit": [
+      {
+        "at": {
+          "paragraph": 19
+        },
+        "expect": "ㆍ 편집 용지",
+        "find": "ㆍ 편집 용지"
+      },
+      {
+        "at": {
+          "paragraph": 20
+        },
+        "expect": "   ㆍ기준 : 위 20~25mm(위 여백 10~15mm, 머리말 10mm)",
+        "find": "ㆍ기준 : 위 20~25mm(위 여백 10~15mm, 머리말 10mm)"
+      },
+      {
+        "at": {
+          "paragraph": 21
+        },
+        "expect": "           아래 20~25mm(아래 여백 10~15mm, 꼬리말 10mm), 좌우(20~25mm)",
+        "find": "아래 20~25mm(아래 여백 10~15mm, 꼬리말 10mm), 좌우(20~25mm)"
+      },
+      {
+        "at": {
+          "paragraph": 22
+        },
+        "expect": "ㆍ 자간, 장평 및 줄 간격",
+        "find": "ㆍ 자간, 장평 및 줄 간격"
+      },
+      {
+        "at": {
+          "paragraph": 23
+        },
+        "expect": "   ㆍ자간은 0%, 장평은 100%, 줄 간격은 170%내외(단, 보고 분량에 따라 조정 가능)",
+        "find": "ㆍ자간은 0%, 장평은 100%, 줄 간격은 170%내외(단, 보고 분량에 따라 조정 가능)"
+      },
+      {
+        "at": {
+          "paragraph": 24
+        },
+        "expect": "ㆍ 본문 글자크기는 15포인트로 통일",
+        "find": "ㆍ 본문 글자크기는 15포인트로 통일"
+      },
+      {
+        "at": {
+          "paragraph": 25
+        },
+        "expect": "ㆍ 글자체는 휴먼명조로 통일(단, *는 중고딕)",
+        "find": "ㆍ 글자체는 휴먼명조로 통일(단, *는 중고딕)"
+      },
+      {
+        "at": {
+          "paragraph": 26
+        },
+        "expect": "ㆍ 기타 본 서식에 명시되지 않은 기호를 사용할 때는, 과도하거나 화려한 표현을 피하고",
+        "find": "ㆍ 기타 본 서식에 명시되지 않은 기호를 사용할 때는, 과도하거나 화려한 표현을 피하고"
+      },
+      {
+        "at": {
+          "paragraph": 27
+        },
+        "expect": "   간결ㆍ명료하게 할 것",
+        "find": "간결ㆍ명료하게 할 것"
+      }
+    ],
+    "values": {
+      "attachment": "현장 사진"
+    }
+  },
+  "F0899": {
+    "fields": [
+      {
+        "key": "equivalent",
+        "label": "계약 대상과 동등 이상으로 인정할 품목 범위",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "paragraph": 60
+        },
+        "expect": "      1) 계약목적물과 동등이상 범위 : \"예\"  당해품목에 한한다.",
+        "find": "\"예\"  당해품목에 한한다",
+        "required": true
+      },
+      {
+        "key": "assessment",
+        "label": "계약 이행 능력 심사 항목과 배점 한도의 적용 기준",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "paragraph": 71
+        },
+        "expect": "      1) 본 입찰은 계약이행능력 심사 항목 및 배점한도 적용시 (기준명시) 기준 적용합니다.",
+        "find": "(기준명시)",
+        "required": true
+      }
+    ],
+    "omit": [
+      {
+        "at": {
+          "paragraph": 70
+        },
+        "expect": "   나-2. 계약이행능력심사시 적용사항(적용기준 명시)",
+        "find": "(적용기준 명시)"
+      }
+    ],
+    "values": {
+      "equivalent": "같은 규격의 작업복으로 한정한다",
+      "assessment": "중소기업자 간 경쟁제품"
+    }
+  },
+  "F0900": {
+    "fields": [
+      {
+        "key": "distributionTime",
+        "label": "보도자료를 배포할 시각",
+        "kind": "text",
+        "action": "swap",
+        "at": {
+          "table": 1,
+          "row": 0,
+          "col": 3
+        },
+        "expect": "0000. 0. 0.(월) 08:00",
+        "find": "08:00",
+        "required": true
+      }
+    ],
+    "omit": [
+      {
+        "at": {
+          "paragraph": 3
+        },
+        "expect": " 가급적 기사 형태로 작성, 두괄식, 자료 내용이 많을 경우 별첨 형태로 첨부.",
+        "find": "가급적 기사 형태로 작성, 두괄식, 자료 내용이 많을 경우 별첨 형태로 첨부."
+      }
+    ],
+    "values": {
+      "distributionTime": "09:30"
+    }
+  }
+}

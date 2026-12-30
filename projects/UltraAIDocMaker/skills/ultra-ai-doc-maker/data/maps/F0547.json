@@ -1,0 +1,343 @@
+{
+  "v": 1,
+  "form": "F0547",
+  "sha256": "768cd7bb5b57acf36a9f1e2cc808d7ff6697cc00a31ba6ae55ca1a53c6013e06",
+  "omit": [],
+  "fields": [
+    {
+      "key": "project",
+      "label": "기술자문 대상 공사명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 5
+      },
+      "expect": "가. 공 사 명 :",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "member1",
+      "label": "참석위원 1의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 0,
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature1",
+      "label": "참석위원 1의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 1,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 0,
+      "required": false
+    },
+    {
+      "key": "member2",
+      "label": "참석위원 2의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 1,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature2",
+      "label": "참석위원 2의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 2,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 1,
+      "required": false
+    },
+    {
+      "key": "member3",
+      "label": "참석위원 3의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 2,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature3",
+      "label": "참석위원 3의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 3,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 2,
+      "required": false
+    },
+    {
+      "key": "member4",
+      "label": "참석위원 4의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 3,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature4",
+      "label": "참석위원 4의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 4,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 3,
+      "required": false
+    },
+    {
+      "key": "member5",
+      "label": "참석위원 5의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 4,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature5",
+      "label": "참석위원 5의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 5,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 4,
+      "required": false
+    },
+    {
+      "key": "member6",
+      "label": "참석위원 6의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 5,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature6",
+      "label": "참석위원 6의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 6,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 5,
+      "required": false
+    },
+    {
+      "key": "member7",
+      "label": "참석위원 7의 성명",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 0
+      },
+      "expect": "",
+      "group": "members",
+      "index": 6,
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "memberSignature7",
+      "label": "참석위원 7의 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "table": 0,
+        "row": 7,
+        "col": 1
+      },
+      "expect": "",
+      "group": "members",
+      "index": 6,
+      "required": false
+    },
+    {
+      "key": "recordDate",
+      "label": "회의록 작성 연도의 끝 두 자리와 월, 일",
+      "kind": "text",
+      "action": "put",
+      "at": {
+        "paragraph": 13
+      },
+      "expect": "20  년    월    일",
+      "slots": [
+        "  년",
+        "월",
+        "일"
+      ],
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "chairSignature",
+      "label": "위원장 성명과 서명",
+      "kind": "human",
+      "action": "none",
+      "at": {
+        "paragraph": 16
+      },
+      "expect": "                      위 원 장                 (서명)",
+      "required": false
+    },
+    {
+      "key": "agenda",
+      "label": "회의에서 다룬 안건명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 23
+      },
+      "expect": "가. 안   건   명 :",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "meetingTime",
+      "label": "회의 날짜와 시각",
+      "kind": "date",
+      "action": "append",
+      "at": {
+        "paragraph": 25
+      },
+      "expect": "나. 회 의 일 시  :",
+      "required": true
+    },
+    {
+      "key": "venue",
+      "label": "회의 장소",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 27
+      },
+      "expect": "다. 회 의 장 소  :",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "decision",
+      "label": "심의 결과와 의결 사항",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 29
+      },
+      "expect": "라. 심의의결사항 :",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "minutes",
+      "label": "회의 진행 내용",
+      "kind": "body",
+      "action": "append",
+      "at": {
+        "paragraph": 31
+      },
+      "expect": "마. 회의진행사항 :",
+      "required": true
+    }
+  ]
+}

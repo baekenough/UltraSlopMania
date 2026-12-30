@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraAIDocMaker: 공문을 HWPX와 DOCX로 쓰는 스킬</title>
+<meta name="description" content="공공기관이 공개한 서식에 맞춰 한국어 공문서 초안을 쓰는 Claude와 Codex용 스킬입니다. HWPX와 DOCX를 같은 내용으로 만듭니다.">
+<link rel="canonical" href="https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/">
+<meta property="og:title" content="UltraAIDocMaker">
+<meta property="og:description" content="공공기관이 공개한 서식에 맞춰 한국어 공문서 초안을 쓰는 스킬입니다. HWPX와 DOCX를 같은 내용으로 만듭니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/">
+<meta property="og:site_name" content="UltraSlopMania">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="UltraAIDocMaker, 공문을 HWPX와 DOCX로 씁니다. 오른쪽에 가상 기관 해든군의 시행문이 있습니다.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UltraAIDocMaker">
+<meta name="twitter:description" content="공공기관이 공개한 서식에 맞춰 한국어 공문서 초안을 쓰는 스킬입니다.">
+<meta name="twitter:image" content="https://baekenough.github.io/UltraSlopMania/UltraAIDocMaker/social-preview.png">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke='%230C0913' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23FF6847' d='M9 6h20l13 11v24c0 2-1 3-3 3H7c-3 0-4-2-3-5l3-28q0-4 2-5Z'/%3E%3Cpath fill='%23FFF5DB' d='M14 3h19l11 12-4 21q-.5 3-4 3H7c-1.6 0-2.8 1.3-2.8 2.4L10 6q.4-3 4-3Z'/%3E%3Cpath fill='%239983FE' d='m33 3-1.8 9q-.6 3 2.5 3H44Z'/%3E%3Cpath fill='none' d='M14 27q8 10 17 0'/%3E%3C/g%3E%3Cpath stroke='%230C0913' stroke-width='4' stroke-linecap='round' d='m16 18-.5 3m7.5-3-.5 3m7.5-3-.5 3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Site Sans";src:url("fonts/sans-subset.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light;--ink:#282337;--dim:#575266;--paper:#fff;--desk:#f4f1e9;--violet:#53369e;--pale:#eee9ff;--cream:#fff5db;--line:#ddd9d2;--red:#943614}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.7 "Site Sans",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--violet);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--violet);outline-offset:4px;border-radius:4px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+p{margin:0}
+p+p{margin-top:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 56px;align-items:center;padding:clamp(36px,6vw,72px) 0 clamp(28px,4vw,48px)}
+.logo{display:block;width:clamp(56px,7vw,80px);height:auto;margin-left:-4px}
+h1{margin:16px 0 0;font-size:clamp(42px,7.4vw,88px);line-height:1.02;letter-spacing:-.045em;font-weight:800}
+h1 span{display:block;color:var(--violet)}
+.lead{margin-top:22px;font-size:clamp(18px,1.9vw,22px);line-height:1.6;font-weight:500;max-width:30em}
+.lead+p{max-width:36em;color:var(--dim)}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
+.btn{display:inline-block;padding:13px 22px;border-radius:8px;background:var(--violet);color:#fff;font-weight:700;text-decoration:none}
+.btn:hover{background:#412a80}
+.sheet{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px #28233714,0 14px 34px #2823371f}
+figure{margin:0}
+figcaption{margin-top:12px;font-size:15px;line-height:1.6;color:var(--dim)}
+.hero .sheet{object-fit:cover;object-position:top;aspect-ratio:794/830}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:var(--ink)}
+section{padding-top:clamp(56px,8vw,96px)}
+h2{margin:0 0 18px;font-size:clamp(26px,3.3vw,38px);line-height:1.3;letter-spacing:-.03em;font-weight:750}
+h3{margin:0 0 6px;font-size:20px;line-height:1.4;letter-spacing:-.02em;font-weight:700}
+.say{max-width:42em}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px;margin-top:32px}
+.scroll{margin-top:28px;overflow-x:auto;background:var(--paper);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.55}
+th,td{padding:14px 18px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:14px;color:var(--dim);font-weight:600}
+td del{color:var(--red);text-decoration:none}
+td ins{color:var(--violet);font-weight:700;text-decoration:none}
+.src{font-size:15px;color:var(--dim)}
+.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px;border:1px solid var(--line);background:var(--paper)}
+.edit p{margin:0;padding:20px 22px;font-size:18px}
+.edit p+p{background:var(--pale)}
+.edit b{display:block;font-size:14px;font-weight:600;color:var(--dim)}
+.blank{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 48px;align-items:center;padding:clamp(24px,4vw,44px);background:var(--cream);border:2px solid var(--ink)}
+section>.blank h2{margin-bottom:12px}
+.blank ul{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+.blank li{padding:8px 16px;border:1.5px dashed #77717f;background:var(--paper);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px 56px;align-items:start}
+.two>*,.pair>*{min-width:0}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+ol>li{counter-increment:s;position:relative;padding:0 0 26px 40px}
+ol>li::before{content:counter(s);position:absolute;left:0;top:0;color:var(--violet);font-size:22px;line-height:1.35;font-weight:800}
+pre{margin:12px 0 0;padding:15px 18px;overflow-x:auto;border:1px solid var(--line);background:var(--paper);font:14px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.said{margin-top:12px;padding:14px 18px;background:var(--pale);font-weight:500}
+.limits{padding:28px;background:var(--ink);color:#fff}
+.limits h2{font-size:23px}
+.limits ul{margin:0;padding-left:1.1em}
+.limits li+li{margin-top:11px}
+.limits a{color:#d5caff}
+.limits :focus-visible{outline-color:#fff}
+footer{margin-top:clamp(56px,8vw,96px);padding:26px 0 46px;border-top:1px solid #c9c4bb;color:var(--dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px}
+@media (max-width:860px){
+  .hero,.two,.blank{grid-template-columns:minmax(0,1fr)}
+  .hero figure{margin-top:40px;max-width:520px}
+}
+@media (max-width:600px){
+  .pair,.edit{grid-template-columns:minmax(0,1fr)}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table,tbody,tr,td{display:block}
+  td{padding:0 18px;border:0}
+  tr{padding:16px 0;border-top:1px solid var(--line)}
+  tbody tr:first-child{border-top:0}
+  .limits{padding:24px 20px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background-color .1s ease-out}}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap hero">
+    <div>
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#0C0913" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#FF6847" d="M9 6h20l13 11v24c0 2-1 3-3 3H7c-3 0-4-2-3-5l3-28q0-4 2-5Z"/><path fill="#FFF5DB" d="M14 3h19l11 12-4 21q-.5 3-4 3H7c-1.6 0-2.8 1.3-2.8 2.4L10 6q.4-3 4-3Z"/><path fill="#9983FE" d="m33 3-1.8 9q-.6 3 2.5 3H44Z"/><path fill="none" d="M14 27q8 10 17 0"/></g><path stroke="#0C0913" stroke-width="4" stroke-linecap="round" d="m16 18-.5 3m7.5-3-.5 3m7.5-3-.5 3"/></svg>
+      <h1>UltraAI<span>DocMaker</span></h1>
+      <p class="lead">공공기관이 공개한 서식에 맞춰 한국어 공문서 초안을 쓰는 스킬입니다. HWPX와 DOCX를 같은 내용으로 함께 만듭니다.</p>
+      <p>Claude와 Codex에서 쓰며, Claude Desktop과 Codex Desktop에서도 쓸 수 있도록 만들었습니다.</p>
+      <div class="go">
+        <a class="btn" href="https://github.com/baekenough/UltraSlopMania/tree/main/projects/UltraAIDocMaker">GitHub에서 보기</a>
+        <a href="#install">설치 방법</a>
+      </div>
+    </div>
+    <figure>
+      <img class="sheet" src="pictures/letter.png" width="1191" height="1683" alt="해든군이 가온시장에게 보내는 시행문입니다. 승강기 검사 장비를 빌려 달라는 내용이며 시행번호와 접수번호 자리는 비어 있습니다.">
+      <figcaption>이 스킬로 만든 시행문의 윗부분입니다. 해든군과 가온시는 가상의 기관입니다.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="wrap">
+    <video controls playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080" aria-label="UltraAIDocMaker 소개 영상" aria-describedby="cap">
+      <source src="media/ultra-ai-doc-maker-intro.mp4" type="video/mp4">
+      <a href="media/ultra-ai-doc-maker-intro.mp4">소개 영상 내려받기</a>
+    </video>
+    <figcaption id="cap">소개 영상입니다. 길이는 46초이며 소리가 나옵니다. 문서가 써지는 장면은 연출이며 실제 속도와 다릅니다.</figcaption>
+  </figure>
+
+  <section class="wrap" aria-labelledby="docs">
+    <h2 id="docs">어떤 문서를 쓰나요</h2>
+    <p class="say">시행문, 내부결재, 보고서, 계획서, 공고문, 회의록, 보도자료를 씁니다. 기관이 공개한 별지 서식을 찾아 채울 수도 있고, 가지고 있는 서식 파일을 써도 됩니다. 인쇄된 서식 문구는 바꾸지 않습니다.</p>
+    <div class="pair">
+      <figure><img class="sheet" loading="lazy" src="pictures/internal.png" width="1191" height="1683" alt="해든군의 내부결재 문서입니다. 청사 주차장 야간 개방의 기간, 시간, 규모와 예산 표가 있습니다."><figcaption>가상 기관 해든군의 내부결재 문서</figcaption></figure>
+      <figure><img class="sheet" loading="lazy" src="pictures/report.png" width="1191" height="1683" alt="가온시의 보고서 본문입니다. 도서관 야간 운영의 개요, 월별 이용자 표, 문제점과 조치 계획이 있습니다."><figcaption>가상 기관 가온시의 보고서 본문</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="rules">
+    <h2 id="rules">지적마다 출처를 밝힙니다</h2>
+    <p class="say">「2025 행정업무운영 편람」과 관련 법령에서 작성 규칙을 뽑았습니다. 규칙에 맞지 않는 곳이 있으면 조항이나 쪽수와 함께 알려 줍니다. 기관 종류에 따라 적용하는 규칙이 다릅니다.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">고치기 전</th><th scope="col">고친 뒤</th><th scope="col">출처</th></tr></thead>
+        <tbody>
+          <tr data-rule="R014"><td><del>2027. 2. 1 (월)</del></td><td><ins>2027. 2. 1.(월)</ins></td><td class="src">2025 행정업무운영 편람 p.44</td></tr>
+          <tr data-rule="R017"><td><del>금35,000원</del></td><td><ins>금35,000원(금삼만오천원)</ins></td><td class="src">행정업무의 운영 및 혁신에 관한 규정 시행규칙 제2조 제2항. 지급하거나 계약하는 금액에 적용합니다.</td></tr>
+          <tr data-rule="R019"><td><del>기간 :2월 ~ 3월</del></td><td><ins>기간: 2월~3월</ins></td><td class="src">2025 행정업무운영 편람 p.44</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="style">
+    <h2 id="style">꾸미는 말을 덜어 냅니다</h2>
+    <p class="say"><a href="https://github.com/choconyam/humanizer-ko">humanizer-ko</a>에서 고른 기준으로 문장을 검사하고 한 번 다듬습니다. 다듬은 문장에서 숫자, 날짜, 이름이 달라지면 그 수정은 쓰지 않습니다. 남은 지적은 목록으로 알려 줍니다.</p>
+    <div class="edit">
+      <p><b>다듬기 전</b>가온시는 분실물 목록을 효과적으로 관리할 예정입니다.</p>
+      <p><b>다듬은 뒤</b>가온시는 분실물 목록을 관리할 예정입니다.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="blank">
+    <div class="blank">
+      <div>
+        <h2 id="blank">사람이 채울 곳은 비워 둡니다</h2>
+        <p>결재와 발송은 소속 기관의 문서시스템에서 하십시오. 요청에 없는 사실은 지어내지 않고 질문으로 남깁니다.</p>
+      </div>
+      <ul><li>결재</li><li>서명</li><li>관인</li><li>등록번호</li><li>시행번호</li><li>시행일</li><li>접수번호</li><li>접수일</li><li>기관코드</li></ul>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="base">
+    <h2 id="base">rhwp와 kordoc으로 만들었습니다</h2>
+    <div class="pair">
+      <div><h3><a href="https://github.com/chrisryugj/kordoc">kordoc</a></h3><p>글을 HWPX로 만들고 HWP 서식을 HWPX로 바꿉니다. chrisryugj가 만든 MIT 라이선스 공개 소프트웨어입니다.</p></div>
+      <div><h3><a href="https://github.com/edwardkim/rhwp">rhwp</a></h3><p>만든 문서를 미리보기로 그리고, 채운 서식이 칸을 넘는지 검사합니다. 이 페이지의 문서 그림도 rhwp로 그렸습니다. Edward Kim이 만든 MIT 라이선스 공개 소프트웨어입니다.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap two" id="install" aria-labelledby="get">
+    <div>
+      <h2 id="get">설치하고 요청하기</h2>
+      <ol>
+        <li><p>Node.js 20 이상을 준비하십시오.</p></li>
+        <li><p>저장소를 내려받고 프로젝트 폴더로 이동하십시오.</p>
+<pre tabindex="0" aria-label="내려받기 명령"><code>git clone https://github.com/baekenough/UltraSlopMania.git
+cd UltraSlopMania/projects/UltraAIDocMaker</code></pre></li>
+        <li><p>할 일을 먼저 확인한 뒤 설치하십시오. 첫 명령은 아무것도 바꾸지 않습니다.</p>
+<pre tabindex="0" aria-label="설치 명령"><code>node install.mjs --target all --dry-run
+node install.mjs --target all</code></pre></li>
+        <li><p>채팅에서 요청하십시오.</p>
+          <p class="said">가온시에 승강기 검사 장비를 빌려 달라는 공문 써 줘</p></li>
+      </ol>
+      <p>처음 쓸 때 문서 작성에 필요한 npm 패키지의 용량과 설치할 폴더를 알려 주고, 설치해도 되는지 묻습니다.</p>
+    </div>
+    <aside class="limits" aria-labelledby="lim">
+      <h2 id="lim">먼저 알아 두십시오</h2>
+      <ul>
+        <li><strong>어느 기관의 공식 서비스도 아닙니다.</strong> 결과물은 결재 전 초안입니다.</li>
+        <li><strong>상용 AI에는 공개할 수 있는 자료만 넣어 주십시오.</strong> 비공개 업무자료와 민감정보는 빼 주십시오. 근거는 국가정보원의 <a href="https://www.nis.go.kr/AF/1_7_7_1.do">국가·공공기관 AI보안 가이드북</a> 58쪽입니다.</li>
+        <li>한글, 온나라, Word에서 파일이 어떻게 보이는지 아직 확인하지 않았습니다.</li>
+        <li>Claude Desktop과 Codex Desktop 앱 안에서는 아직 시험하지 않았습니다.</li>
+        <li>AI가 쓴 글입니다. 결재를 올리기 전에 숫자, 날짜, 이름을 직접 확인하십시오.</li>
+      </ul>
+    </aside>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="../">UltraSlopMania의 다른 실험</a>
+    <span>MIT 라이선스</span>
+    <a href="fonts/LICENSE.txt">글꼴 라이선스</a>
+    <span>한글, 한컴, HWP, HWPX는 주식회사 한글과컴퓨터의 등록 상표이며, 이 프로젝트는 그 회사와 관계가 없습니다.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{"t":"doc","type":"letter","title":"승강기 검사 장비 대여 요청","institution":{"name":"해든군","id":null,"kind":"local"}}
+{"t":"head","to":["가온시장(건축과장)"],"via":""}
+{"t":"item","id":"b1","level":1,"text":"공공건물 승강기 검사에 쓸 장비를 다음과 같이 빌려 주시기 바랍니다."}
+{"t":"item","id":"b2","level":2,"text":"장비: 승강기 검사 장비 1세트"}
+{"t":"item","id":"b7","level":2,"text":"검사 대상: 공공건물 승강기 8대"}
+{"t":"item","id":"b3","level":2,"text":"검사 기간: 2027. 9. 6.(월)~9. 10.(금)"}
+{"t":"item","id":"b4","level":2,"text":"인수: 2027. 9. 3.(금) 우리 군 담당자가 귀 시를 방문"}
+{"t":"item","id":"b5","level":2,"text":"반납: 2027. 9. 13.(월)"}
+{"t":"item","id":"b6","level":1,"text":"빌려줄 수 있는지 2027. 8. 20.(금)까지 회신하여 주시기 바랍니다."}
+{"t":"attach","id":"a1","title":"승강기 검사 일정표","count":1,"unit":"부"}
+{"t":"foot","sender":"해든군수","zip":"00000","address":"해든군 해든읍 군청길 10","site":"www.example.org","phone":"000-0000-0000","fax":"000-0000-0000","email":"office@example.org","cooperators":[],"disclosure":{"level":"public","reasons":[]}}
+{"t":"meta","summary":"공공건물 승강기 검사에 쓸 장비의 대여 요청","keywords":["승강기","안전검사","장비 대여"]}
+{"t":"end"}

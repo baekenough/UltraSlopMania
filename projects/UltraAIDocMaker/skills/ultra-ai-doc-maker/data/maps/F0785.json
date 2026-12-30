@@ -1,0 +1,211 @@
+{
+  "v": 1,
+  "form": "F0785",
+  "sha256": "8b415a2e9488185aa9ded8e46685cd34d7363ab62e31272602289e3d67e568d0",
+  "omit": [],
+  "fields": [
+    {
+      "key": "purpose",
+      "label": "공무국외출장 목적",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 5
+      },
+      "expect": " ○ 목적",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "period",
+      "label": "출장 시작일과 종료일",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 6
+      },
+      "expect": " ○ 기간",
+      "required": true,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "destinations",
+      "label": "출장 국가와 방문 기관",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 7
+      },
+      "expect": " ○ 출장국가 및 방문기관",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "travelers",
+      "label": "출장자의 소속, 직위와 성명",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 8
+      },
+      "expect": " ○ 출장자 인적사항",
+      "required": true,
+      "short": {
+        "maxLength": 200
+      }
+    },
+    {
+      "key": "activities",
+      "label": "일정별 또는 활동별 주요 출장 내용",
+      "kind": "body",
+      "action": "put",
+      "at": {
+        "paragraph": 12
+      },
+      "expect": "",
+      "required": true
+    },
+    {
+      "key": "lessons",
+      "label": "출장에서 얻은 시사점",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 14
+      },
+      "expect": " ○ 시사점",
+      "required": true,
+      "multiLine": true
+    },
+    {
+      "key": "remarks",
+      "label": "출장 중 특이사항",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 15
+      },
+      "expect": " ○ 특이사항",
+      "required": false,
+      "multiLine": true
+    },
+    {
+      "key": "giftReceived",
+      "label": "출장 중 선물을 받았는지 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "paragraph": 17
+      },
+      "expect": "    - 선물수령 여부: □ 예  □ 아니오",
+      "required": true,
+      "options": [
+        "예",
+        "아니오"
+      ]
+    },
+    {
+      "key": "giftDeclared",
+      "label": "받은 선물을 신고했는지 여부",
+      "kind": "choice",
+      "action": "check",
+      "at": {
+        "paragraph": 18
+      },
+      "expect": "    - 선물신고 여부: □ 예  □ 아니오",
+      "required": false,
+      "options": [
+        "예",
+        "아니오"
+      ]
+    },
+    {
+      "key": "plan",
+      "label": "첨부한 공무국외출장계획서 부수(예시 1부)",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 22
+      },
+      "expect": " ○ 공무국외출장계획서",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "tickets",
+      "label": "첨부한 항공권과 교통 승차권 내역",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 24
+      },
+      "expect": "   - 항공권 및 열차·버스 승차권 등",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "lodging",
+      "label": "첨부한 숙박비 명세서 또는 영수증 내역",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 25
+      },
+      "expect": "   - 호텔 등 숙박비 명세서(매출전표) 또는 영수증",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "meetings",
+      "label": "첨부한 회의 사진과 면담자료 내역",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 26
+      },
+      "expect": "   - 회의 참석 또는 기관 방문 시 면담·회의 장면 사진 및 면담자료 등",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "materials",
+      "label": "출장 중 수집하여 첨부한 그 밖의 자료",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 29
+      },
+      "expect": " ○ 그 밖의 출장 시 수집 자료",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    },
+    {
+      "key": "mileage",
+      "label": "공무 항공마일리지 적립과 사용 내역",
+      "kind": "text",
+      "action": "append",
+      "at": {
+        "paragraph": 30
+      },
+      "expect": " ○ 공무 항공마일리지 적립‧활용 현황(행정포털)",
+      "required": false,
+      "short": {
+        "maxLength": 128
+      }
+    }
+  ]
+}
