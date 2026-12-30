@@ -5,7 +5,7 @@ https://github.com/user-attachments/assets/efc373ab-21ac-4bce-8027-5fd1621e4b48
 소리는 처음에 꺼져 있으며 재생기에서 켤 수 있습니다.
 
 주제 한 줄로 발표 자료를 만드는 스킬입니다.
-Claude Desktop과 Codex Desktop에서 쓸 수 있도록 만들었습니다.
+Claude Desktop과 ChatGPT 앱에서 쓸 수 있도록 만들었습니다.
 로컬 세션에서 요청하면 여러 AI 작업자가 슬라이드를 나누어 작성합니다.
 작성 과정은 웹 화면에서 볼 수 있습니다.
 결과물은 CSS, JS, 글꼴을 모두 담은 HTML 파일 하나입니다.
@@ -36,7 +36,7 @@ node install.mjs --target all
 | 하고 싶은 일 | 명령 |
 |---|---|
 | Claude Desktop 코드 탭에만 설치 | `node install.mjs --target claude` |
-| Codex Desktop에만 설치 | `node install.mjs --target codex` |
+| ChatGPT 앱의 Codex에만 설치 | `node install.mjs --target codex` |
 | 한 프로젝트에만 설치 | `node install.mjs --target all --scope project --project "/Users/me/my-project"` |
 | 링크 대신 파일 복사 | `node install.mjs --target all --mode copy` |
 | 업로드용 ZIP 만들기 | `node install.mjs --zip ultra-ai-slide.zip` |
@@ -76,7 +76,7 @@ node install.mjs --target all
 이 환경은 원격에서 실행되어 실시간 화면을 볼 수 없습니다.
 대신 완성된 HTML 파일을 받습니다.
 
-### Codex Desktop
+### ChatGPT 앱의 Codex
 
 로컬 프로젝트나 로컬 워크트리에서 쓰십시오.
 기본 샌드박스는 로컬 서버 실행을 막을 것으로 예상하며, 이때 에이전트가 해당 명령의 승인을 요청합니다.
@@ -114,8 +114,8 @@ PDF가 필요하면 주소 끝에 `#print`를 붙여 열고 인쇄 창에서 PDF
   2026-12-28에 한 번씩 실행해 잰 추가 시간은 Codex 12~15초, Claude 13~30초입니다.
   앞선 실행에서는 40초까지 걸렸으며, 제한 시간은 60초입니다.
   그 전에 내려받은 파일은 첫 번째 판입니다.
-- Claude와 Codex 데스크톱 앱 안, Windows, PowerPoint, Keynote에서는 시험하지 않았습니다.
-- Codex Desktop의 로그인을 로컬 서버에서 그대로 쓸 수 있는지 아직 확인하지 않았습니다.
+- Claude Desktop과 ChatGPT 앱 안, Windows, PowerPoint, Keynote에서는 시험하지 않았습니다.
+- ChatGPT 앱의 Codex 로그인을 로컬 서버에서 그대로 쓸 수 있는지 아직 확인하지 않았습니다.
 - 파일을 직접 열었을 때 발표자 창이 Chrome, Edge, Safari에서 연동되는지 아직 확인하지 않았습니다.
 - AI가 쓴 내용이므로 발표하기 전에 숫자와 사실을 직접 확인하십시오.
 

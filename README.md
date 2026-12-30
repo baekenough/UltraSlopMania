@@ -22,12 +22,12 @@ UltraSlopMania는 AI가 마구 찍어 낸 결과물에서 쓸 만한 구석을 �
 
 ### 01 [UltraAISlide](./projects/UltraAISlide/)
 
-Claude Desktop과 Codex Desktop에서 주제 한 줄로 발표 자료를 만드는 스킬입니다.
+Claude Desktop과 ChatGPT 앱에서 주제 한 줄로 발표 자료를 만드는 스킬입니다.
 
 [소개 페이지](https://baekenough.github.io/UltraSlopMania/UltraAISlide/)
 
 - **로컬 웹 화면**에서 AI 작업자들이 슬라이드를 동시에 그리는 과정을 실시간으로 볼 수 있습니다.
-- **Claude Desktop과 Codex Desktop**에서 쓰는 스킬로 만들었으며, 두 앱에서 직접 시험하지는 않았습니다.
+- **Claude Desktop과 ChatGPT 앱**에서 쓰는 스킬로 만들었으며, 두 앱에서 직접 시험하지는 않았습니다.
 - **HTML 파일 하나**에 CSS, JS, 글꼴이 모두 들어 있어 인터넷 없이 발표할 수 있습니다.
 - **PPTX와 PDF**로도 내보낼 수 있습니다.
 
