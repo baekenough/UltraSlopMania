@@ -190,7 +190,7 @@ export function repeated(where) {
   return Object.assign(new DocError('usage', message), { info: { code: 'usage', message } });
 }
 
-/** Read and check the whole input before the first request. A server only sees one part at a time. */
+/** Read and check the whole input before a request that changes something. A server only sees one part at a time. */
 async function readParts(options) {
   const parts = [];
   for await (const text of batches(options)) parts.push(text);
@@ -222,8 +222,9 @@ function logoField(logo) {
 
 /** @param {object} options */
 export async function pushLines(options) {
-  const parts = await readParts(options);
+  // Without a server the input must not be waited for. The health check changes nothing.
   const server = await connect(options);
+  const parts = await readParts(options);
   let id = options.doc;
   if (id !== undefined && !validId(id)) throw failure('doc-mismatch');
   if (options.edit || options.confirm) {

@@ -57,8 +57,39 @@ test('R18-01 a file that grows while it is read never passes the limit', async t
   grow = 1;
   await assert.rejects(readBounded(file, { limit: 160 }), code('too-large'));
   assert.ok(most <= 161, String(most));
+  // It changes for a while: longer than a fixed number of tries would last.
+  fs.writeFileSync(file, 'a'.repeat(100));
+  grow = 40;
+  assert.equal((await readBounded(file, { limit: 1_000_000 })).length, 2100);
+  // It never stops: an end after about two seconds, with the true reason.
+  fs.writeFileSync(file, 'a'.repeat(100));
   grow = Infinity;
-  await assert.rejects(readBounded(file, { limit: 1_000_000 }), code('denied'));
+  const start = performance.now();
+  await assert.rejects(readBounded(file, { limit: 100_000_000 }), error => error.code === 'denied' && /계속 바뀌어/.test(error.message));
+  const took = performance.now() - start;
+  assert.ok(took >= 1900 && took < 20_000, String(took));
+});
+
+test('R18-01 a refusal comes from the first look, without another try', posix, async t => {
+  const root = box(t);
+  const file = join(root, 'record');
+  fs.writeFileSync(file, 'text', { mode: 0o600 });
+  const proto = await handles(file);
+  const original = proto.stat;
+  let looks = 0;
+  t.mock.method(proto, 'stat', function (...args) {
+    looks++;
+    return original.apply(this, args);
+  });
+  fs.linkSync(file, join(root, 'second'));
+  const cases = [['bad-file', { limit: 5 }, () => fs.unlinkSync(join(root, 'second'))],
+    ['too-large', { limit: 3 }, () => fs.chmodSync(file, 0o644)], ['denied', { limit: 5 }, () => {}]];
+  for (const [expected, options, next] of cases) {
+    looks = 0;
+    await assert.rejects(readBounded(file, options), code(expected));
+    assert.equal(looks, 1, expected);
+    next();
+  }
 });
 
 test('R18-01 a changed or replaced file is read again, never mixed', async t => {

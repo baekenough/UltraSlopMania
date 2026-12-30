@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PassThrough } from 'node:stream';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeState } from '../../skills/ultra-ai-doc-maker/lib/server/state.mjs';
-import { cli, header, meta, model, ndjson, para, setup, transport } from './helpers.mjs';
+import { cli, header, meta, model, ndjson, para, setup, temp, transport } from './helpers.mjs';
 
 const twice = '{"t":"para","id":"x","text":"처음","te\\u0078t":"나중"}\n';
 
-/** A running server, and every request that push sends to it, health included. */
+/** A running server, and every request that push sends to it except the health check, which changes nothing. */
 async function serverFor(t) {
   const server = await setup(t);
   const { app, dir, env, token } = server;
@@ -15,7 +16,7 @@ async function serverFor(t) {
   const answer = transport(app.handler);
   const sent = [];
   const request = options => {
-    sent.push(options.path.split('?')[0]);
+    if (options.path !== '/api/health') sent.push(options.path.split('?')[0]);
     return answer(options);
   };
   return { ...server, sent, push: (args, input) => cli(dir, ['push', ...args], input, { request }) };
@@ -70,4 +71,19 @@ test('T2 a correct long input arrives in parts and becomes one document', async 
   assert.equal(sent.filter(path => path === '/api/docs/' + data.id + '/lines').length, 4);
   const stored = (await get('/api/docs/' + data.id + '/model.ndjson')).text();
   assert.equal(stored.match(/"t":"para"/g).length, 200);
+});
+
+test('T2 without a server push ends at once, although stdin stays open', async t => {
+  const dir = await temp(t);
+  for (const args of [[], ['--final'], ['--doc', 'aaaaaaaa', '--edit']]) {
+    const stdin = new PassThrough();
+    // A command that waits for input is released here, and then fails the check of the time.
+    const release = setTimeout(() => stdin.end(), 3000);
+    const start = performance.now();
+    const result = await cli(dir, ['push', ...args], stdin);
+    clearTimeout(release);
+    stdin.destroy();
+    assert.deepEqual([result.code, result.data.error.code], [6, 'no-server']);
+    assert.ok(performance.now() - start < 2000, 'waited for input');
+  }
 });

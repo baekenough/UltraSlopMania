@@ -49,5 +49,6 @@ Marks and forms lie in `~/UltraAIDocMaker`, or in the folder that `UADM_DATA_DIR
 | 5 | The two files are not provably equal, or the HWPX is faulty | See section 4. It is a fault of the tool, tell the user |
 | 6 | `confirm-needed`: no document yet, the removed words must be looked at | Section 6 |
 | 6 | No server, or it refused the request: `busy`, `not-ready`, `edit-done`, `doc-mismatch` | Nothing was changed. Read the message. `edit-done`: the pass is over |
+| 6 | `check-slow`: the check of the installed packages ran out of time (2 minutes) | It does not mean that packages are missing. Do not offer `setup --yes`. Wait, then run the same command again |
 | 7 | The form is unknown, changed, not available, belongs to another institution, or its places do not fit | [forms.md](forms.md) |
 | 8 | File too large or unreadable, or `launch.json` must be merged by hand | Show the message; for `launch.json` show the snippet and let the user decide |

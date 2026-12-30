@@ -1,5 +1,6 @@
 import { constants, lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { open } from 'node:fs/promises';
+import { setTimeout as pause } from 'node:timers/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { DocError } from '../core/types.mjs';
@@ -91,7 +92,9 @@ export function checkOpenedFile(stat, { limit, ...options }) {
 }
 
 // A mark can be replaced while it is read. The old file then loses its link and changes its state.
-const attempts = 9;
+// Reading again is limited by time, but a busy computer always gets a few tries.
+const patience = 2000;
+const fewest = 9;
 
 async function readOnce(path, { limit, trusted, ...options }) {
   const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
@@ -129,16 +132,20 @@ async function readOnce(path, { limit, trusted, ...options }) {
  */
 export async function readBounded(path, options) {
   try {
-    for (let i = 0; i < attempts; i++) {
+    const end = performance.now() + patience;
+    for (let i = 0; i < fewest || performance.now() < end; i++) {
       const bytes = await readOnce(path, options);
       if (bytes) return bytes;
+      // Uneven pauses, so that reader and writer do not keep in step.
+      await pause(1 + i % 4);
     }
   } catch (error) {
     if (error instanceof DocError) throw error;
     if (error.code === 'ENOENT') return null;
     if (['ELOOP', 'EMLINK', 'EISDIR', 'ENOTDIR'].includes(error.code)) throw irregular();
+    throw denied();
   }
-  throw denied();
+  throw new DocError('denied', '파일이 계속 바뀌어 읽지 못했습니다. 잠시 뒤 다시 시도하십시오.');
 }
 
 /**

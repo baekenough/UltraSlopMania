@@ -56,7 +56,7 @@ node "<skill>/scripts/ultra-ai-doc-maker.mjs" setup --json
 node "<skill>/scripts/ultra-ai-doc-maker.mjs" doctor --json
 ```
 
-If Node is missing or older than 20, tell the user and stop. `setup` with code 0 means ready. With code 3 and `consent-needed` it has installed nothing: tell the user which `packages` it would install from the npm registry, how large they are and into which `dir`, and ask. Only after a yes run `setup --yes --json`. If the user declines, stop: without them no file can be made.
+If Node is missing or older than 20, tell the user and stop. `setup` with code 0 means ready. With code 3 and `consent-needed` it has installed nothing: tell the user which `packages` it would install from the npm registry, how large they are and into which `dir`, and ask. Only after a yes run `setup --yes --json`. With code 6 and `check-slow` the check ran out of time, which does not mean that packages are missing: try again later, and do not ask for an installation. If the user declines, stop: without them no file can be made.
 
 **Where am I?** `place.runs` of `doctor` is `computer`, `cloud` or `unknown`. What the app itself tells you counts too. **If you are not sure, or `place` is missing, act as in the cloud.**
 
