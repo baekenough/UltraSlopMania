@@ -98,6 +98,25 @@ function verifyCitations(directory, rules, forms) {
   }
 }
 
+// The research edition stays as it was collected. Its errors are corrected here, with the reason.
+const corrections = {
+  // A rule of the city itself (서울특별시 도로굴착ㆍ복구업무 처리규칙), listed below a district of the same name.
+  F0124: { wrong: '서울특별시 서울특별시', institution: '서울특별시', category: 'metro' },
+  // Its own regulation writes the name with middle dots (U+00B7).
+  F0499: {
+    wrong: '여수.순천10.19사건진상규명및희생자명예회복위원회',
+    institution: '여수·순천10·19사건진상규명및희생자명예회복위원회', category: 'central',
+  },
+};
+
+/** @param {FormSource} form */
+function issuer({ id, institution, category }) {
+  const correction = corrections[id];
+  if (!correction) return { institution, category };
+  if (institution !== correction.wrong) throw new Error('Outdated correction: ' + id);
+  return { institution: correction.institution, category: correction.category };
+}
+
 /** @param {string} directory @param {(FormSource|Excluded) & {path:string}} form */
 function formMetadata(directory, form) {
   const { id, usable } = form;
@@ -107,7 +126,8 @@ function formMetadata(directory, form) {
     throw new Error('Unexpected form source: ' + id);
   }
   verifyFile(file, form.size, form.sha256);
-  const { institution, category, form_name, document_type, legal_basis, date, date_kind,
+  const { institution, category } = issuer(form);
+  const { form_name, document_type, legal_basis, date, date_kind,
     url, format, shipping, licence, first_map } = form;
   const published = { sha256: form.sha256, size: form.size };
   const data = new URL('../../skills/ultra-ai-doc-maker/data/', import.meta.url);

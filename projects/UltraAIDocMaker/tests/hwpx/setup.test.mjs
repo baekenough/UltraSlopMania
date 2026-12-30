@@ -503,7 +503,7 @@ test('Fix8: child check has a timeout, limited environment and a lock and folder
   const spy = interceptProbe(t, (bin, argv, options) => {
     assert.equal(bin, process.execPath);
     assert.deepEqual(options.env, { UADM_RUNTIME_DIR: dir, KORDOC_OFFLINE: '1' });
-    assert.ok(options.timeout > 0 && options.timeout <= 30000);
+    assert.equal(options.timeout, 120_000);
     assert.equal(options.killSignal, 'SIGKILL');
     return invoke(bin, argv, options);
   });
@@ -523,8 +523,7 @@ test('Fix8: a timed out probe never grants or caches a pass', t => {
   const { dir, prepare, status } = repairFixture(t);
   prepare(dir);
   const spy = interceptProbe(t, () => ({ status: null, signal: 'SIGKILL', error: { code: 'ETIMEDOUT' } }));
-  assert.equal(status().ready, false);
-  assert.equal(status().ready, false);
+  for (let i = 0; i < 2; i++) assert.deepEqual(status(), { dir, ready: false, missing: [], slow: true });
   assert.equal(spy.mock.callCount(), 2);
 });
 

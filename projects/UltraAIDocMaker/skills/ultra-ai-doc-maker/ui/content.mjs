@@ -10,6 +10,38 @@ export function displayText(text, questions = []) {
   });
 }
 
+// Messages about a form name the field of its map in brackets, for the chat. Readers know only the printed name.
+/** @param {string} text @param {Set<string>} [names] */
+export function withoutFieldNames(text, names = new Set()) {
+  if (typeof text !== 'string') return text;
+  return text.replace(/\(([A-Za-z][\w.-]*)\)(?= 항목)/gu, (all, name) =>
+    names.has(name) || /^(?:field\d+|[a-z]+[A-Z]\w*)$/.test(name) ? '' : all);
+}
+
+/** @param {object} state @param {object} context */
+export function fieldNames(state, context) {
+  const names = new Set([...state.blocks.keys(), ...(state.checks?.human ?? []).map(place => place.key)]);
+  for (const key of context.model?.blocks.keys() ?? []) if (key.startsWith('value:')) names.add(key.slice(6));
+  for (const finding of state.checks?.findings ?? []) if (finding.where?.field) names.add(finding.where.field);
+  return names;
+}
+
+/** A link to a public page, or null if the address is not one. @param {Document} document */
+export function webLink(document, label, address) {
+  try {
+    const url = new URL(address);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    const link = node(document, 'a', label + ' (새 창)');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.referrerPolicy = 'no-referrer';
+    return link;
+  } catch {
+    return null;
+  }
+}
+
 /** @param {Document} document @param {string} tag @param {string} text */
 export function node(document, tag, text = '', className = '') {
   const element = document.createElement(tag);

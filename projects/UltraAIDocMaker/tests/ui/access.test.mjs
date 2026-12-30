@@ -79,7 +79,7 @@ test('A17 | authenticated downloads use Content-Disposition filenames and dispos
     get(format).click();
     await tick();
     const call = calls.at(-1);
-    assert.equal(call.path, '/api/docs/d1/document.' + format);
+    assert.equal(call.path, '/api/docs/d1/document.' + format + (format === 'docx' ? '?embedFonts=0' : ''));
     assert.equal(call.authenticated, true);
     assert.equal(call.init.credentials, 'omit');
     const saved = document.saved.at(-1);

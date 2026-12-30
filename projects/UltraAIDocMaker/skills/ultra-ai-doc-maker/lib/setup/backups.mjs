@@ -5,7 +5,6 @@ import { receipt, stageMarker } from './check.mjs';
 import { checkPrivate, dataFolder, privateFolder, runtimePath } from './folder.mjs';
 
 const previous = /^(.+)\.previous-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
-const readOnly = { create: false };
 const setupFiles = new Set([
   receipt, stageMarker, 'package.json', 'package-lock.json', 'userconfig.npmrc', 'globalconfig.npmrc',
 ]);
@@ -47,7 +46,7 @@ async function signed(path, base, owner) {
   return false;
 }
 
-async function removeOwned(path, base, active, info) {
+async function removeOwned(path, base, active, info, readOnly) {
   if (!process.getuid || info.uid !== process.getuid() || sameFile(info, active.info)) return false;
   checkPrivate(info);
   if (await privateFolder(path, readOnly) !== path) return false;
@@ -107,6 +106,7 @@ async function retained(path, unknown) {
 
 /** Only consider siblings of the working installation, after publication. */
 export async function cleanBackups(active, backup, env) {
+  const readOnly = { create: false, strict: true, env };
   const { dir } = active;
   const parent = dirname(dir);
   const root = await privateFolder(dataFolder(env), readOnly).catch(() => null);
@@ -131,7 +131,7 @@ export async function cleanBackups(active, backup, env) {
       if (!info.isDirectory() || info.isSymbolicLink()) continue;
       const base = previous.exec(basename(path))?.[1];
       if (base && below(root, path)) {
-        const outcome = await removeOwned(path, base, active, info);
+        const outcome = await removeOwned(path, base, active, info, readOnly);
         if (outcome === 'removed') continue;
         unknown = outcome === 'unknown';
       }

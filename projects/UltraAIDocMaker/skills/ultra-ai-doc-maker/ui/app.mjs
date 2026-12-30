@@ -1,5 +1,5 @@
 import { connect, createApi, RequestError } from './api.mjs';
-import { closingLabels, contextFrom, displayText, paragraphs } from './content.mjs';
+import { closingLabels, contextFrom, displayText, fieldNames, paragraphs, withoutFieldNames } from './content.mjs';
 import { createPanels } from './panels.mjs';
 import { createPreview } from './preview.mjs';
 import { createRequest } from './request.mjs';
@@ -38,6 +38,7 @@ export function mount(document, options) {
   let authenticated = false;
   let submitting = false;
   let cancelling = false;
+  let sent = null;
 
   function report(error) {
     if (disposed) return;
@@ -54,10 +55,14 @@ export function mount(document, options) {
     async submit(input) {
       if (submitting) return;
       submitting = true;
+      const fonts = input.embedFonts === true;
       get('error').textContent = '';
       const before = epoch;
       try {
-        await api.submit(input);
+        const { id } = await api.submit(input);
+        // The first event of the document may come before or after this answer.
+        sent = { id, fonts };
+        if (epoch === before && state.id === id) get('docx-fonts').checked = fonts;
         // A committed doc.start can precede the authenticated POST response.
         if (epoch === before && state.status !== 'start') form.clear();
       } catch (error) {
@@ -167,7 +172,7 @@ export function mount(document, options) {
       connecting: '서버에 연결하고 있습니다.', online: '',
     })[state.connection];
     get('notice').textContent = displayText(state.notice);
-    get('error').textContent = displayText(state.error);
+    get('error').textContent = withoutFieldNames(displayText(state.error), fieldNames(state, context));
     get('retry').hidden = state.connection !== 'offline';
     heading();
     get('activity').textContent = activity(state);
@@ -191,6 +196,8 @@ export function mount(document, options) {
       context.model = null;
     }
     if (reset) {
+      // The box beside the download starts with the choice made for this document.
+      get('docx-fonts').checked = event.kind !== 'new' && sent?.id === state.id && sent.fonts;
       clearView();
       form.clear(submitting && event.kind !== 'new');
     }
@@ -369,8 +376,10 @@ export function mount(document, options) {
     if (!result?.urls?.[format] || result.rev !== rev) return;
     const button = get(format);
     button.disabled = true;
+    // Always say it: a document from the chat may have been made with the other setting.
+    const embed = format === 'docx' ? get('docx-fonts').checked : undefined;
     try {
-      const { blob, name } = await api.download(id, format, rev, !result.final);
+      const { blob, name } = await api.download(id, format, rev, !result.final, embed);
       if (disposed || state.id !== id || state.result !== result || state.rev !== rev) return;
       const link = document.createElement('a');
       if (!('download' in link)) throw new Error('download');

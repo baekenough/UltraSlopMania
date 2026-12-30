@@ -5,6 +5,7 @@ import { Agent, request as httpRequest } from 'node:http';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { APP_ID, LIMITS } from '../core/constants.mjs';
+import { repeatedRow } from '../core/parse.mjs';
 import { DocError } from '../core/types.mjs';
 import { InputError } from '../make.mjs';
 import { cliProof, responseProof, VERSION } from './http.mjs';
@@ -13,6 +14,8 @@ import { errorInfo, readStates, repairAdvice } from './state.mjs';
 const failure = (code = 'no-server') => new DocError(code, errorInfo(code).message);
 const validId = id => typeof id === 'string' && /^[a-z0-9]{8,32}$/.test(id);
 const maxBody = 262144;
+// A busy computer can need seconds for the first answer.
+const healthTimeout = 5000;
 
 export function responseError(info, data) {
   if (info?.code === 'not-set-up') {
@@ -23,7 +26,7 @@ export function responseError(info, data) {
       Array.isArray(data?.reviews) && Array.isArray(data.rejected)) {
     return new InputError(info.code, info.message, { reviews: data.reviews, rejected: data.rejected });
   }
-  if (['map-mismatch', 'model-invalid', 'human-only', 'too-large'].includes(info?.code)
+  if (['map-mismatch', 'model-invalid', 'human-only', 'too-large', 'bad-file'].includes(info?.code)
       && typeof info.message === 'string') {
     return new InputError(info.code, info.message);
   }
@@ -75,13 +78,24 @@ function request({ port, path, token, body = '', binary, method = 'GET', agent, 
       });
     });
     req.on('error', reject);
-    const timer = setTimeout(() => req.destroy(failure()), token ? 120000 : 1500);
+    const timer = setTimeout(() => req.destroy(Object.assign(failure(), { late: true })), token ? 120000 : healthTimeout);
     req.once('close', () => clearTimeout(timer));
     req.end(body);
   });
 }
 
+// Asking for the state changes nothing, so a late answer may be asked for once
+// more. A request that makes or changes a document is never sent twice.
 async function verify(state, send, agent) {
+  try {
+    await checkHealth(state, send, agent);
+  } catch (error) {
+    if (!error.late) throw error;
+    await checkHealth(state, send, agent);
+  }
+}
+
+async function checkHealth(state, send, agent) {
   const challenge = randomBytes(32).toString('hex');
   const info = await send({ port: state.port, path: '/api/health', agent, challenge });
   if (info?.app !== APP_ID || info.version !== VERSION || info.instanceId !== state.instanceId ||
@@ -171,6 +185,20 @@ async function* batches({ cwd, file, stdin }) {
   }
 }
 
+export function repeated(where) {
+  const message = where + '에 같은 항목 이름이 두 번 있습니다. 하나만 남기십시오.';
+  return Object.assign(new DocError('usage', message), { info: { code: 'usage', message } });
+}
+
+/** Read and check the whole input before the first request. A server only sees one part at a time. */
+async function readParts(options) {
+  const parts = [];
+  for await (const text of batches(options)) parts.push(text);
+  const line = repeatedRow(parts.join(''));
+  if (line) throw repeated(line + '번째 줄');
+  return parts;
+}
+
 function validWording(value) {
   return ['checked', 'partly', 'unchecked'].includes(value?.state)
     && [null, 'off', 'skipped', 'time', 'engine', 'size', 'chat', 'judge', 'confirm'].includes(value.reason)
@@ -184,31 +212,40 @@ function conversionIssue(issue) {
   return { docxError: errorInfo(new InputError(issue.code, issue.message)) };
 }
 
+function logoField(logo) {
+  if (logo === undefined) return {};
+  if (typeof logo?.used !== 'boolean' || typeof logo.institution !== 'string'
+      || ![null, 'none', 'left-out', 'type', 'damaged', 'place', 'not-placed', 'denied'].includes(logo.reason)) throw failure();
+  const { used, institution, reason } = logo;
+  return { logo: { used, institution, reason } };
+}
+
 /** @param {object} options */
 export async function pushLines(options) {
+  const parts = await readParts(options);
   const server = await connect(options);
   let id = options.doc;
   if (id !== undefined && !validId(id)) throw failure('doc-mismatch');
   if (options.edit || options.confirm) {
     if (!id) throw failure('usage');
-    let body = '';
-    for await (const text of batches(options)) {
-      body += text;
-      if (Buffer.byteLength(body) > maxBody) throw failure('too-large');
-    }
+    const body = parts.join('');
+    if (Buffer.byteLength(body) > maxBody) throw failure('too-large');
     const action = options.confirm ? 'confirm' : 'edits';
     const reply = await server.post('/api/docs/' + id + '/' + action, body, id);
     if (!['edited', 'kept', 'rejected', 'findings', 'human', 'questions'].every(k => Array.isArray(reply[k])) ||
         typeof reply.final !== 'boolean' || !validWording(reply.wording)) throw failure();
-    return { id, ...reply };
+    return { id, ...reply, ...logoField(reply.logo) };
   }
 
+  const logo = options['no-logo'] ? false : options.logo;
+  const embedFonts = options['embed-fonts'];
   let accepted = 0;
   let result;
   const refused = [];
   async function deliver(text, final) {
     if (!id) {
-      const body = JSON.stringify({ host: true, given: options.given, allowOtherInstitution: options['allow-other-institution'] });
+      const body = JSON.stringify({ host: true, given: options.given, allowOtherInstitution: options['allow-other-institution'],
+        logo, embedFonts });
       if (Buffer.byteLength(body) > maxBody) throw failure('too-large');
       const created = await server.post('/api/docs', body);
       if (!validId(created.id)) throw failure('doc-mismatch');
@@ -216,15 +253,17 @@ export async function pushLines(options) {
     }
     let path = '/api/docs/' + id + '/lines?final=' + (final ? '1' : '0');
     if (options['allow-other-institution']) path += '&allowOtherInstitution=1';
+    if (logo !== undefined) path += '&logo=' + (logo ? '1' : '0');
+    if (embedFonts) path += '&embedFonts=1';
     const reply = await server.post(path, text, id);
     if (!Number.isSafeInteger(reply.accepted) || reply.accepted < 0 || typeof reply.final !== 'boolean' ||
         !validWording(reply.wording) || !['refused', 'findings', 'places', 'human', 'questions'].every(k => Array.isArray(reply[k]))) throw failure();
     accepted += reply.accepted;
     for (const issue of reply.refused) refused.push(issue);
     const { findings, places, human, questions, wording } = reply;
-    result = { findings, places, human, questions, wording, final: reply.final, ...conversionIssue(reply.docxError) };
+    result = { findings, places, human, questions, wording, final: reply.final, ...logoField(reply.logo), ...conversionIssue(reply.docxError) };
   }
-  for await (const text of batches(options)) {
+  for (const text of parts) {
     await deliver(text, false);
     if (refused.length) break;
   }
@@ -267,13 +306,15 @@ export async function downloadDocument(options) {
         const reasons = JSON.parse(Buffer.from(headers['x-uadm-reasons'], 'base64url').toString());
         const wording = JSON.parse(Buffer.from(headers['x-uadm-wording'], 'base64url').toString());
         if (!Array.isArray(reasons) || !validWording(wording)) throw failure();
+        const mark = headers['x-uadm-logo'];
+        const logo = logoField(mark && JSON.parse(Buffer.from(mark, 'base64url').toString()));
         if (!final && headers['x-uadm-docx'] === '0') {
           const encoded = headers['x-uadm-docx-error'];
           const issue = encoded && JSON.parse(Buffer.from(encoded, 'base64url').toString());
-          return { hwpx, docx: null, rev, final, reasons, wording, ...conversionIssue(issue) };
+          return { hwpx, docx: null, rev, final, reasons, wording, ...logo, ...conversionIssue(issue) };
         }
         const other = await download(server, id, 'docx');
-        if (other.rev === rev) return { hwpx, docx: other.bytes, rev, final, reasons, wording };
+        if (other.rev === rev) return { hwpx, docx: other.bytes, rev, final, reasons, wording, ...logo };
         if (retry) {
           retry = false;
           continue;

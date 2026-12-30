@@ -1,12 +1,16 @@
 // Adapted from UltraAISlide lib/server/doctor.mjs.
 import { randomBytes } from 'node:crypto';
 import { access, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { networkInterfaces, tmpdir } from 'node:os';
+import { connect } from 'node:tls';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseModel } from '../core/parse.mjs';
 import { makeDocument } from '../make.mjs';
-import { runtimeMessage, runtimeStatus } from '../setup/runtime.mjs';
+import { bundleError } from '../setup/bundle.mjs';
+import { privateOnly, sharedData, sharedNotice, sharedWarning } from '../setup/folder.mjs';
+import { locateBinary } from '../engines/locate.mjs';
+import { runtimeMessage, runtimeStatus, slowNotice } from '../setup/runtime.mjs';
 import { createEngine, resolveEngineName } from '../engines/index.mjs';
 import { apiKeys } from '../engines/common.mjs';
 import { listen } from './listen.mjs';
@@ -17,7 +21,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const required = [
   'SKILL.md', 'LICENSE', 'scripts/ultra-ai-doc-maker.mjs', 'ui/index.html', 'ui/app.mjs',
   'ui/fonts/PretendardVariable.woff2', 'ui/styles.css', 'ui/logo.svg', 'references/style.md',
-  'runtime/package.json', 'runtime/package-lock.json', 'data/institutions.json', 'data/rules.json',
+  'runtime/package.json', 'runtime/package-lock.json', 'runtime/bundle.json', 'data/institutions.json', 'data/rules.json',
   'data/style.json', 'data/forms.ndjson',
 ];
 
@@ -64,6 +68,11 @@ async function checkEngine(options, add) {
         ? '를 전달합니다. 사용료가 부과될 수 있습니다.' : '를 전달하지 않습니다.'));
     }
   }
+  // Starting a real CLI can contact its provider, even for authentication.
+  if (!options.createEngine && (name === 'claude' || name === 'codex')) {
+    if (!await locateBinary(name, options)) return add(name, '작성 엔진을 찾을 수 없습니다.', 'engine-missing');
+    return add(name, '작성 엔진의 실행 파일이 있습니다. 로그인과 응답은 확인하지 않았습니다.');
+  }
   const engine = (options.createEngine ?? createEngine)(name, options);
   try {
     await engine.start();
@@ -88,7 +97,78 @@ async function checkPair(options) {
   return (await makeDocument({ model, rules: options.rules })).docx;
 }
 
-/** @param {{env:NodeJS.ProcessEnv,engine?:string,deep?:boolean,skillRoot?:string,
+function temporary(dir, env) {
+  const roots = [env.TMPDIR, env.TEMP, env.TMP, tmpdir()];
+  if (process.platform !== 'win32') roots.push('/tmp', '/private/tmp', '/var/tmp', '/private/var/tmp');
+  // openStore returns a real path, while macOS reports TMPDIR under /var.
+  if (process.platform === 'darwin') {
+    for (const root of roots.slice()) if (root?.startsWith('/var/')) roots.push('/private' + root);
+  }
+  return roots.some(root => {
+    if (!root || !isAbsolute(root)) return false;
+    const part = relative(root, dir);
+    return !isAbsolute(part) && part !== '..' && !part.startsWith('..' + sep);
+  });
+}
+
+function passiveNetwork(env, interfaces) {
+  if (env.CODEX_SANDBOX_NETWORK_DISABLED === '1') return 'no';
+  try {
+    return Object.values(interfaces()).flat().every(item => item.internal) ? 'no' : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+function testNetwork(open) {
+  return new Promise(resolve => {
+    let socket;
+    let settled = false;
+    const timeout = setTimeout(() => finish('no'), 4000);
+    function finish(answer) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      socket?.destroy();
+      resolve(answer);
+    }
+    try {
+      const host = 'registry.npmjs.org';
+      socket = open({ host, port: 443, servername: host, rejectUnauthorized: true, autoSelectFamily: false });
+      socket.once('secureConnect', () => finish(socket.authorized ? 'yes' : 'no'));
+      socket.once('error', () => finish('no'));
+      socket.once('close', () => finish('no'));
+    } catch {
+      finish('no');
+    }
+  });
+}
+
+// No documented cloud-only marker is available. A sandbox alone says
+// nothing about which computer runs it.
+export async function doctorPlace({ env, platform = process.platform, interfaces = networkInterfaces,
+  network = false, tlsConnect = connect }, dir, listening) {
+  const computer = platform === 'darwin' || platform === 'win32';
+  const runs = computer ? 'computer' : 'unknown';
+  const basis = computer ? 'platform' : 'unknown';
+  const dataLasts = dir && temporary(dir, env) ? 'no' : dir && computer ? 'yes' : 'unknown';
+  const page = !listening || runs === 'cloud' ? 'no' : computer ? 'yes' : 'unknown';
+  return { runs, basis, dataLasts, page,
+    network: network === true ? await testNetwork(tlsConnect) : passiveNetwork(env, interfaces) };
+}
+
+export function placeText(place) {
+  const where = { computer: '이 컴퓨터', cloud: '클라우드', unknown: '알 수 없음' };
+  const answer = { yes: '예', no: '아니요', unknown: '알 수 없음' };
+  return ['실행 위치 ' + where[place.runs], '자료 유지 ' + answer[place.dataLasts],
+    '로컬 화면 ' + answer[place.page], '외부 연결 ' + answer[place.network]].join(' / ');
+}
+
+function folderMessage(error) {
+  return [privateOnly, sharedWarning].includes(error.message) ? error.message : '저장할 폴더와 권한을 확인하십시오.';
+}
+
+/** @param {{env:NodeJS.ProcessEnv,engine?:string,deep?:boolean,network?:boolean,skillRoot?:string,
  * createServer?:Function,loopbackRequest?:Function,createEngine?:Function,rules?:object[]}} options */
 export async function runDoctor(options) {
   const checks = [];
@@ -107,33 +187,39 @@ export async function runDoctor(options) {
   }
   if (missing.length) add('files', '설치 파일을 확인하십시오. ' + missing.join(', '), 'internal');
   else add('files', '실행 파일과 자료가 있습니다.');
-  const status = runtimeStatus(options.env);
-  if (!status.ready) add('runtime', runtimeMessage(status.missing, status.dir), 'not-set-up');
-  else {
-    try {
-      if (await checkPair(options)) add('runtime', 'HWPX와 DOCX의 내용이 같습니다.');
-      else add('runtime', errorInfo('not-equal').message, 'not-equal');
-    } catch (error) {
-      add('runtime', '문서를 시험 제작하지 못했습니다.', errorInfo(error).code);
-    }
+  try {
+    const status = runtimeStatus(options.env);
+    const slow = slowNotice(status);
+    if (slow) add('runtime', slow.message, slow.code);
+    else if (!status.ready) add('runtime', runtimeMessage(status.missing, status.dir, { paths: false }), 'not-set-up');
+    else if (await checkPair(options)) add('runtime', 'HWPX와 DOCX의 내용이 같습니다.');
+    else add('runtime', errorInfo('not-equal').message, 'not-equal');
+  } catch (error) {
+    const { code } = errorInfo(error);
+    const message = code === 'denied' ? folderMessage(error) : '문서를 시험 제작하지 못했습니다.';
+    add('runtime', error.message === bundleError ? bundleError : message, code);
   }
   await checkEngine(options, add);
+  let listening = false;
+  let dir;
   try {
     const { server } = await listen({
       port: 4220, handler: (_req, res) => res.end(),
       createServer: options.createServer, loopbackRequest: options.loopbackRequest,
     });
     await new Promise(resolve => server.close(resolve));
+    listening = true;
     add('listen', '로컬 서버를 열 수 있습니다.');
   } catch (error) {
     const info = errorInfo(error);
     add('listen', info.message, info.code);
   }
   try {
-    await openStore({ env: options.env });
-    add('data', '개인 폴더에 저장할 수 있습니다.');
+    dir = (await openStore({ env: options.env })).dir;
+    add('data', sharedData(dir, options.env) ? sharedNotice : '개인 폴더에 저장할 수 있습니다.');
   } catch (error) {
-    add('data', '저장할 폴더와 권한을 확인하십시오.', errorInfo(error).code);
+    add('data', folderMessage(error), errorInfo(error).code);
   }
-  return { ok: checks.every(check => check.status === 'ok'), checks };
+  const place = await doctorPlace(options, dir, listening);
+  return { ok: checks.every(check => check.status === 'ok'), checks, place };
 }

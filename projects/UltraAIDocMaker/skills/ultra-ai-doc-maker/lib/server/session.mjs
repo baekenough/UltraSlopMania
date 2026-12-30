@@ -3,7 +3,7 @@ import { LIMITS } from '../core/constants.mjs';
 import { DocError } from '../core/types.mjs';
 import { createModelBuilder } from '../core/parse.mjs';
 import {
-  buildVersion, checksOf, confirmationNeeded, documentRules, docxIssue, editVersion, editsOf, InputError, inspectEdits,
+  buildVersion, checksOf, confirmationNeeded, conversionErrorInfo, documentRules, docxIssue, editVersion, editsOf, InputError, inspectEdits,
   judgeVerdicts, makePreview, prepareEdits, refusedError, reviewsClosed, wordingFor,
 } from '../make.mjs';
 import { applyContact } from './contact.mjs';
@@ -94,7 +94,7 @@ export function parseDocumentLines(text, rules) {
 function doneData(id, { rev, result }) {
   const base = '/api/docs/' + id + '/';
   return {
-    rev, final: result.final, reasons: result.reasons, ...docxIssue(result),
+    rev, final: result.final, reasons: result.reasons, logo: result.logo, ...docxIssue(result),
     urls: {
       hwpx: base + 'document.hwpx',
       docx: result.docx ? base + 'document.docx' : null,
@@ -104,9 +104,9 @@ function doneData(id, { rev, result }) {
 }
 
 function pushResult(reply, result) {
-  const { findings = [], places = [], human = [], questions = [], final = false } = result ?? {};
+  const { findings = [], places = [], human = [], questions = [], final = false, logo } = result ?? {};
   const wording = result?.wording ?? wordingFor({ places: 0, portions: [] }, findings);
-  return { ...reply, findings, places, human, questions, final, wording, ...docxIssue(result) };
+  return { ...reply, findings, places, human, questions, final, wording, ...(logo && { logo }), ...docxIssue(result) };
 }
 
 // A correction must leave the existing pair available if conversion fails.
@@ -196,13 +196,13 @@ function editorReply(text, input) {
 }
 
 /** @param {{engine?:object,emit?:Function,store?:object,clock?:Clock,edit?:boolean,
- * rules?:object[],env?:NodeJS.ProcessEnv,input?:object,allowOtherInstitution?:boolean,
+ * rules?:object[],env?:NodeJS.ProcessEnv,input?:object,allowOtherInstitution?:boolean,logo?:boolean,embedFonts?:boolean,
  * onSaveError?:Function,onIsolationFailure?:Function}} options */
 export function createSession(options = {}) {
-  const { engine = null, emit = () => {}, store, clock = systemClock, input = {} } = options;
+  const { engine = null, emit = () => {}, store, clock = systemClock, env = process.env, input = {} } = options;
   const id = randomBytes(16).toString('hex');
   const fromChat = engine === null;
-  const context = { rules: options.rules, env: options.env, given: fromChat ? input.given : input.request };
+  const context = { rules: options.rules, env, given: fromChat ? input.given : input.request };
   let header = {
     id, type: input.type ?? null, title: input.title ?? '',
     institution: input.institution ?? '', form: input.form ?? null,
@@ -215,6 +215,9 @@ export function createSession(options = {}) {
   let saved = null;
   let answers = [];
   let confirmed = false;
+  // Kept apart from input, because the engine receives input.
+  let withLogo = options.logo !== false;
+  let withFonts = options.embedFonts === true;
   let preview = null;
   let edited = false;
   let pendingReview = null;
@@ -257,7 +260,7 @@ export function createSession(options = {}) {
     settle(saved ? 'done' : error ? 'error' : 'cancelled');
     old?.abort(cancelled());
     preview = saved ? { rev: saved.rev, ...saved.result } : null;
-    if (error) emit('doc.error', errorInfo(error));
+    if (error) emit('doc.error', conversionErrorInfo(error) ?? errorInfo(error));
     else emit('doc.cancelled', { code: 'not-ready', message });
   }
 
@@ -289,7 +292,10 @@ export function createSession(options = {}) {
   }
 
   function buildInput(model) {
-    return { ...context, model, answers: current.answers, allowOtherInstitution: confirmationFor(model) };
+    return {
+      ...context, model, answers: current.answers, allowOtherInstitution: confirmationFor(model),
+      logo: current.logo ?? withLogo, embedFonts: current.embedFonts ?? withFonts,
+    };
   }
 
   function live(ticket) {
@@ -519,6 +525,8 @@ export function createSession(options = {}) {
     if (!live(ticket)) throw cancelled();
     publishChanges(version.model);
     confirmed = confirmationFor(version.model);
+    withLogo = current.logo ?? withLogo;
+    withFonts = current.embedFonts ?? withFonts;
     answers = current.answers;
     saved = version;
     pendingReview = null;
@@ -549,10 +557,14 @@ export function createSession(options = {}) {
     return commit(version, ticket, !fromChat && !saved);
   }
 
-  async function push(lines, final = false, writer = 'chat', allowOtherInstitution = false) {
+  async function push(lines, final = false, writer = 'chat', allowOtherInstitution = false, noLogo, embedFonts) {
     if ((!fromChat && !saved) || !['done', 'writing'].includes(status)) throw fail('not-ready');
+    const logo = noLogo === undefined ? undefined : !noLogo;
     if (status === 'done') {
-      if (lines === '') {
+      // Commit an explicit choice even if no matching picture exists yet.
+      const change = (logo !== undefined && logo !== withLogo)
+        || (embedFonts !== undefined && embedFonts !== withFonts);
+      if (lines === '' && !change) {
         return pushResult({ accepted: 0, refused: [] }, saved.result);
       }
       begin('input');
@@ -560,6 +572,8 @@ export function createSession(options = {}) {
     if (phase !== 'input' || (current.writer && current.writer !== writer)) throw fail('busy');
     current.writer = writer;
     if (allowOtherInstitution === true) current.confirmed = true;
+    if (logo !== undefined) current.logo = logo;
+    if (embedFonts !== undefined) current.embedFonts = embedFonts;
     const target = current;
     try {
       const reply = accept(lines);
@@ -617,8 +631,8 @@ export function createSession(options = {}) {
       if (!live(ticket)) throw cancelled();
       requirePair(next);
       emit('edit.done', editsOf(next));
-      const { findings, human, questions, final } = await commit(next, ticket, true);
-      return { ...editsOf(next), findings, human, questions, final };
+      const { findings, human, questions, final, logo } = await commit(next, ticket, true);
+      return { ...editsOf(next), findings, human, questions, final, logo };
     } catch (error) {
       if (live(ticket)) rollback(error);
       throw error;

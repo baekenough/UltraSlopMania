@@ -32,12 +32,12 @@ test('A12: all four outputs reproduce byte for byte from public source metadata'
   assert.doesNotMatch(serializeResearch(input), /"text_head"|"path"|\/Users\/|\/private\/tmp\//);
 });
 
-test('7.1: only the 1,054 usable forms of 340 institutions and four shared groups', () => {
+test('7.1: only the 1,054 usable forms of 339 institutions and four shared groups', () => {
   assert.equal(input.forms.length, 1199);
   assert.equal(input.forms.filter(row => row.usable === 'no').length, 145);
   assert.equal(forms.length, 1054);
   assert.deepEqual(forms.map(f => f.id), usable.map(f => f.id).sort());
-  assert.equal(new Set(forms.filter(f => f.kind !== 'shared').map(f => f.institution)).size, 340);
+  assert.equal(new Set(forms.filter(f => f.kind !== 'shared').map(f => f.institution)).size, 339);
   assert.equal(new Set(forms.filter(f => f.kind === 'shared').map(f => f.institution)).size, 4);
   for (const key of ['id', 'url', 'sha256']) {
     assert.equal(new Set(forms.map(row => row[key])).size, forms.length, key);
@@ -171,7 +171,7 @@ test('7.1: a public corporation cannot be made shippable by changing a flag', ()
 });
 
 test('9: institution names and stable local ids are unique, with complete rule sets', () => {
-  assert.equal(registry.length, 342);
+  assert.equal(registry.length, 341);
   assert.equal(new Set(registry.map(row => row.id)).size, registry.length);
   assert.equal(new Set(registry.map(row => row.name.replace(/\s/g, ''))).size, registry.length);
   const byName = new Map(registry.map(row => [row.name, row]));
@@ -193,6 +193,22 @@ test('9: institution names and stable local ids are unique, with complete rule s
   const expanded = [{ institution: '가온시', kind: 'local' }, ...base];
   const id = list => institutions(list, rules).find(row => row.name === '해든군').id;
   assert.equal(id(base), id(expanded));
+});
+
+test('9: no institution repeats a word, and the road form belongs to Seoul itself', () => {
+  for (const { name } of registry) {
+    const words = name.split(' ');
+    assert.ok(words.every(Boolean), name);
+    assert.equal(new Set(words).size, words.length, name);
+  }
+  const road = forms.find(form => form.id === 'F0124');
+  assert.deepEqual([road.institution, road.kind], ['서울특별시', 'local']);
+});
+
+test('9: the commission of F0499 is named as in its regulation', () => {
+  const form = forms.find(row => row.id === 'F0499');
+  assert.ok(form.basis.startsWith(form.institution + ' '));
+  assert.ok(registry.some(row => row.name === form.institution));
 });
 
 test('9: public bodies, education offices and missing draft forms have specific instructions', () => {

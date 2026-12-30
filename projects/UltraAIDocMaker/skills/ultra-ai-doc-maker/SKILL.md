@@ -11,7 +11,7 @@ description: >-
   file or to convert HWPX to DOCX. It makes drafts for approval. It does not sign, seal, number or send
   documents, does not judge legal validity, and is not for slides, contracts or legal advice.
 license: MIT
-compatibility: Needs Node.js 20 or newer, a shell, and once about 140 MB of npm packages. The live page also needs a local session on the user's own computer.
+compatibility: Needs Node.js 20 or newer and a shell. Installed as a folder, it downloads about 140 MB of npm packages after consent. The live page needs a session on the user's own computer.
 metadata:
   version: "0.1.0"
 ---
@@ -36,7 +36,7 @@ Rules that always apply:
 node "<skill>/scripts/ultra-ai-doc-maker.mjs" <command> [options] --json
 ```
 
-- **Folder**: create a new folder for every document, where the user can find it. Use only letters, digits and hyphens in its name. This is `<folder>` below. Use absolute paths, and quote them.
+- **Folder**: create a new folder for every document, on the user's computer where the user can find it, in the cloud where the app keeps files for the user. Use only letters, digits and hyphens in its name. This is `<folder>` below. Use absolute paths, and quote them.
 - **User text**: never put the user's words into a shell command. Write them to a file with your file tool and pass the file.
 - **Output**: with `--json`, the result is on stdout. Messages for people are on stderr. `<...>` is a placeholder.
 
@@ -48,14 +48,27 @@ node "<skill>/scripts/ultra-ai-doc-maker.mjs" <command> [options] --json
 
 Go on if the user has already sent a request without such material. If the request itself contains personal numbers or material marked 비공개 or 대외비, stop and ask the user to remove it.
 
-Then check the packages:
+Then check the packages and the place where you run:
 
 ```sh
 node -p "process.version"
 node "<skill>/scripts/ultra-ai-doc-maker.mjs" setup --json
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" doctor --json
 ```
 
 If Node is missing or older than 20, tell the user and stop. `setup` with code 0 means ready. With code 3 and `consent-needed` it has installed nothing: tell the user which `packages` it would install from the npm registry, how large they are and into which `dir`, and ask. Only after a yes run `setup --yes --json`. If the user declines, stop: without them no file can be made.
+
+**Where am I?** `place.runs` of `doctor` is `computer`, `cloud` or `unknown`. What the app itself tells you counts too. **If you are not sure, or `place` is missing, act as in the cloud.**
+
+| Place | Packages | Live page | Mark of the institution | Delivery |
+|---|---|---|---|---|
+| Claude Desktop, 코드 탭 on this computer | `setup`, once | yes | stays registered | full paths |
+| ChatGPT 앱, Codex or Work on this computer | `setup`, once, with approval | with approval | stays registered, with approval | full paths |
+| Claude Desktop, 채팅 and Cowork | part of the uploaded ZIP | no | for this conversation, in Cowork also in a connected folder | the files themselves |
+| ChatGPT 앱, Work or Codex in the cloud, and every other or unknown place | part of the uploaded ZIP; else `setup`, perhaps in every conversation | no | for this conversation | the files themselves |
+
+- **Approvals** (ChatGPT 앱 on this computer): say once, before the first command that needs one, which approvals will come and what for, and name only those that this task needs: 네트워크 (패키지나 로고를 받을 때), 작업 폴더 밖에 쓰기 (`~/UltraAIDocMaker`), 로컬 포트 (미리보기 화면). The user decides on each one. After a no, go on without that part if possible.
+- A failed check `listen` only means that there is no live page. It is no reason to stop.
 
 ## 2. Institution, type and form
 
@@ -84,8 +97,8 @@ For special institutions and cases, read the matching part of [references/rules.
    {"t":"question","id":"to","label":"수신자","ask":"어느 기관의 누구에게 보냅니까?"}
    ```
 
-   The same holds for 발신 명의: never derive it from the name of the institution. Leave out address, telephone and 공개구분 of a letter if the user did not give them; the program asks for them itself.
-4. **Check before you build: every sentence, and every request, deadline and condition in it, has its source in `request.txt`.** You are the only one who can see this; the program does not notice an added 회신 기한 or 제출 요청. Delete what has no source, or make it a question if the document cannot do without it. Never write a likely value, not even marked as an example.
+   The same holds for 발신 명의, `"sender":"[[q:sender]]"` in `foot`: never derive it from the name of the institution. Leave out address, telephone and 공개구분 of a letter if the user did not give them; the program asks for them itself. Receivers that the user names as a group, such as 25개 자치구, stay as they are. Propose a list of the single receivers only at the hand-over.
+4. **Check before you build: every sentence, and every request, deadline and condition in it, has its source in `request.txt`.** You are the only one who can see this; the program does not notice an added 회신 기한 or 제출 요청. Delete what has no source, or make it a question if the document cannot do without it. Never write a likely value, not even marked as an example. **The one exception: the user asks for examples (예시로 넣어 줘).** Then write values that cannot be real, `000-0000-0000`, `office@example.org`, `www.example.org`, `예시로 1`, `00000`, only in the fields that the user named. Ask for the rest. Name every example at the hand-over.
 
 A wish for the tone, such as 멋있게, 정성 들인 느낌 or 최선을 다하는 군으로 보이게, is not carried over into the document. Care shows in complete, well-ordered facts, not in ornament. Only an exact sentence that the user dictates stays, word for word. Tell the user at the end what you left out.
 
@@ -113,7 +126,7 @@ node "<skill>/scripts/ultra-ai-doc-maker.mjs" build "<folder>/model.ndjson" --gi
 |---|---|
 | `error`, `refused` | No file was made. Correct the refused lines by `references/model.md` |
 | `findings`, group `rule` | An official rule with its `source`. Correct it if that needs no new fact. `severity` `error` keeps the document a draft; `info` may not apply to this institution |
-| `findings`, group `help` | `dictated-missing`: a sentence that the user wants 그대로 is not in the document; put it in, word for word. `unsupported-fact`: this number, date or name is not in `request.txt`; remove it unless the user said it. `institution-kind`: ask for the kind together with the `questions`. `font-missing` concerns only this computer |
+| `findings`, group `help` | `dictated-missing`: a sentence that the user wants 그대로 is not in the document; put it in, word for word. `unsupported-fact`: this number, date or name is not in `request.txt`; remove it unless the user said it. If it comes from an answer, the answer is missing in `request.txt`: add it. An example that the user asked for may stay. `institution-kind`: ask for the kind together with the `questions`. Keep the other warnings for section 7 |
 | `findings` `R094` or `privacy-…` | Personal data: ask whether it is needed |
 | `findings`, group `style`, `places`, `wording` | Leave them for section 5 |
 | `questions` | Everything to ask, see below. The same items also stand in `reasons` and `findings`: use only `questions` |
@@ -121,7 +134,7 @@ node "<skill>/scripts/ultra-ai-doc-maker.mjs" build "<folder>/model.ndjson" --gi
 
 If the same error comes back after three attempts, stop, and tell the user what remains.
 
-**If `questions` is not empty or the kind is missing**, give the user the draft and ask for **all of it together, once**, in plain words, without the ids. **Never answer one yourself**, also not from a similar document or from general knowledge. Add the answers to `request.txt`, put each one into `model.ndjson` before the `end` line, and build the draft again:
+**If `questions` is not empty or the kind is missing**, give the user the draft and ask for **all of it together, once**, in plain words, without the ids. Say which places are only blank in the draft: contact items and 공개구분 have no 〔확인 필요〕 there. **Never answer one yourself**, also not from a similar document or from general knowledge. **Add every answer to `request.txt`, in the user's words**: `--given` knows only this file, and reports a confirmed date as `unsupported-fact` otherwise. Then put each one into `model.ndjson` before the `end` line, and build the draft again:
 
 ```json
 {"t":"answer","id":"to","value":"해든군수(문화관광과장)"}
@@ -233,15 +246,17 @@ If the user later changes the content, first copy the texts of `edited` into `mo
 
 Hand over only files that the last command returned as `hwpx` and `docx`: after sections 5 and 6 those in `<folder>/<name>`, for a draft with open questions those in `<folder>/draft`. Never hand over pairs. Check that both files exist. Then tell the user in Korean, in this order, and leave out what is empty:
 
-1. **The full paths of both files**, and 완성본 or 초안. If older drafts are still there, say that only this folder is current. For a draft also `reasons`, but the open questions only once, from `questions`.
+1. **Both files**, and 완성본 or 초안. On the user's computer give the full paths. In the cloud put the files themselves into the conversation: a path there is of no use to the user. For 시행문 and 내부결재 one line on the mark, from `logo`: 기관 로고를 넣었습니다, or that it is left out. If older drafts are still there, say that only this folder is current. For a draft also `reasons`, but the open questions only once, from `questions`.
 2. **사람이 채울 곳**: exactly the labels in `human`, all of them and no others.
-3. **요청에서 뺀 내용**: which wish of the user is not in the document, and why, for example 다짐이나 칭찬은 공문서에 쓰지 않습니다.
-4. **고친 문장**: every entry of `edited`, before and after, removed sentences too.
-5. **반영하지 않은 수정**: every entry of `rejected` with its reason. For `lost`, say 내용이 빠질 수 있어 원문을 유지했습니다.
-6. **남은 지적**: remaining findings of the groups `style` and `rule`, the latter with name and place of the `source`. Of the group `help`, only those that need something from the user.
-7. If `wording.state` is not `checked`: one sentence that the wording was not checked, or only partly.
-8. For a form: its name, legal basis and date, and that the user should check for a newer version.
-9. **제안**: a point that would make the document clearer or that is missing goes here as a question, at most two. Do not put it into the document yourself.
+3. **예시와 정한 값**: every example value, and every number of copies that you set to 1부.
+4. **요청에서 뺀 내용**: which wish of the user is not in the document, and why, for example 다짐이나 칭찬은 공문서에 쓰지 않습니다.
+5. **고친 문장**: every entry of `edited`, before and after, removed sentences too.
+6. **반영하지 않은 수정**: every entry of `rejected` with its reason. For `lost`, say 내용이 빠질 수 있어 원문을 유지했습니다.
+7. **남은 지적**: remaining findings of the groups `style` and `rule`, the latter with name and place of the `source`.
+8. **주의할 점**: **every warning of the result, in plain words. Never pass over one because the document looks finished.** The note `font-note` too, in one sentence with the names: 문서는 굴림체, 한컴돋움 글꼴을 쓰며, 문서를 여는 컴퓨터에 없으면 비슷한 글꼴로 보입니다. Never say that a font is or is not installed, and never that a file contains it unless it was built with `--embed-fonts`. Also a changed table position in the DOCX, a fact that the program did not find in the request, and a mark that was left out as `damaged` (register it again), `denied` (it could not be read because of the rights of its folder or file) or `not-placed`.
+9. If `wording.state` is not `checked`: one sentence that the wording was not checked, or only partly.
+10. For a form: its name, legal basis and date, and that the user should check for a newer version.
+11. **제안**: a point that would make the document clearer or that is missing goes here as a question, at most two. Do not put it into the document yourself.
 
 End with this sentence: 결재, 등록번호, 관인, 발송은 소속 기관의 문서시스템에서 처리해 주십시오.
 
@@ -253,6 +268,13 @@ Say only what you have checked. Never promise that the text is free of ornament,
 - **Check a file**: `check "<file.hwpx or file.docx>" --institution "<name>" --type letter --json`. It changes nothing. Report the findings with their source.
 - **Convert**: `convert "<file.hwpx>" --out "<new file.docx>" --json`. With code 5 there is no file: say which text could not be carried over.
 - **Exchange files** (전자문서 유통): `exchange read "<file>" --out "<folder>" --json`. `valid` says whether the file follows the standard, nothing about its sender.
+- **Mark of the institution** (기관 로고), only for 시행문 and 내부결재. Offer it if the user speaks of a mark, or once in the conversation after a finished letter. Where the mark stays registered (section 1): 기관 로고 파일을 등록하면 다음 시행문부터 자동으로 들어갑니다. Elsewhere: 기관 로고 파일을 주시면 이 대화에서 만드는 시행문에 넣습니다. 다음 대화에서는 파일을 다시 주셔야 합니다. `--no-logo` leaves it out of one document: give it to every `build` of this document. To register one:
+  1. Never search the web for a mark, and never fetch one because a document lacks it. The user gives a PNG or JPEG file. Only if the user explicitly asks you to get the mark of one institution, run `logo find --institution "<name>" --json`. If it says `fetchable`, tell the user what will be fetched from where and run `logo fetch --institution "<name>" --out "<folder>/logo.png" --json`; the picture is the `file` in the answer. If there is only a `page`, or fetching is `blocked` or `offline`, as is usual in the cloud, give the address and ask for the file; without a page just ask for the file. Do not open the page, unpack, convert or crop, and do not ask for other network settings.
+  2. Look at the picture if your tool can. Refuse a seal or signature, also one that the user calls a mark: the program cannot see the difference.
+  3. If the user has the file from a web page, run `logo find` too; it uses no network. If its `page` is the one that the user used, treat the mark like a fetched one; otherwise register it without `--source`. **Before the two questions**, for a fetched mark name the page, the terms (if they are `unknown`, say so and advise to ask the 담당 부서) and the date `checked`, and say that the institution may have changed its mark since.
+  4. Ask both: 이 로고를 이 기관의 문서에 쓸 권한이 있습니까? 이 그림이 관인, 직인, 계인이나 서명이 아닌 것이 맞습니까? **Only after a clear yes to both** run `logo register "<file>" --institution "<name>" --agree --json`, for a fetched mark with `--source "<page>"`.
+  5. In Cowork, marks can stay in a folder that the user has connected and names for this. Say first: 이 폴더를 열 수 있는 사람은 누구나 로고와 문서를 읽고 바꿀 수 있습니다. 누가 로고를 바꾸면 바뀐 로고가 이후 문서에 들어갑니다. 그래도 이 폴더를 쓰시겠습니까? Only after a clear yes put `UADM_DATA_DIR="<that folder>/UltraAIDocMaker" UADM_DATA_SHARED=1` before `node` in every command. The folder holds only marks and finished documents. The user's own forms and their confirmed places are not kept there: in the next conversation the user gives the form again.
+- **Fonts in the file**: only on request, `convert` or every `build` of the document with `--embed-fonts`. The DOCX then holds free replacement fonts. Say that they differ from the fonts of the guide and that the HWPX never holds fonts.
 - The notice of section 1 holds for files too, because you read their content.
 
 If a command fails, read `error.code` and `error.message` first. All commands, options and exit codes are in [references/commands.md](references/commands.md). Do not repeat a refused command in another form, and do not change the user's settings to get around it.

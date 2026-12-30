@@ -2,6 +2,8 @@ import { DocError } from '../core/types.mjs';
 import { markdownToHwpx } from '../adapters/kordoc.mjs';
 import { writeXml } from '../adapters/xml.mjs';
 import { readZip } from '../adapters/zip.mjs';
+import { applyGuideFonts, declareSubstitutes } from './fonts.mjs';
+import { placeLogo } from './logo.mjs';
 import { packHwpx, xmlPart } from './package.mjs';
 
 /** @typedef {import('../core/types.mjs').DocModel} DocModel */
@@ -537,7 +539,7 @@ function properties(document, model, expand) {
 }
 
 /** @param {DocModel} model @returns {Promise<{bytes:Uint8Array,warnings:string[]}>} */
-export async function composeHwpx(model) {
+export async function composeHwpx(model, { logo = null } = {}) {
   if (!Object.hasOwn(presets, model.type)) throw new DocError('model-invalid', '자유 문서 종류를 확인하십시오.');
   const expand = questions(model);
   const values = literals(expand);
@@ -553,13 +555,33 @@ export async function composeHwpx(model) {
   const header = xmlPart(entries, 'Contents/header.xml');
   const masthead = gongmun.press ? [expand(model.institution.name), '보도자료'].filter(Boolean).join(' ') : '';
   formatLayout(header, section, model, gongmun, items, masthead);
-  entries.set('Contents/header.xml', encoder.encode(writeXml(header)));
-  entries.set('Contents/section0.xml', encoder.encode(writeXml(section)));
+  const { rules, missed, titleLines } = applyGuideFonts({ header, section, model, expand, variants });
+  if (missed.length) warnings.push('기준의 글꼴을 적용하지 못한 제목이나 주석이 있습니다. ' + missed.join(', '));
+  // The generator describes the size that it chose for a title, not the one of the rule.
+  const crowded = warnings.findIndex(message => message.startsWith('제목이 길어 한 줄에 담지 못했습니다'));
+  if (crowded >= 0) warnings.splice(crowded, 1);
+  if (titleLines > 2) warnings.push('제목이 세 줄 이상입니다. 제목을 줄이십시오.');
+  else if (crowded >= 0 && !rules.length) warnings.push('제목이 한 줄에 들어가지 않습니다. 제목을 줄이십시오.');
+  declareSubstitutes(header);
   const hpf = xmlPart(entries, 'Contents/content.hpf');
   properties(hpf, model, expand);
+  let placed = false;
+  if (logo && gongmun.docHead) {
+    try {
+      placeLogo({ entries, section, manifest: hpf, institution: expand(model.institution.name), logo,
+        paragraph: variants(header, 'paraPr') });
+      placed = true;
+    } catch (error) {
+      // A changed letterhead costs the mark, never the document.
+      if (!(error instanceof DocError)) throw error;
+      warnings.push(error.message);
+    }
+  }
+  entries.set('Contents/header.xml', encoder.encode(writeXml(header)));
+  entries.set('Contents/section0.xml', encoder.encode(writeXml(section)));
   entries.set('Contents/content.hpf', encoder.encode(writeXml(hpf)));
   const preview = 'Preview/PrvText.txt';
   const text = values.restore(new TextDecoder().decode(entries.get(preview)));
   entries.set(preview, encoder.encode(masthead ? masthead + '\n' + text : text));
-  return { bytes: packHwpx(entries), warnings };
+  return { bytes: packHwpx(entries), warnings, logo: placed };
 }

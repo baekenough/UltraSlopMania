@@ -9,6 +9,8 @@ const registry = 'https://registry.npmjs.org/';
 const packagePath = /^(?:node_modules\/(?:@[\w.-]+\/)?[\w-][\w.-]*\/)+$/;
 const probe = fileURLToPath(new URL('./probe.mjs', import.meta.url));
 const passed = new Map();
+// Loading the packages takes a second. A busy computer has needed more than ten.
+const probeLimit = 120_000;
 export const receipt = '.uadm-verified';
 export const stageMarker = '.uadm-stage';
 
@@ -113,14 +115,16 @@ function matchesReceipt(dir, key) {
   }
 }
 
+/** @returns {string[]|null} Packages that do not load, or null if time ran out. That says nothing about them. */
 function failures(dir, names) {
   const result = spawnSync(process.execPath, [probe], {
     env: { UADM_RUNTIME_DIR: dir, KORDOC_OFFLINE: '1' },
-    cwd: dir, timeout: 10000, killSignal: 'SIGKILL', windowsHide: true,
+    cwd: dir, timeout: probeLimit, killSignal: 'SIGKILL', windowsHide: true,
     stdio: ['ignore', 'ignore', 'ignore', 'pipe'], maxBuffer: 4096,
   });
+  if (result.error?.code === 'ETIMEDOUT') return null;
   // Only numeric identifiers from the separate pipe can reach the caller.
-  // The last start record identifies a package stalled during initialization.
+  // The last start record identifies a package that ended the process.
   const events = result.output?.[3]?.toString().trim().split('\n') ?? [];
   const complete = !result.error && result.status === 0 && events.at(-1) === 'done';
   const failed = names.filter((_, i) => events.includes('fail ' + i));
@@ -133,14 +137,22 @@ function failures(dir, names) {
   return failed;
 }
 
-/** A read-only check. Only a consented install writes a persistent receipt. */
+/**
+ * A read-only check. Only a consented install writes a persistent receipt.
+ * `slow` means that the check did not finish: neither ready nor missing.
+ */
 export function checkInstallation(dir, lock, versions, fresh = false) {
   if (!fresh && existsSync(join(dir, stageMarker))) {
     return { dir, ready: false, missing: Object.keys(versions) };
   }
   const { missing, key } = inventory(dir, lock);
   if (!missing.length && (fresh || (passed.get(dir) !== key && !matchesReceipt(dir, key)))) {
-    missing.push(...failures(dir, Object.keys(versions)));
+    const failed = failures(dir, Object.keys(versions));
+    if (!failed) {
+      passed.delete(dir);
+      return { dir, ready: false, missing: [], slow: true, key };
+    }
+    missing.push(...failed);
   }
   if (missing.length) passed.delete(dir);
   else {

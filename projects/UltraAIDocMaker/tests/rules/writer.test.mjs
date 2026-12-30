@@ -40,15 +40,15 @@ for (const type of ['letter', 'internal', 'announcement', 'report', 'plan', 'min
       const doc = document(type, count)
       const { bytes } = await composeHwpx(doc)
       const output = await readHwpxContent(bytes)
-      // Font availability is a property of the machine, tested separately.
-      const options = { rules, model: doc, availableFonts: output.layout.fonts }
+      const options = { rules, model: doc }
       const printed = JSON.stringify(output.content)
       for (const value of ['25만 원', '3만 5천 원', '2027. 4. 5.(월)~4. 9.(금)', '09:00~18:00',
         '14%', '000-0000-0000', '「가온시 시설 관리 조례」 제5조', '김가온']) {
         assert.ok(printed.includes(value), value)
       }
       assert.deepEqual(checkModel(doc, options).map(h => [h.rule, h.text]), [])
-      assert.deepEqual(checkContent(output, options).map(h => [h.rule, h.where, h.text]), [])
+      assert.deepEqual(checkContent(output, options).map(h => [h.rule, h.where, h.text]),
+        [['font-note', { field: 'layout.fonts' }, '']])
     })
   }
 }
@@ -72,9 +72,9 @@ test('A21 an unflagged correction round-trips through the writer without any fin
   assert.deepEqual(result.model, clean)
   const { bytes } = await composeHwpx(result.model)
   const output = await readHwpxContent(bytes)
-  const options = { rules, model: result.model, availableFonts: output.layout.fonts }
+  const options = { rules, model: result.model }
   assert.deepEqual(checkModel(result.model, options), [])
-  assert.deepEqual(checkContent(output, options), [])
+  assert.deepEqual(checkContent(output, options).map(h => h.rule), ['font-note'])
 })
 
 test('Read the actual header and receiver list with or without the original model', async () => {
@@ -86,7 +86,7 @@ test('Read the actual header and receiver list with or without the original mode
     .find(p => p.text?.includes(recipients[0]) && p.text.includes(recipients[1]))
   assert.ok(list)
   function inspect(model) {
-    return checkContent(output, { rules, model, type: 'letter', institution: doc.institution, availableFonts: output.layout.fonts })
+    return checkContent(output, { rules, model, type: 'letter', institution: doc.institution })
       .filter(h => ['R006', 'R024', 'R026', 'R028', 'R029', 'R033'].includes(h.rule)).map(h => h.rule)
   }
   for (const source of [doc, undefined]) {

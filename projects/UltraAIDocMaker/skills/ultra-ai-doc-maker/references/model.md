@@ -22,7 +22,7 @@ A document is a UTF-8 file with one JSON object per line (NDJSON). You write con
 | `para`, `note` | `id`, `text` | `note` gets the mark ※ |
 | `table` | `id`, `caption`, `head`, `rows`, `align` | every row has as many cells as `head`; `align` is `left`, `center` or `right` per column; `caption` and `align` may be left out |
 | `rows` | `id` of a table, `rows` | adds rows to a table that does not fit into one line |
-| `attach` | `title`, `count`, `unit` | for example `안전점검 계획`, `1`, `부` |
+| `attach` | `title`, `count`, `unit` | for example `안전점검 계획`, `1`, `부`; all three are required. If the user names no number, write `1`, `부` and say so at the hand-over |
 | `foot` | `sender`, `zip`, `address`, `site`, `phone`, `fax`, `email`, `cooperators` (list), `disclosure` | `disclosure` is `{"level":"public","reasons":[]}`; `partial` and `closed` need the numbers 1 to 8 of 정보공개법 제9조 제1항 |
 | `meta` | `summary`, `keywords` (list) | 문서요지 and 키워드; written into the file properties; required for 행정기관 and for forms |
 | `info` | `date`, `dept`, `contact` | cover, 공고일 or 배포 일시, 담당 부서, 담당자 |
@@ -60,8 +60,9 @@ Without a kind, the program looks the name up in its list of institutions. If it
 | `form` | 별지 서식 | only what the form has places for | as the form prescribes |
 
 - A field that a type does not print gives a finding. Leave it out.
-- A letter to several addressees: one entry each in `to`. The program prints 수신자 참조 and the list.
+- A letter to several addressees: one entry each in `to`. A group that the user names, `25개 자치구`, is one entry. The program prints 수신자 참조 and the list.
 - Leave out contact items that the user did not give, and `disclosure` too; the program asks for them, see section 4.
+- **The department in charge** has no field in a letter or an internal approval; `info` is not printed there, and `contact.dept` means the receiver. If the user wants it in the document, write an item, `담당 부서: 도서관정책과`. Otherwise say at the hand-over that it is not in the document.
 - `sender` is the 발신 명의. Ask for it; never derive it from the name of the institution.
 - `to`: the head of the institution, then the officer in charge in brackets, `해든군수(문화관광과장)`. A citizen: name, then postcode and address in brackets.
 - In a report or a plan, `heading` of level 1 divides the text and `item` carries the statements. The reader, for example 군수님께 올릴 보고서, stands nowhere in it: there is no `head`, and `info` names only who made it, `{"t":"info","dept":"평생교육과"}`. A document that needs 결재 is an `internal`.

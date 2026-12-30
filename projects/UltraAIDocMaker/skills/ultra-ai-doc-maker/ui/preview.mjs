@@ -1,3 +1,4 @@
+import { fontFiles, openFont, outlineText } from '../lib/fonts/outline.mjs';
 import { units } from './geometry.mjs';
 
 /** @typedef {import('./geometry.mjs').Pages} Pages */
@@ -49,9 +50,34 @@ export function pageImage(svg) {
     .replace(element, tag => /\sstyle\s*=/i.test(tag) ? presentation(tag) : tag);
 }
 
-/** @param {Pages} pages @param {number} index @param {typeof URL} urls */
-function createSheet(pages, index, urls, image) {
-  const svg = pageImage(pages.svg(index));
+const opened = new Map();
+
+/** @param {string} file @returns {Promise<import('../lib/fonts/outline.mjs').Outlines>} */
+function shippedFont(file) {
+  if (!opened.has(file)) {
+    const font = fetch('/lib/fonts/files/' + file).then(async response => {
+      if (!response.ok) throw new Error('font');
+      return openFont(new Uint8Array(await response.arrayBuffer()));
+    });
+    font.catch(() => opened.delete(file));
+    opened.set(file, font);
+  }
+  return opened.get(file);
+}
+
+// A font that does not load costs the common look, never the page.
+async function withFonts(svg, load) {
+  const files = [...fontFiles(svg)];
+  try {
+    const fonts = await Promise.all(files.map(load));
+    return outlineText(svg, new Map(files.map((file, i) => [file, fonts[i]])));
+  } catch {
+    return svg;
+  }
+}
+
+/** @param {string} svg @param {number} index @param {typeof URL} urls */
+function createSheet(svg, index, urls, image) {
   const url = urls.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   image.alt = (index + 1) + '쪽';
   image.src = url;
@@ -62,9 +88,9 @@ function createSheet(pages, index, urls, image) {
  * Only decoded frames may replace the visible frame. A new document also
  * invalidates pending work when its revision number coincides with the old one.
  * @param {{load:Function, renderer:Function, image:Function, urls:typeof URL,
- *   present:(frame:Frame|null)=>void, fail:Function}} deps
+ *   present:(frame:Frame|null)=>void, fail:Function, font?:Function}} deps
  */
-export function createPreview({ load, renderer, image, urls, present, fail }) {
+export function createPreview({ load, renderer, image, urls, present, fail, font = shippedFont }) {
   let pending = null;
   let current = null;
   let id = '';
@@ -104,7 +130,10 @@ export function createPreview({ load, renderer, image, urls, present, fail }) {
       candidate = { id: docId, rev, pages, sheets: [] };
       if (!pages.pages) throw new Error('empty');
       for (let i = 0; i < pages.pages; i++) {
-        const sheet = createSheet(pages, i, urls, image());
+        let svg = pageImage(pages.svg(i));
+        if (fontFiles(svg).size) svg = await withFonts(svg, font);
+        if (signal.aborted) return;
+        const sheet = createSheet(svg, i, urls, image());
         candidate.sheets.push(sheet);
         await sheet.image.decode();
         if (signal.aborted) return;

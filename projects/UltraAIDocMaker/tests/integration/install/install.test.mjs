@@ -8,6 +8,7 @@ import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
+import { compareOffline } from './offline-test.mjs';
 import { childEnv, exists, hash, isLink, makeTempRoot, projectRoot, runNode, tree } from './helpers.mjs';
 
 const SKILL = 'ultra-ai-doc-maker';
@@ -45,7 +46,7 @@ function install(home, args, { fault, from = clone, env } = {}) {
   const preload = fault ? ['--import', faultHook] : [];
   return runNode([...preload, path.join(from, 'install.mjs'), ...args], {
     cwd: root,
-    env: childEnv(home, { ...env, ...(fault && { FAULT: JSON.stringify(fault) }) }),
+    env: childEnv(home, { ...(args.includes('--zip') && { UADM_RUNTIME_DIR: process.env.UADM_RUNTIME_DIR }), ...env, ...(fault && { FAULT: JSON.stringify(fault) }) }),
   });
 }
 /** Runs the installer and expects a refusal that leaves the folder as it was. */
@@ -74,7 +75,7 @@ before(() => {
   clone = path.join(root, 'clone');
   source = path.join(clone, 'skills', SKILL);
   fs.mkdirSync(clone);
-  fs.copyFileSync(path.join(projectRoot, 'install.mjs'), path.join(clone, 'install.mjs'));
+  for (const file of ['install.mjs', 'zip-files.txt']) fs.copyFileSync(path.join(projectRoot, file), path.join(clone, file));
   fs.cpSync(path.join(projectRoot, 'skills', SKILL), source, {
     recursive: true,
     filter: (file) => path.basename(file) !== '.DS_Store',
@@ -533,6 +534,7 @@ describe('failures', { skip: windows }, () => {
     for (const name of [
       'scripts/ultra-ai-doc-maker.mjs', 'lib/core/constants.mjs', 'lib/forms/fill.mjs', 'lib/engines/mock.mjs',
       'ui/styles.css', 'ui/viewer.mjs', 'ui/fonts/PretendardVariable.woff2', 'data/forms.ndjson', 'data/files/F0547.hwpx',
+      'runtime/bundle.json', 'lib/fonts/files.json', 'lib/fonts/files/GothicA1-Black.ttf', 'lib/fonts/files/OFL-NanumGothic.txt',
       'runtime/package-lock.json', 'LICENSE', 'ui/fonts/LICENSE.txt', 'data/files/notices/part-b.md',
     ]) {
       const file = path.join(from, 'skills', SKILL, name);
@@ -610,6 +612,8 @@ function readZip(file) {
     const data = zip.readUInt16LE(at + 10) === 8 ? inflateRawSync(body) : body;
     assert.equal(data.length, zip.readUInt32LE(at + 24));
     assert.equal(crc32(data), zip.readUInt32LE(at + 16), `checksum of ${name}`);
+    assert.equal(zip.readUInt32LE(at + 38) >>> 16, 0o100644);
+    assert.ok(!Object.hasOwn(files, name) && name.startsWith(SKILL + '/') && !name.split('/').includes('..'));
     files[name] = data;
     at += 46 + nameLength;
   }
@@ -618,7 +622,7 @@ function readZip(file) {
 }
 
 describe('ZIP file', { skip: windows }, () => {
-  test('holds exactly the skill folder and is reproducible', async () => {
+  test('holds exactly the skill and checked packages, is reproducible and runs offline', async t => {
     const home = newFolder();
     const from = newClone();
     const first = path.join(home, 'first.zip');
@@ -628,12 +632,108 @@ describe('ZIP file', { skip: windows }, () => {
     assert.ok(!exists(first));
     await done(home, ['--zip', first], { from });
     const expected = Object.entries(sourceTree).filter(([, value]) => value !== 'dir').map(([name, value]) => [`${SKILL}/${name}`, value]);
-    const actual = Object.entries(readZip(first)).map(([name, data]) => [name, hash(data)]);
+    const files = readZip(first);
+    const manifest = JSON.parse(files[SKILL + '/runtime/bundle.json']);
+    assert.equal(hash(files[SKILL + '/runtime/package-lock.json']), manifest.lockSha256);
+    assert.ok(fs.statSync(first).size < 30_000_000);
+    assert.ok(Object.keys(files).length < 5000);
+    assert.ok(Object.values(files).every(data => data.length <= 30 * 1024 * 1024));
+    const base = SKILL + '/runtime/bundle/';
+    const overview = SKILL + '/runtime/' + manifest.overview.path;
+    expected.push([overview, manifest.overview.sha256]);
+    for (const { path, sha256, size } of manifest.files) {
+      assert.equal(files[base + path].length, size);
+      expected.push([base + path, sha256]);
+    }
+    for (const pkg of manifest.packages) {
+      assert.ok(files[overview].toString().includes(pkg.name + ' ' + pkg.version + ' (' + pkg.licence + ')'));
+      if (!pkg.licences.length) {
+        assert.equal(pkg.name, 'isarray');
+        assert.match(files[base + pkg.path + '/README.md'].toString(), /Permission is hereby granted/);
+        assert.match(files[overview].toString(), /No separate licence file/);
+      }
+      for (const file of pkg.licences) assert.ok(files[base + file].length);
+    }
+    assert.ok(files[base + 'node_modules/kordoc/NOTICE']);
+    assert.ok(files[base + 'node_modules/kordoc/THIRD_PARTY/rhwp-forms.txt']);
+    assert.ok(files[base + 'node_modules/@rhwp/core/notices/THIRD_PARTY_LICENSES.md']);
+    const actual = Object.entries(files).map(([name, data]) => [name, hash(data)]);
     assert.deepEqual(Object.fromEntries(actual), Object.fromEntries(expected));
     await done(home, ['--zip', second]);
     assert.deepEqual(fs.readFileSync(second), fs.readFileSync(first));
     await refused(home, home, ['--zip', first], /같은 이름의 파일/);
     await refused(home, home, ['--zip', path.join(home, 'no/dir.zip')], /폴더가 없습니다/);
+    const unpacked = await compareOffline(t, newFolder('offline'), files, source, manifest);
+    const bundle = path.join(unpacked, 'runtime/bundle');
+    const extra = path.join(bundle, 'node_modules/extra.js');
+    const command = [path.join(unpacked, 'scripts', SKILL + '.mjs'), 'setup', '--json'];
+    const check = async () => {
+      const result = await runNode(command, { env: childEnv(home) });
+      assert.equal(result.code, 3, result.output);
+      assert.equal(JSON.parse(result.stdout).error.code, 'not-set-up');
+      assert.match(JSON.parse(result.stdout).error.message, /ZIP/);
+    };
+    write(extra, 'throw new Error()');
+    await check();
+    fs.unlinkSync(extra);
+    const target = path.join(bundle, 'node_modules/jszip/lib/index.js');
+    fs.chmodSync(target, 0o600);
+    const bytes = fs.readFileSync(target);
+    bytes[0] ^= 1;
+    write(target, bytes);
+    await check();
+    const override = await runNode(command, { env: childEnv(home, { UADM_RUNTIME_DIR: process.env.UADM_RUNTIME_DIR }) });
+    assert.equal(JSON.parse(override.stdout).status, 'ready');
+    fs.unlinkSync(target);
+    await check();
+    fs.symlinkSync(path.join(process.env.UADM_RUNTIME_DIR, 'node_modules/jszip/lib/index.js'), target);
+    await check();
+  });
+
+  test('missing runtime, a changed or absent file, links and a stale inventory prevent any output', async () => {
+    const home = newFolder();
+    const args = ['--target', 'claude', '--zip', path.join(home, 'missing.zip')];
+    await refused(home, home, args, /없습니다[\s\S]*setup --yes/, { env: { UADM_RUNTIME_DIR: undefined } });
+    const dir = newFolder('runtime');
+    const env = { UADM_RUNTIME_DIR: dir };
+    const list = JSON.parse(fs.readFileSync(path.join(source, 'runtime/bundle.json')));
+    // An installed folder has no placeholders, they are added to the ZIP.
+    const packaged = list.files.filter(item => !item.stub);
+    const file = packaged[0].path;
+    const target = path.join(dir, file);
+    const original = path.join(process.env.UADM_RUNTIME_DIR, file);
+    const bytes = fs.readFileSync(original);
+    bytes[0] ^= 1;
+    write(target, bytes);
+    await refused(home, home, args, /내용[\s\S]*setup --yes/, { env });
+    fs.unlinkSync(target);
+    fs.symlinkSync(original, target);
+    await refused(home, home, args, /경로[\s\S]*setup --yes/, { env });
+    fs.unlinkSync(target);
+    fs.copyFileSync(original, target);
+    const result = await refused(home, home, args, /없습니다[\s\S]*setup --yes/, { env });
+    assert.ok(result.output.includes(packaged[1].path));
+    const from = newClone();
+    fs.appendFileSync(path.join(from, 'skills', SKILL, 'runtime/package-lock.json'), '\n');
+    await refused(home, home, args, /bundle.json[\s\S]*setup --yes/, { from });
+  });
+
+  test('takes only the files of the list: an unexpected or a missing file ends it without a ZIP', async () => {
+    const home = newFolder();
+    const args = ['--target', 'claude', '--zip', path.join(home, 'a.zip')];
+    for (const name of ['.env', 'references/메모.md', 'lib/fonts/files/extra.ttf']) {
+      const from = newClone();
+      write(path.join(from, 'skills', SKILL, name), 'x');
+      const result = await refused(home, home, args, /목록에 없는 파일이 스킬 폴더에 있습니다/, { from });
+      assert.ok(result.output.includes(name));
+      assert.ok(!result.output.split('목록에 없는')[1].includes(from), 'the message names a local path');
+    }
+    const from = newClone();
+    fs.unlinkSync(path.join(from, 'skills', SKILL, 'data/exchange/xhtml-lat1.ent'));
+    await refused(home, home, args, /스킬 폴더에 없습니다: data\/exchange\/xhtml-lat1\.ent/, { from });
+    const without = newClone();
+    fs.unlinkSync(path.join(without, 'zip-files.txt'));
+    await refused(home, home, args, /목록이 없습니다: zip-files\.txt/, { from: without });
   });
 
   test('is refused inside the source, a target or an installed copy', async () => {

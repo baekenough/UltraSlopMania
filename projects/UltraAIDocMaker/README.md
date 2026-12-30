@@ -4,7 +4,8 @@
 [rhwp](https://github.com/edwardkim/rhwp)와 [kordoc](https://github.com/chrisryugj/kordoc)을 바탕으로 만들었습니다.
 기관이 공개한 서식에 맞춰 쓸 수 있습니다.
 결과는 항상 같은 내용의 HWPX 파일과 DOCX 파일 두 개입니다.
-Claude와 Codex에서 쓰며, Claude Desktop과 Codex Desktop에서도 쓸 수 있도록 만들었습니다.
+ChatGPT 앱(Codex, Work)과 Claude Desktop(코드 탭, 채팅, Cowork)에서 쓰도록 만들었습니다.
+두 앱 안에서는 아직 시험하지 않았습니다.
 
 https://github.com/user-attachments/assets/df3d0c31-cfb2-43fe-b91c-869ea8afe126
 
@@ -16,6 +17,24 @@ https://github.com/user-attachments/assets/df3d0c31-cfb2-43fe-b91c-869ea8afe126
 > 상용 AI에는 공개할 수 있는 자료만 넣어 주십시오.
 > 비공개 업무자료, 민감정보, 꼭 필요하지 않은 개인정보는 빼 주십시오.
 > 비공개 업무자료와 민감정보의 근거는 국가정보원의 [국가·공공기관 AI보안 가이드북](https://www.nis.go.kr/AF/1_7_7_1.do)(2025. 12.) 58쪽입니다.
+
+## 쓰는 곳
+
+아래 표는 2026. 12. 30.에 두 회사의 공식 문서를 읽고 정리한 것이며, 앱에서 직접 해 본 결과가 아닙니다.
+`폴더 설치`는 [설치](#설치)의 명령이고, `ZIP 올리기`는 [업로드용 ZIP](#업로드용-zip)입니다.
+
+| 쓰는 곳 | 실행되는 곳 | 설치 방법 | 등록한 로고가 남는지 | 웹 화면 |
+|---|---|---|---|---|
+| Claude Desktop 코드 탭(Local) | 내 컴퓨터 | 폴더 설치 | 남음 | 볼 수 있음 |
+| ChatGPT 앱의 Codex(This computer) | 내 컴퓨터의 샌드박스 | 폴더 설치 | 남음, 저장할 때 승인 필요 | 승인하면 볼 수 있을 것으로 예상 |
+| ChatGPT 앱의 Work(Local) | 내 컴퓨터 | 폴더 설치를 읽는지 문서에서 찾지 못함 | 남음, 저장할 때 승인 필요 | 승인하면 볼 수 있을 것으로 예상 |
+| Claude Desktop 채팅 | Anthropic의 클라우드 | ZIP 올리기 | 그 대화에서만 | 보지 않음 |
+| Claude Desktop Cowork | Anthropic의 클라우드 | ZIP 올리기 | 그 대화에서만, 연결한 폴더에는 남길 수 있음 | 보지 않음 |
+| ChatGPT 앱의 Work(Cloud) | OpenAI의 클라우드 | ZIP 올리기(문서에는 Business, Enterprise, Healthcare, Edu 요금제만 있음) | 그 대화에서만 | 보지 않음 |
+| ChatGPT 앱의 Codex(Cloud) | OpenAI의 클라우드 | 저장소의 `.agents/skills` 말고는 문서에서 찾지 못함 | 그 대화에서만 | 보지 않음 |
+
+Claude의 Team과 Enterprise 가운데 채팅과 Cowork가 아직 나뉜 조직에서는 Cowork가 내 컴퓨터의 가상 머신에서 실행될 수 있습니다.
+ChatGPT의 Free, Go, Plus, Pro 요금제에서 스킬을 올릴 수 있는지는 문서에서 찾지 못했습니다.
 
 ## kordoc과 rhwp
 
@@ -49,7 +68,7 @@ DOCX는 완성한 HWPX에서만 만듭니다.
 
 | 구분 | 수 |
 |---|---|
-| 목록에 담은 기관 | 340 |
+| 서식을 담은 기관 | 339 |
 | 목록에 담은 서식 | 1,054 |
 | 채울 자리를 확인해 스킬에 넣은 서식 | 26 |
 | 주소만 알려 주는 서식(목록의 1,054개에 포함) | 165 |
@@ -77,7 +96,7 @@ DOCX는 완성한 HWPX에서만 만듭니다.
 
 1. 프로그램이 채울 수 있는 자리를 찾아 항목, 자리, 들어갈 내용을 보여 줍니다.
 2. 목록을 확인하고 맞다고 답하면 그 자리에 채웁니다.
-3. 확인한 서식은 내 컴퓨터에 남아 다시 쓸 수 있습니다.
+3. 내 컴퓨터에서 실행하면 확인한 서식이 남아 다시 쓸 수 있습니다. 클라우드에서는 그 대화에서만 쓰며, 다음 대화에서는 서식을 다시 주셔야 합니다.
 
 직접 주신 서식에서는 이름이 옆이나 위에 있는 빈 칸, 밑줄, 빈 괄호, `년 월 일` 같은 빈자리만 채웁니다.
 그 밖의 자리는 직접 채우셔야 합니다.
@@ -97,7 +116,38 @@ DOCX는 완성한 HWPX에서만 만듭니다.
 기관 종류에 따라 적용하는 규칙이 다릅니다.
 금액의 한글 병기(R017)는 지급하거나 계약하는 금액일 때만 오류로 보며, 이 한정은 편람이 아니라 이 프로젝트가 정한 것입니다.
 본문의 글꼴, 크기, 여백에 근거 규정이 없는 경우에는 이 도구의 기본 모양을 씁니다.
-전체 목록은 [작성 규칙](./skills/ultra-ai-doc-maker/references/rules.md)에 있습니다.
+에이전트가 참고하는 규칙 70개는 [작성 규칙](./skills/ultra-ai-doc-maker/references/rules.md)에, 96개 전체는 [규칙 자료](./skills/ultra-ai-doc-maker/data/rules.json)에 있습니다.
+
+## 글꼴
+
+새로 만드는 아래 문서에는 해당 기준의 글꼴, 크기, 줄 간격을 적용합니다.
+
+| 문서 | 근거 | 제목 | 소제목 | 본문 | 줄 간격 |
+|---|---|---|---|---|---|
+| 국방부와 군의 보고서(병무청, 방위사업청 제외) | 국방 행정업무의 효율적 운영에 관한 훈령(국방부훈령 제3239호) 별지 제1호의3, R079 | HY헤드라인M 22pt | HY헤드라인M 17pt, 파랑 | 휴먼명조 15pt | 170% |
+| 방위사업청 보도자료 | 방위사업에 관한 홍보 규정(방위사업청훈령 제834호) 별지 제1호, R081 | 함초롬돋움 26pt 굵게 | 함초롬바탕 14pt | 바탕 14pt | 160% |
+| 그 밖의 기관 보도자료 | 국립국어원 「유형별로 알아보는 보도자료 작성 길잡이」(2020. 11.) 58쪽, R083, R084 | HY헤드라인M 20pt 굵게 | HY헤드라인M 15pt | 휴먼명조 14pt, 주석 돋움 12pt | 180% |
+
+국방부와 군의 보고서 제목은 한 줄이면 22pt, 두 줄 이상이면 20pt로 씁니다.
+표, 머리글, 담당자 칸, 표지의 날짜와 기관명은 기본 모양입니다.
+시행문, 내부결재, 공고문, 회의록, 계획서, 그 밖의 보고서도 기본 모양입니다.
+기존 서식은 원래 모양을 지키므로 직접 확인하십시오.
+
+원래 글꼴은 배포할 수 없어 스킬에 넣지 않았습니다.
+문서에는 기준의 글꼴 이름을 적고, 미리보기는 아래 무료 글꼴로 그립니다.
+
+| 문서에 적는 글꼴 | 대신 그리는 글꼴 |
+|---|---|
+| 휴먼명조, 바탕, 함초롬바탕 | 나눔명조 |
+| 돋움, 굴림, 맑은 고딕, 한컴돋움, 함초롬돋움 | 나눔고딕 |
+| HY헤드라인M, HY견고딕 | Gothic A1 Black |
+
+원래 글꼴이 없는 컴퓨터에서 문서를 열면 다른 글꼴로 보이며, 글자 모양과 줄바꿈이 달라질 수 있습니다.
+스킬은 설치된 글꼴을 확인하지 않으며, 문서마다 그 문서가 쓰는 글꼴 이름을 한 번 알려 드립니다.
+요청하시면 DOCX에 무료 글꼴을 넣습니다(`--embed-fonts`).
+파일이 약 5MB 커지고 글꼴이 기준과 달라집니다.
+HWPX에는 글꼴을 넣지 않습니다.
+HWPX를 한글에서, DOCX를 Word에서 열 때 어떤 글꼴을 쓰는지는 확인하지 않았습니다.
 
 ## 전자문서 유통 표준
 
@@ -117,9 +167,11 @@ DOCX는 완성한 HWPX에서만 만듭니다.
 
 ## 준비물
 
-- Node.js 20 이상과 npm이 필요합니다.
-- 문서를 만드는 데 쓰는 npm 패키지를 처음 한 번 내려받습니다.
-- 패키지의 용량은 약 140MB입니다.
+- Node.js 20 이상이 필요합니다.
+- 폴더 설치에는 npm이 필요하며, 문서를 만드는 데 쓰는 패키지(약 140MB)를 내려받습니다.
+- 업로드용 ZIP에는 패키지가 들어 있어 npm과 네트워크가 필요하지 않습니다.
+- 클라우드의 Node 버전은 문서에서 찾지 못했습니다.
+- Claude에서 스킬을 올려 쓰려면 "코드 실행과 파일 만들기"를 켜야 합니다.
 - 웹 화면에서 AI 작업자를 쓰려면 Claude 또는 Codex 명령줄 도구에 로그인되어 있어야 합니다.
 
 ## 설치
@@ -137,17 +189,37 @@ node install.mjs --target all
 | 하고 싶은 일 | 명령 |
 |---|---|
 | Claude Desktop 코드 탭에만 설치 | `node install.mjs --target claude` |
-| Codex Desktop에만 설치 | `node install.mjs --target codex` |
+| ChatGPT 앱의 Codex에만 설치 | `node install.mjs --target codex` |
 | 한 프로젝트에만 설치 | `node install.mjs --target all --scope project --project "/Users/me/my-project"` |
 | 링크 대신 파일 복사 | `node install.mjs --target all --mode copy` |
-| 업로드용 ZIP 만들기 | `node install.mjs --zip ultra-ai-doc-maker.zip` |
-| 내 계정에서 제거 | `node install.mjs --target all --uninstall` |
+| 업로드용 ZIP 만들기 | `node install.mjs --zip ultra-ai-doc-maker.zip`, 아래 [업로드용 ZIP](#업로드용-zip) 참고 |
+| 내 컴퓨터에서 제거 | `node install.mjs --target all --uninstall` |
 
 기본 방식은 링크이므로 이 폴더를 옮기거나 지우면 스킬도 동작하지 않습니다.
 설치 도구는 npm 패키지를 설치하지 않습니다.
 처음 문서를 쓸 때 스킬이 내려받을 패키지, 용량, 설치할 폴더를 알려 주고 설치해도 되는지 묻습니다.
 동의하지 않으면 아무것도 설치하지 않으며 파일을 만들 수 없습니다.
 `setup`은 패키지를 모두 확인하며, 빠진 것이 있으면 복구 명령 하나를 알려 줍니다.
+패키지를 담지 않은 스킬을 클라우드에서 쓰면 대화마다 다시 설치해야 할 수 있습니다.
+Claude의 개인 요금제와 Team은 문서상 npm 저장소 접속이 기본으로 허용되고, 새 Enterprise 조직은 꺼져 있습니다.
+
+### 업로드용 ZIP
+
+ZIP에는 스킬과 패키지가 함께 들어 있어, 올린 뒤 설치 명령과 네트워크 없이 동작하도록 만들었습니다.
+ZIP은 내 컴퓨터에서 만듭니다.
+먼저 패키지를 받아 둔 뒤 ZIP을 만드십시오.
+
+```sh
+node skills/ultra-ai-doc-maker/scripts/ultra-ai-doc-maker.mjs setup --yes
+node install.mjs --zip ultra-ai-doc-maker.zip
+```
+
+`--zip`은 이 컴퓨터에서 `setup`이 끝나 있어야 ZIP을 만듭니다.
+만든 파일은 약 25.6MB이고 안에는 파일 725개가 있습니다.
+이 Mac에서 ZIP을 빈 폴더에 풀고 네트워크를 막은 채 Node 25와 20으로 문서 8종을 두 형식으로 만들어 보았습니다.
+Claude Desktop에서는 Customize 또는 Plugins의 Add, Upload skill에서 올립니다.
+두 앱에 실제로 올려 보지 않았고, 앱의 ZIP 크기 한도는 문서에서 찾지 못했습니다.
+올린 ZIP은 위의 제거 명령으로 지워지지 않습니다.
 
 ## 사용법
 
@@ -192,10 +264,75 @@ node install.mjs --target all
 
 ### 앱별 사용법
 
-Claude Desktop 코드 탭과 Codex Desktop에서는 내 컴퓨터에서 실행하는 세션에서 웹 화면을 열어 문서를 보면서 쓸 수 있습니다.
+내 컴퓨터에서 실행하는 곳(Claude Desktop 코드 탭, ChatGPT 앱의 Codex와 Work)에서는 웹 화면을 열어 문서를 보면서 쓸 수 있고, 두 파일의 전체 경로를 받습니다.
 화면을 열 수 없으면 채팅만으로 두 파일을 만듭니다.
-Claude Desktop 채팅에는 `--zip`으로 만든 파일을 올려 쓰도록 만들었으며, 그 환경에서 패키지 설치가 되는지는 시험하지 않았습니다.
-Codex Desktop의 기본 샌드박스가 로컬 서버를 막으면 에이전트가 해당 명령의 승인을 요청합니다.
+클라우드(Claude Desktop 채팅과 Cowork, ChatGPT 앱의 클라우드 작업)에서는 웹 화면을 쓰지 않고, 두 파일을 대화에서 바로 받습니다.
+어디서 실행되는지 알 수 없으면 클라우드로 보고 움직입니다.
+
+ChatGPT 앱의 Codex는 내 컴퓨터에서도 기본으로 네트워크가 꺼져 있고 작업 폴더 밖에 쓰지 못합니다.
+패키지나 로고를 받을 때의 네트워크, `~/UltraAIDocMaker`에 쓰기, 미리보기 화면의 로컬 포트는 승인이 필요합니다.
+에이전트는 그 작업에 필요한 승인만 미리 알리고 요청합니다.
+
+### Cowork에서 연결한 폴더 쓰기
+
+연결한 폴더에는 로고와 완성한 문서만 남깁니다.
+직접 주신 서식과 확인한 자리는 남기지 않으므로 다음 대화에서 서식을 다시 주셔야 합니다.
+이 폴더를 쓰려면 명령 앞에 `UADM_DATA_DIR`과 `UADM_DATA_SHARED=1`을 함께 지정합니다.
+두 값을 지정하면 그 폴더의 권한과 소유자 검사를 완화합니다.
+그 폴더를 열 수 있는 다른 사람은 로고와 문서를 읽고 바꿀 수 있습니다.
+누가 로고를 바꾸면 바뀐 로고가 이후 문서에 들어갑니다.
+패키지와 웹 화면의 서버 상태는 이 폴더에 두지 않습니다.
+실제로 연결한 폴더에서는 시험하지 않았습니다.
+
+### 실행 환경 점검
+
+```sh
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" doctor --json
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" doctor --network --json
+```
+
+`doctor`는 설치 상태와 실행 위치를 알려 주며, 알 수 없는 것은 `unknown`으로 둡니다.
+`--network`를 붙인 때에만 npm 저장소에 TLS로 한 번 연결하고 요청은 보내지 않습니다.
+
+## 기관 로고
+
+시행문과 내부결재에는 소속 기관의 로고를 넣을 수 있습니다.
+내 컴퓨터에서 실행할 때는 한 번 등록하면 발행 기관 이름이 똑같은 다음 문서에 자동으로 들어갑니다.
+클라우드에서는 그 대화에서 만드는 문서에 넣으며, 다음 대화에서는 파일을 다시 주셔야 합니다.
+Cowork에서는 연결한 폴더를 지정해 로고를 남길 수 있고, 그 폴더를 열 수 있는 사람은 모두 읽고 바꿀 수 있습니다.
+넣는 곳은 기관 이름 줄의 왼쪽 끝이며, 크기는 가로와 세로 2cm 안입니다.
+근거는 「2025 행정업무운영 편람」 58쪽입니다.
+
+등록은 가지고 있는 PNG나 JPEG 파일로 합니다.
+요청하시면 목록에 있는 공식 주소에서 한 기관의 파일 하나를 내려받고, 확인을 받은 뒤 등록합니다.
+클라우드에서는 내려받기가 막히는 것이 보통이므로 파일을 직접 주십시오.
+주소 목록에는 264곳이 있고, 이 가운데 내려받을 파일 주소까지 아는 곳은 50곳입니다.
+264곳 가운데 134곳은 검색 결과로만 찾은 주소여서 페이지를 열어 확인하지 못했습니다.
+
+아래 두 가지가 모두 맞다고 답해야 등록합니다.
+
+1. 이 로고를 이 기관의 문서에 쓸 권한이 있습니다.
+2. 이 그림은 관인, 직인, 계인이나 서명이 아닙니다.
+
+프로그램은 그림이 관인인지 알아보지 못합니다.
+내 컴퓨터에서 등록한 로고는 `~/UltraAIDocMaker/.logos/`에만 저장합니다.
+클라우드에서 올린 로고 파일은 그 서비스의 서버로 갑니다.
+저장소에는 어떤 기관의 로고도 없습니다.
+
+채팅에서 요청해도 되고, 아래 명령을 직접 실행해도 됩니다.
+`<skill>`은 설치한 스킬 폴더의 절대 경로입니다.
+로고를 바꾸려면 같은 기관 이름으로 다시 등록하십시오.
+
+```sh
+# 등록과 바꾸기, --agree는 위 두 가지가 맞을 때만 붙입니다
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" logo register "<파일>" --institution "<기관명>" --agree
+# 지우기
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" logo remove --institution "<기관명>"
+# 문서 하나에서만 빼기
+node "<skill>/scripts/ultra-ai-doc-maker.mjs" build "<model.ndjson>" --out "<폴더>" --no-logo
+```
+
+로고를 넣은 파일은 Word와 한컴오피스에서 시험하지 않았습니다.
 
 ## 문체
 
@@ -229,8 +366,9 @@ Codex Desktop의 기본 샌드박스가 로컬 서버를 막으면 에이전트�
 
 ## 자료가 오가는 곳
 
-문서 내용은 내 컴퓨터에 남으며, 내가 쓰는 Claude 또는 Codex에는 전달됩니다.
-네트워크는 패키지를 설치할 때와 서식을 내려받을 때 동의를 받고 씁니다.
+내 컴퓨터에서 실행하면 파일은 내 컴퓨터에 남으며, 문서 내용은 내가 쓰는 Claude 또는 Codex에 전달됩니다.
+클라우드에서 실행하면 요청 내용과 만든 파일이 Anthropic 또는 OpenAI의 서버에 있습니다.
+네트워크는 패키지 설치(`setup`), 서식 내려받기(`forms fetch`), 로고 내려받기(`logo fetch`), 연결 점검(`doctor --network`)에만 쓰며, 모두 동의하거나 요청하신 때에만 씁니다.
 AI 작업자를 쓰면 내 Claude 또는 Codex 계정의 사용량을 씁니다.
 
 ## 제한
@@ -238,12 +376,16 @@ AI 작업자를 쓰면 내 Claude 또는 Codex 계정의 사용량을 씁니다.
 - 만든 파일을 한컴오피스와 Word에서 열어 보지 않았습니다.
 - 온나라에서 어떻게 보이는지 확인하지 않았습니다.
 - macOS 훑어보기는 DOCX의 표를 좁게 그리고 낱말 중간에서 줄을 나눕니다. 이는 보기 프로그램의 동작입니다.
-- Firefox, Windows, Claude Desktop과 Codex Desktop 앱 안에서는 시험하지 않았습니다.
+- Firefox, Windows, ChatGPT 앱과 Claude Desktop 안에서는 시험하지 않았습니다.
+- 두 앱에 ZIP을 올리는 것과 클라우드에서의 실행은 시험하지 않았습니다.
 - 수식은 지원하지 않으며, 수식이 있는 HWPX는 DOCX로 바꾸지 못합니다.
-- 자유 형식 문서에는 그림과 병합한 칸을 넣지 못합니다.
+- 자유 형식 문서에는 시행문과 내부결재의 기관 로고 말고는 그림을 넣지 못하며, 병합한 칸도 넣지 못합니다.
 - 서식 본문 안에는 표를 넣지 못합니다.
 - HWP와 PDF 파일은 만들지 않습니다.
 - 채운 글이 테두리나 쪽을 벗어나서 뺀 서식은 바로 채울 수 없습니다.
+- 컴퓨터가 매우 바쁘면 웹 화면은 한 번 더 시도해야 할 수 있습니다.
+- 기관 종류를 알 수 없는 보도자료에는 선거관리위원회의 여백이 참고 지적으로 나옵니다.
+- F0516과 F0749 서식에는 직접 채워야 하는 빈칸이 있습니다.
 - AI가 쓴 글이므로 결재를 올리기 전에 숫자, 날짜, 이름을 직접 확인하십시오.
 
 ## 문서
@@ -264,7 +406,10 @@ AI 작업자를 쓰면 내 Claude 또는 Codex 계정의 사용량을 씁니다.
 만든 문서의 권리는 사용자에게 있습니다.
 타사 구성 요소와 자료는 각자의 조건을 따릅니다.
 
-- kordoc, rhwp, docx, [jszip](https://github.com/Stuk/jszip), [xmldom](https://github.com/xmldom/xmldom)은 설치할 때 내려받으며 MIT 라이선스로 씁니다.
+- kordoc, rhwp, docx, [jszip](https://github.com/Stuk/jszip), [xmldom](https://github.com/xmldom/xmldom)은 설치할 때 내려받습니다. jszip은 MIT와 GPL-3.0-or-later 가운데 MIT를 고릅니다.
+- 업로드용 ZIP에 든 패키지 25개는 모두 MIT는 아닙니다. cfb는 Apache-2.0, entities는 BSD-2-Clause, inherits는 ISC, pako는 MIT와 Zlib입니다.
+- kordoc과 rhwp에는 다른 프로젝트의 고지가 더 있습니다. 위치와 원본 패키지에 빠진 원문은 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)에 적었습니다.
+- 나눔고딕, 나눔명조, Gothic A1 글꼴은 [SIL Open Font License 1.1](./skills/ultra-ai-doc-maker/lib/fonts/files/)을 따르며 MIT 라이선스의 대상이 아닙니다.
 - 스킬에 넣은 서식의 기관, 출처, 날짜, 근거는 [a](./skills/ultra-ai-doc-maker/data/files/notices/part-a.md), [b](./skills/ultra-ai-doc-maker/data/files/notices/part-b.md), [c](./skills/ultra-ai-doc-maker/data/files/notices/part-c.md) 목록에 있습니다.
 - 유통 표준의 DTD는 [고지](./skills/ultra-ai-doc-maker/data/exchange/NOTICE.md)를 따르며 MIT 라이선스의 대상이 아닙니다.
 - Pretendard 글꼴은 [SIL Open Font License 1.1](./skills/ultra-ai-doc-maker/ui/fonts/LICENSE.txt)을 따릅니다.

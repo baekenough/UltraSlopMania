@@ -5,6 +5,36 @@ import { validateModel } from './model.mjs';
 /** @typedef {import('./types.mjs').Change} Change */
 /** @typedef {import('./types.mjs').Problem} Problem */
 
+/**
+ * JSON.parse silently keeps the last of two equal keys. Only strings followed
+ * by a colon are keys. Their escapes are decoded, so "id" and "\u0069d" are equal.
+ * @param {string} text One JSON value. Malformed text gives false and keeps its own error.
+ */
+export function repeatedKey(text) {
+  try {
+    JSON.parse(text);
+  } catch {
+    return false;
+  }
+  const stack = [];
+  for (const [token] of text.matchAll(/[{}]|"(?:[^"\\]|\\.)*"\s*:?/g)) {
+    if (token === '{') stack.push(new Set());
+    else if (token === '}') stack.pop();
+    else if (token.endsWith(':')) {
+      const keys = stack.at(-1);
+      const key = JSON.parse(token.slice(0, -1));
+      if (keys.has(key)) return true;
+      keys.add(key);
+    }
+  }
+  return false;
+}
+
+/** @param {string} ndjson @returns {number} The first line with a key given twice, or 0. */
+export function repeatedRow(ndjson) {
+  return ndjson.split('\n').findIndex(row => row.includes(':') && repeatedKey(row)) + 1;
+}
+
 function bytes(value) {
   return new TextEncoder().encode(JSON.stringify(value)).length;
 }

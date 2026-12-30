@@ -4,7 +4,7 @@ import { lstat, mkdtemp, readdir, readFile, rename, rm, unlink, writeFile } from
 import { basename, dirname, join } from 'node:path';
 import { DocError } from '../core/types.mjs';
 import { checkPrivate, dataFolder, privateFolder } from './folder.mjs';
-import { installationPlan, runtimeMessage, runtimeSource, runtimeStatus, versions } from './runtime.mjs';
+import { installationPlan, runtimeMessage, runtimeSource, runtimeStatus, slowNotice, versions } from './runtime.mjs';
 import { checkInstallation, receipt, stageMarker, verifiedLock } from './check.mjs';
 import { cleanBackups } from './backups.mjs';
 
@@ -75,9 +75,16 @@ async function registryUnavailable(runner, args, options) {
   }
 }
 
+// Neither a plan nor an installation may follow from a check that did not finish.
+function finished(status) {
+  const notice = slowNotice(status);
+  if (notice) throw new DocError(notice.code, notice.message);
+  return status;
+}
+
 // Do not follow a path changed while another process had control.
-async function recheck(dir) {
-  if (await privateFolder(dir, { create: false }) !== dir) {
+async function recheck(dir, env) {
+  if (await privateFolder(dir, { create: false, strict: true, env }) !== dir) {
     throw new DocError('denied', '설치 중에 폴더가 바뀌었습니다.');
   }
 }
@@ -109,13 +116,13 @@ async function install(dir, env, runner, signal) {
     if (error.code === 'EINTEGRITY') throw new DocError('not-set-up', '내려받은 패키지의 무결성을 확인하지 못했습니다.');
     if (error.code === 'ENOENT') throw new DocError('npm-missing', 'npm을 찾을 수 없습니다.');
     if (error.code === 'EACCES' || error.code === 'EPERM') throw error;
-    await recheck(dir);
+    await recheck(dir, env);
     const unavailable = await registryUnavailable(runner, args, options);
     if (signal.aborted) throw interrupted();
     if (unavailable) throw offline();
     throw new DocError('not-set-up', 'npm으로 패키지를 설치하지 못했습니다.');
   }
-  await recheck(dir);
+  await recheck(dir, env);
 }
 
 function exited(pid) {
@@ -127,9 +134,9 @@ function exited(pid) {
   }
 }
 
-async function cleanStages(dir) {
+async function cleanStages(dir, env) {
   const parent = dirname(dir);
-  await recheck(parent);
+  await recheck(parent, env);
   for (const name of await readdir(parent)) {
     const match = /^(.+)\.tmp-([1-9]\d{0,9})-[a-zA-Z0-9]{6}$/.exec(name);
     if (!match || match[1] !== basename(dir) || !exited(Number(match[2]))) continue;
@@ -140,7 +147,7 @@ async function cleanStages(dir) {
       const stat = await lstat(marker);
       if (!stat.isFile() || stat.size !== Buffer.byteLength(name)) continue;
       if (await readFile(marker, 'utf8') !== name) continue;
-      await recheck(path);
+      await recheck(path, env);
       await rm(path, { recursive: true, force: true });
     } catch (error) {
       if (error.code !== 'ENOENT' && error.code !== 'denied') throw error;
@@ -148,8 +155,8 @@ async function cleanStages(dir) {
   }
 }
 
-async function publish(stage, dir, lock) {
-  await recheck(dirname(dir));
+async function publish(stage, dir, lock, env) {
+  await recheck(dirname(dir), env);
   try {
     await rename(stage, dir);
     return { status: 'installed' };
@@ -158,8 +165,8 @@ async function publish(stage, dir, lock) {
   }
 
   // Another setup may have finished while npm was running. Never replace it.
-  await recheck(dir);
-  if (checkInstallation(dir, lock, versions).ready) return { status: 'ready' };
+  await recheck(dir, env);
+  if (finished(checkInstallation(dir, lock, versions)).ready) return { status: 'ready' };
 
   // Preserve a failed install (including any user files in an override).
   // Both moves stay on this filesystem. Restore the previous path on failure.
@@ -177,10 +184,10 @@ async function publish(stage, dir, lock) {
 async function installPath(env, dir, create) {
   let parent = dirname(dir);
   if (!env.UADM_RUNTIME_DIR) {
-    const base = await privateFolder(dataFolder(env), { create });
+    const base = await privateFolder(dataFolder(env), { create, env, strict: true });
     parent = join(base, '.runtime');
   }
-  const root = await privateFolder(parent, { create });
+  const root = await privateFolder(parent, { create, env, strict: true });
   return join(root, basename(dir));
 }
 
@@ -188,11 +195,11 @@ async function installPath(env, dir, create) {
 // A failed cleanup can be retried by a later consented setup.
 async function finish(result, dir, lock, env, onLine) {
   try {
-    await recheck(dir);
+    await recheck(dir, env);
     const active = { dir, info: await lstat(dir) };
     if (!checkInstallation(dir, lock, versions).ready) return result;
     if (!env.UADM_RUNTIME_DIR || result.status === 'installed') {
-      await cleanStages(dir).catch(() => {});
+      await cleanStages(dir, env).catch(() => {});
     }
     const kept = await cleanBackups(active, result.backup, env);
     if (!kept.some(item => item.dir === result.backup)) delete result.backup;
@@ -213,7 +220,11 @@ async function finish(result, dir, lock, env, onLine) {
 export async function setup(options = {}, runner = options.runner ?? runNpm, source = runtimeSource) {
   const { env = process.env, consent = false, onLine } = options;
   const lock = verifiedLock(source, versions);
-  const { dir: requested, ready, missing } = runtimeStatus(env, source, lock);
+  const { dir: requested, ready, missing } = finished(runtimeStatus(env, source, lock));
+  if (requested === join(source, 'bundle')) {
+    if (!ready) throw new DocError('not-set-up', runtimeMessage(missing));
+    return { status: 'ready', ...installationPlan(requested).info, bytes: 0 };
+  }
   const dir = consent && (!ready || !env.UADM_RUNTIME_DIR)
     ? await installPath(env, requested, !ready) : requested;
   const { info, lines } = installationPlan(dir);
@@ -234,21 +245,21 @@ export async function setup(options = {}, runner = options.runner ?? runNpm, sou
   process.on('SIGINT', abort);
   process.on('SIGTERM', abort);
   try {
-    await recheck(dirname(dir));
+    await recheck(dirname(dir), env);
     stage = await mkdtemp(dir + '.tmp-' + process.pid + '-');
     await writeFile(join(stage, stageMarker), basename(stage), onlyOwner);
     const manifest = await readFile(join(source, 'package.json'));
     await writeFile(join(stage, 'package.json'), manifest, onlyOwner);
     await writeFile(join(stage, 'package-lock.json'), lock.bytes, onlyOwner);
     await install(stage, env, runner, controller.signal);
-    const checked = checkInstallation(stage, lock, versions, true);
+    const checked = finished(checkInstallation(stage, lock, versions, true));
     if (!checked.ready) throw new DocError('not-set-up', runtimeMessage(checked.missing));
-    await recheck(stage);
+    await recheck(stage, env);
     await writeFile(join(stage, receipt), checked.key, onlyOwner);
-    await recheck(stage);
+    await recheck(stage, env);
     await unlink(join(stage, stageMarker));
     if (controller.signal.aborted) throw interrupted();
-    const result = await publish(stage, dir, lock);
+    const result = await publish(stage, dir, lock, env);
     if (result.status === 'installed') stage = undefined;
     return await finish({ ...result, ...info }, dir, lock, env, onLine);
   } catch (error) {
@@ -260,7 +271,7 @@ export async function setup(options = {}, runner = options.runner ?? runNpm, sou
   } finally {
     try {
       if (stage) {
-        await recheck(stage);
+        await recheck(stage, env);
         await rm(stage, { recursive: true, force: true });
       }
     } finally {

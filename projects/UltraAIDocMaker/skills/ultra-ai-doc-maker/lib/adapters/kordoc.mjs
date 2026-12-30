@@ -65,7 +65,8 @@ function convertIsolated(bytes) {
   });
 }
 
-function checkedPackage(bytes) {
+/** Every part of a converted form, fresh or from the cache. */
+export function checkedPackage(bytes) {
   const entries = readZip(bytes, { hwpx: true });
   const decode = new TextDecoder('utf-8', { fatal: true });
   const required = ['Contents/content.hpf', 'Contents/header.xml', 'Contents/section0.xml'];

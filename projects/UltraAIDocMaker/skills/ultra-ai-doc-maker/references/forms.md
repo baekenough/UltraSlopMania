@@ -68,7 +68,7 @@ For 공사, 공단 and other public corporations this is the main way: ask for t
    uadm forms confirm "<folder>/map.json" --form own-0123456789ab --json
    ```
 
-5. Fill it as in section 2, with `"form":"own-0123456789ab"`. The form and its map stay in the user's data folder and can be used again.
+5. Fill it as in section 2, with `"form":"own-0123456789ab"`. On the user's own computer the form and its map stay in the data folder and can be used again. In the cloud, also with a connected folder, the user gives the form again in the next conversation.
 
 `map-mismatch` means that map and form do not belong together, or that a place is no longer where the map says: analyse again.
 

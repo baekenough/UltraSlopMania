@@ -1,8 +1,8 @@
 # UltraAIDocMaker: interface contract
 
-Version 1, revision 7, 2026-12-30. Binding for all packages. If code and contract disagree, stop and report. Research: `rules.md`, `rules.json`, `forms.json`, `tools.md`, `exchange.md` (scratch folder of the project).
+Version 1, revision 8, 2026-12-30. Binding for all packages. If code and contract disagree, stop and report. Research: `rules.md`, `rules.json`, `forms.json`, `tools.md`, `exchange.md` (scratch folder of the project).
 
-History: revision 2 style and editing pass; 3 review of 24 findings; 4 reading of all prose; 4a (no change of meaning) shapes added that the code already has: `answer`, `del` with `target`, `doc.kind`, `sharedKinds`, notes and master pages, form of another institution, 30 minutes for the chat way, dates only when proved; 4b two classes of forms, filled text inside the pages, F0487 taken out, page routes `original.hwpx` and `answer`; 5 edits pass two gates, a hard one by form and a judge (9.2); 6 the judge gets at most 10 pairs per call, a purpose must have content, question `contact.dept`, `setup` checks all packages, 26 maps; 7.2: five instructions to the writer with `※` left out, one line per value, numbered labels in class B; 7 pairs carry `only`, dictated text is fixed, boxes for offices and approval in class B are for people; 7a the server does not compare the `key` of its own judge calls, approval blocks in class B are found by the nearest label.
+History: revision 2 style and editing pass; 3 review of 24 findings; 4 reading of all prose; 4a (no change of meaning) shapes added that the code already has: `answer`, `del` with `target`, `doc.kind`, `sharedKinds`, notes and master pages, form of another institution, 30 minutes for the chat way, dates only when proved; 4b two classes of forms, filled text inside the pages, F0487 taken out, page routes `original.hwpx` and `answer`; 5 edits pass two gates, a hard one by form and a judge (9.2); 6 the judge gets at most 10 pairs per call, a purpose must have content, question `contact.dept`, `setup` checks all packages, 26 maps; 7.2: five instructions to the writer with `※` left out, one line per value, numbered labels in class B; 7 pairs carry `only`, dictated text is fixed, boxes for offices and approval in class B are for people; 7a the server does not compare the `key` of its own judge calls, approval blocks in class B are found by the nearest label; 8 mark of the institution (6.5), at most 200,000 letters in a form; 8a (data only) the doubled entry 서울특별시 서울특별시 removed, its form F0124 belongs to 서울특별시; the institution of F0499 is named as in its regulation, which changes its `id`; 8b (6.5) after three reviews: only pixels pass, stricter records, names and proof, reason `not-placed`, hosts bound to one institution; 8c fonts of the guides (6.6), where the skill runs (3.1), limits of folder and ZIP; 8d exact limits of pictures, `--logo`, `/api/logos/preview`, `embedFonts` per download, `font-note`; 8e the ZIP and the connected folder as built (3.1); 8f gamma, tables defined twice, `place` against `not-placed` (6.5); 8g forms never in a connected folder, one bounded reader (3.1), reason `denied`, the proof looks at cell and table (6.5), nothing outside the bundle is loaded, ZIP by list, licences (3, 3.1).
 
 ## 1. Product and fixed rules
 
@@ -14,7 +14,7 @@ A skill for Claude (Code, Desktop) and Codex (Desktop). An agent turns a request
 4. **Printed text of a form is never changed**, except placeholders and hints that its map names (`○○○`, `0000. 0. 0.`, "(본문 15 point)"). Undoing the changes gives the original (7.3).
 5. **Every rule check names its source**, article or page and effective date, and applies only to institutions in its scope.
 6. **Exchange files are read, never written** (section 10): a valid `pubdoc` must contain approval and registration number, which exist only after 결재, so an honest one cannot be made from a draft. No signing, sending or login to a document system either.
-7. **Local.** Contents stay on the computer, except for what the user's own Claude or Codex sees. No telemetry. Network only in `setup` and `forms fetch`, both on the user's word.
+7. **Local.** On the user's own computer contents stay there, except for what the user's own Claude or Codex sees. No telemetry. Network only in `setup`, `forms fetch`, `logo fetch` and `doctor --network`, each on the user's word. In a cloud session everything lies with that service, and nobody may promise otherwise (3.1).
 8. **Honest claims.** The result is a draft in the sense of the rules until 결재. For the body of an ordinary 공문 of administrative institutions no source prescribes font, size or margins (election offices, 국방부 and 방위사업청 have rules of their own: R069, R079, R081): ours are called "기본 모양", never official. Opening in Hancom Office, 온나라 and Word is not verified. Never "온나라 호환", "공식 검증 통과" or legal validity.
 9. **Plain Korean without ornament.** Every document is written by the selection from humanizer-ko in 9.1, checked by a list, and once read as a whole and edited by the model; a second, separate reading decides whether an edit loses something (9.2). What the check still finds afterwards is listed for the user. Editing never changes a fact (9.2). Where an official writing rule says otherwise, the official rule wins. Texts of the product itself follow the same selection.
 10. Examples, fixtures and golden documents use made-up institutions (가온시, 해든군) and people. Only empty published forms are real.
@@ -39,6 +39,9 @@ projects/UltraAIDocMaker/
     lib/forms/{catalog,fetch,analyse,map,fill,guard}.mjs  P3
     lib/adapters/docx.mjs  lib/docx/{convert,content,parity}.mjs  P4
     lib/rules/{engine,checks,privacy,style,facts,edit,institutions}.mjs  data/style.json  P5
+    lib/logo/{picture,store,proof,catalogue}.mjs  lib/hwpx/logo.mjs  lib/net/download.mjs  L-A   data/logos.json  L-E
+    lib/fonts/{names,table,outline}.mjs  lib/fonts/files.json  lib/fonts/files/  lib/hwpx/fonts.mjs  lib/docx/fonts.mjs  6.6
+    lib/setup/bundle.mjs  runtime/bundle.json  3.1   zip-files.txt beside the skill folder  3.1
     lib/make.mjs  P6  the one pipeline (8)
     lib/server/{cli,http,events,session,listen,state,store,push-client,doctor,launch-config}.mjs  P6
     ui/**  P7  with logo.svg and fonts/ (Pretendard, licence)
@@ -50,22 +53,23 @@ projects/UltraAIDocMaker/
   tests/golden/  tests/integration/  tests/quality/  P8
 ```
 
-- Skill folder: under 10 MB and 200 files, `license: MIT`, `SKILL.md` under 500 lines.
+- Our own limits, not those of the apps: skill folder in the repository under 25 MB (`25 * 1024 * 1024`) and 200 files; ZIP with packages (3.1) under 30 MB (30,000,000 bytes) and 5,000 files, no file above 30 MiB, no link.
+- Skill folder: `license: MIT`, `SKILL.md` under 500 lines.
 - Node ESM, Node 20 or newer, JSDoc types, named exports, relative static imports. Only `lib/adapters/*` touch a dependency, by dynamic import from the runtime folder.
 - **Names and folders:** form id `^F\d{4}$` or `^own-[0-9a-f]{12}$`, document id `^[a-z0-9]{8,32}$`; anything else is refused before a path is built. File names from titles, `--name` or received parts go through `safeFileName` (P1). Folders below the data folder are opened with `privateFolder` (P2): real folder, no link, own user, 0700. Files are written under a new name (`wx`, 0600) and renamed, so no link is followed. A folder given with `--out` belongs to the user and is only checked for being a folder.
 - `APP_ID='ultra-ai-doc-maker'`, environment prefix `UADM_`, headers `X-UADM-*`, port 4220 (both products must run side by side), data folder `~/UltraAIDocMaker/`.
 
 ## 3. Dependencies and setup (P2)
 
-`kordoc` 4.26.30 (Markdown to HWPX, HWP to HWPX, lint, validation), `@rhwp/core` 0.9.3 (preview), `docx` 9.22.0 (DOCX writer), `jszip` 3.10.2, `@xmldom/xmldom` 0.9.12. All MIT (`jszip`: MIT chosen from MIT or GPL-3.0), about 140 MB. Not `@rhwp/editor`, a frame around a website.
+`kordoc` 4.26.30 (Markdown to HWPX, HWP to HWPX, lint, validation), `@rhwp/core` 0.9.3 (preview), `docx` 9.22.0 (DOCX writer), `jszip` 3.10.2, `@xmldom/xmldom` 0.9.12. These five are under MIT (`jszip`: MIT chosen from "MIT OR GPL-3.0-or-later"), about 140 MB with everything they need. Among the packages in the ZIP (3.1) are others: Apache-2.0 (`cfb`), BSD-2-Clause (`entities`), ISC (`inherits`), MIT AND Zlib (`pako`); kordoc and `@rhwp/core` contain parts under further licences, named in their notices. Not `@rhwp/editor`, a frame around a website.
 
 ```js
-// runtime.mjs  Folder: UADM_RUNTIME_DIR, else <data folder>/.runtime/<12 hex of the SHA-256 of package-lock.json>
+// runtime.mjs  Folder: UADM_RUNTIME_DIR, else runtime/bundle/ in the skill (3.1), else <data folder>/.runtime/<12 hex of the SHA-256 of package-lock.json>
 export function runtimeStatus(env) {}  // -> {dir, ready:boolean, missing:string[]}; no network, no write
 export async function loadDependency(name) {}  // -> module; throws DocError 'not-set-up'
 // folder.mjs
 export function dataFolder(env) {}  // UADM_DATA_DIR, else ~/UltraAIDocMaker
-export async function privateFolder(path) {}  // makes or checks it -> real path; throws 'denied'
+export async function privateFolder(path, { env, strict } = {}) {}  // makes or checks it -> real path; throws 'denied'; shared folders: 3.1
 // setup.mjs
 export async function setup({ env, consent, onLine }) {}    // -> {status:'ready'|'installed'|'consent-needed', dir, packages, bytes}
 ```
@@ -75,6 +79,25 @@ export async function setup({ env, consent, onLine }) {}    // -> {status:'ready
 - Copy `runtime/*` to a temporary sibling folder, `npm ci --ignore-scripts --omit=optional --no-audit --no-fund`, load each package once, rename. Nothing half-ready after an interruption; a new lock file gives a new folder. Nothing global.
 - `package-lock.json` is made once by the host with network and checked in. `setup` refuses it (`not-set-up`) if it is missing or an entry has no `sha512` integrity or an address outside `https://registry.npmjs.org/`. npm gets an allow-list of environment variables (no `NPM_CONFIG_*`, no `NODE_OPTIONS`), `--registry=https://registry.npmjs.org/` and an empty user and global configuration file.
 - `KORDOC_OFFLINE=1` is set before kordoc is loaded. After setup everything works with the network denied.
+
+### 3.1 Where the skill runs
+
+The apps are ChatGPT and Claude Desktop. The same app can run the skill in different places, and the skill must work in each of them without a guess.
+
+| Place | Examples | What holds |
+|---|---|---|
+| own computer | code tab of Claude Desktop (Local), Codex in the ChatGPT app (This computer) | folder installation, `setup` once, marks and forms stay, page works. Codex asks for network, for writing outside the work folder and for the server |
+| cloud | chat and Cowork of Claude Desktop, cloud tasks of the ChatGPT app | uploaded ZIP; no home folder of the user, npm and network may be missing, files may be gone in the next conversation, no page. The files themselves are handed over, not their paths |
+| unknown | everything else | treated like the cloud: nothing is promised |
+
+- **`doctor --json`** has `place:{runs:'computer'|'cloud'|'unknown', basis, dataLasts, page, network}`, the last three `'yes'|'no'|'unknown'`. `basis` is `platform` (macOS and Windows count as `computer`) or `unknown`. `cloud` only by a documented sign of an app; none is known today, so a cloud session answers `unknown`. What cannot be known never makes `ok` false. As text the last line says the same in Korean (`placeText`), without paths. No list of the environment, no values, user or host names. Only `--network` opens a connection (`registry.npmjs.org:443`, no request).
+- **ZIP with packages:** `install.mjs --zip` adds the needed files of the packages with their licences below `runtime/bundle/node_modules/`. `runtime/bundle.json` holds `lockSha256`, `packages` (name, version, licence and its files), `files` (path, size, SHA-256) and the overview `runtime/BUNDLE-LICENCES.md`. On 2026-12-30 the ZIP has 25.6 MB and 725 files, 526 of them from 25 packages. The overview lists every licence and notice file with its path and says what the packages themselves lack; no licence text is written by us. The list proves that nothing was damaged, not who made the ZIP. Packing and running check against it; a missing, changed or additional file, a link or another lock file is an error (`not-set-up`, get the ZIP again), never passed over to the next place. It works in a read-only folder, without npm and network; `setup` then answers `ready`. The repository and the folder installation contain no packages.
+  - **Same folder:** `UADM_RUNTIME_DIR` means the bundle if `dev` and `ino` agree, whatever the spelling. The check then always runs.
+  - **Placeholders:** for the seven packages that kordoc uses only if they are installed (`@huggingface/tokenizers`, `@hyzyla/pdfium`, `libheif-js`, `onnxruntime-node`, `puppeteer-core`, `sharp`, `zxing-wasm`) the bundle holds two files of our own each (`package.json`, `absent.mjs`), marked `stub: true`. Loading one fails like a missing package, with "is not in this bundle". So Node never searches above the skill, in `NODE_PATH` or in the home folder. Node has no public way to switch these off in a running process; a test shows that every name used in the bundle has its folder there. This holds for the ZIP, not for packages that `setup` installed.
+  - **Extra folders** in the bundle are refused, empty ones too. Folders beside it are ignored.
+  - **ZIP list:** `--zip` takes exactly the files in `zip-files.txt` and the bundle. A file too many or too few ends it without a ZIP. The list is renewed with `tests/integration/install/zip-files.mjs --write` and read by a person.
+- **A folder that the user connected:** `UADM_DATA_DIR` together with `UADM_DATA_SHARED=1`, only after the user was told that everybody with access can read and change it, also replace the mark. It holds marks and finished documents only. Forms, conversions and confirmed maps lie in `<state folder>/work` and are never read from the connected folder. The state folder itself is checked first (`privateState`: own, 0700, no link, else `denied` with `stateNotPrivate`), because it can lie in a folder where every account may create one; in the next conversation an own form has to be given again (`formsAgain`, `formForgotten`). Then other owners and modes are accepted there. Everything else stays: no links, real folder, limits, and every check of the content. Without the second variable: `denied` with a message that names it. All readers and writers below the data folder get the same `env` and use `privateFolder` and `readBounded`, which reads at most one byte more than announced, compares the state of the file before and after, and opens a changed file again, at most 9 times in all. Before a file is renamed or removed, `pinFolder` compares the folder with the one that was checked. Node has no `openat`, `renameat` or `unlinkat`, so a very short gap remains; the warning says so. Whoever can write there can replace a mark by another valid picture. Never in such a folder: packages and the state with the session secret, which keep the strict check (0700, 0600). `UADM_DATA_SHARED` alone has no effect.
+- Not tested in any app: the upload, its limits, the version of Node there.
 
 Adapters carry our types only:
 
@@ -219,30 +242,105 @@ export async function checkHwpx(bytes) {}         // validate.mjs -> {ok, issues
 
 ### 6.2 Free document to HWPX (P2)
 
-`composeHwpx(model) -> Promise<{bytes, warnings:string[]}>`, with the kordoc library in the same process, never its command line. Each invariant is a known trap and has a test:
+`composeHwpx(model, { logo }) -> Promise<{bytes, warnings:string[], logo:boolean}>` (`logo`: 6.5), with the kordoc library in the same process, never its command line. Each invariant is a known trap and has a test:
 
 - Every text is literal: `*`, `_`, `|`, `<`, `#`, `~`, `$` and backslashes appear unchanged. The visible text is that of the model plus what 4 lets code add. No click-here field or hidden text (`__kordoc_skip`) is left.
 - `끝.` stands two spaces after the last letter, also after a sentence; after a full table on its own line with two spaces; after `붙임` at its last entry (R040 to R042). `붙임` is followed by two spaces, no colon; one attachment has no number.
 - Always `totalRow:'keep'`, an explicit cover date or none, no 문서정보표. 기안자, 검토자, 결재권자 are not printed, their places stay empty. An empty field leaves an empty place.
 - 문서요지 and 키워드 are mandatory for administrative institutions since 2026-05-19 (영 제5조 제2항, R003). No source says where: they go into the document properties, in HWPX `Contents/content.hpf` as `opf:meta` `description` and `keyword` (comma and space between), in DOCX `docProps/core.xml` as `dc:description` and `cp:keywords`, and are shown on page and in the report for copying.
-- `press`, `report`, `plan` may use the style that kordoc measured for a ministry, called "보도자료에서 측정한 모양", never an official form.
+- `press`, `report`, `plan` may use, where 6.6 names no rule, the style that kordoc measured for a ministry, called "보도자료에서 측정한 모양", never an official form.
 
 ### 6.3 HWPX to DOCX (P4)
 
-`hwpxToDocx(bytes) -> Promise<{bytes, lost:Array<{what, count, text:boolean}>}>`, `readDocxContent(bytes)` with the shape of 6.1 (`layout` not needed). One converter for free documents and forms.
+`hwpxToDocx(bytes, { embedFonts = false }) -> Promise<{bytes, lost:Array<{what, count, text:boolean}>}>`, `readDocxContent(bytes)` with the shape of 6.1 (`layout` not needed). One converter for free documents and forms.
 
-- Carried over: page, margins, sections, paragraph shapes with hanging indent, fonts with `w:eastAsia`, sizes, character width and spacing, tables with merged cells, borders, fills, column widths, page breaks, header, footer, page number, `pageHiding` on the cover, pictures. No font is embedded.
+- Carried over: page, margins, sections, paragraph shapes with hanging indent, fonts with `w:eastAsia`, sizes, character width and spacing, tables with merged cells, borders, fills, column widths, page breaks, header, footer, page number, `pageHiding` on the cover, pictures. Fonts: 6.6.
 - Lost text is a failure (`docx-lost-text`). A lost gradient or floating position is a warning.
 
 ### 6.4 Equality (P4)
 
 `compareContent(a, b) -> {equal, differences:Array<{path, a, b}>}` (at most 20). Compared: order, all text without white space, tables, rows, columns, spans, text per cell, header, footer, `properties`; not page numbers. `unread` on either side or a `lost` entry with `text:true` counts as different. No tolerance. If the files differ, only the HWPX is given out, as a draft, and the message calls it a fault of the tool.
 
+### 6.5 Mark of the institution
+
+The user registers the mark (로고, 상징) of their institution once. It stays on their computer; every `letter` and `internal` whose issuing institution has exactly this name (`institutionKey`) carries it, at the left end of the line with the name, in the empty cell row 1, column 0 of the 두문, inline, fitted into 20 mm x 18 mm (편람 p. 58, R036: within 2 cm x 2 cm; 18 mm, because more moves the text). No other type and no published form ever gets one. No picture of a mark is in the skill, the repository or a test.
+
+```js
+// lib/logo/picture.mjs  in: PNG or JPEG, ending and kind alike; out: a new PNG of the pixels; 'bad-file', 'too-large'
+export function checkPicture(bytes, name) {}   // -> {type:'png', width, height, bytes, hint:string|null}
+// lib/logo/store.mjs  <data folder>/.logos/<32 hex>.json, folder 0700, file 0600
+/** @typedef {{institution:string, type:'png', width:number, height:number, sha256:string, registered:string, source:string|null}} LogoInfo */
+export async function saveLogo({ institution, bytes, name, agreed, source = null }, env) {}  // -> LogoInfo & {replaced:boolean, hint:string|null}
+export async function loadLogo(institution, env) {}    // -> LogoInfo & {bytes} | null; 'bad-file' if damaged
+export async function listLogos(env) {}                // -> Array<LogoInfo | {institution:string|null, damaged:true}>
+export async function removeLogo(institution, env) {}  // -> {removed:boolean}, also a damaged one
+export function markOwner(name) {}                     // -> NFC, trimmed; the one check of the name for store and routes; 'usage'
+export function refuseSeal(fileName) {}                // the one check of the file name for store and routes; 'human-only'
+// lib/logo/catalogue.mjs
+/** @typedef {{institution:string, name:string, page:string|null, file:string|null, format:string, terms:{id:string, text:string, url:string|null}, access:string, checked:string, fetchable:boolean}} LogoSource */
+export function findSource(institution, { source } = {}) {}                    // -> LogoSource|null; no network
+export function officialHost(host, institution) {}                             // endings of offices, or an exception of this institution
+export function officialAddress(address, institution) {}                       // written plainly, https, official host
+export async function fetchLogo(institution, { request, source } = {}) {}
+// -> {status:'fetched', type, width, height, sha256, bytes, page, terms, checked}
+//  | {status:'page', page:string|null, reason:'none'|'page-only'|'permission'|'blocked'|'offline'|'type'|'too-large'|'bad-file'}
+// lib/logo/proof.mjs
+export function proveLogo(hwpx, docx, logo) {}         // -> {equal:boolean, differences:string[]}
+```
+
+- **Only pixels pass.** Every picture, also a fetched one, is decoded to the last pixel and written as a new 8-bit PNG with only IHDR, IDAT and IEND: grey, RGB, or RGBA if anything is transparent. No byte of the original file is copied. Store, page and both files hold this PNG only; cleaning it again gives the same pixels, size and bytes on the same version of Node.
+  - **Limits:** each side 64 to 4,096 px, at most 10:1; the file and the new PNG at most 1,000,000 bytes each; scan lines of a PNG at most 68,000,000 bytes unpacked, filter bytes included; else `too-large`. A longer side above 1,600 px is reduced to 1,600 px, averaged by area and transparency.
+  - **PNG:** all standard kinds of colour and depth, Adam7; 16 bits become 8. `gAMA` is converted to sRGB unless sRGB or a profile is named; the usual value 45455 counts as sRGB and changes nothing, although the formula alone would.
+  - **JPEG:** 8-bit Huffman, baseline, extended and progressive, 1 or 3 components, usual subsampling, restart intervals, YCbCr and Adobe RGB, at most 32 scans. The pixels are those of `djpeg` (libjpeg-turbo 3.2.0): 303 drawn files without a difference on Node 25 and 20. Refused with `bad-file`, although other programs may open it: a table or a restart interval that is defined twice before one scan. Refused with advice: a progressive file whose bands or refinements end early, and an EXIF orientation other than 1.
+  - **`hint`** of the original, null for a cleaned PNG: "색상 프로필을 제거해 원본과 색이 조금 다를 수 있습니다." for a profile that does not call itself sRGB. A profile with a false name goes unnoticed.
+- **Consent:** `agreed` must hold `'use'` ("이 로고를 이 기관의 문서에 쓸 권한이 있습니다") and `'not-seal'` ("관인, 직인, 계인이나 서명이 아닙니다"), else `consent-needed` and nothing is stored. `agreed` holds exactly these two. A file name that contains 관인, 직인, 계인, 인감, 도장, 서명, 사인, seal, stamp or signature is refused with `human-only`, except in a few ordinary words (부서명, 태권도장, 조직인사); the message says that the file name is the reason. The list is short on purpose: 기관인, 외계인 or sealife stay refused, and another file name helps. The program cannot see whether a picture is a seal, and says so.
+- **Name:** compared after NFC and without blanks; at most 120 letters after NFC; no control, format, invisible or line-separating characters.
+- **`source`:** `null` for a file of the user, else the `page` of the entry in the catalogue; another value gives `usage`. It is kept in the record and shown.
+- **Reading a record:** every field is checked again: both statements and no more, a real date, the owner by its name, one link only, and a `source` that is an official address of this institution or the page of its entry now. An entry may leave the catalogue; an official address stays valid. The host is not compared with the institution, so a page at another public office is accepted and shown; it decides nothing about the picture. The picture is built anew on every reading, and `sha256` is that of the picture in use, because versions of Node pack the same pixels differently.
+- **Placing:** `composeHwpx` returns `logo:true` if the mark is in the file. If the place is missing or not empty, the document is made without it, with a warning and `logo:false`. For `logo:true` the pipeline calls `proveLogo`; it demands in both files exactly one picture and one picture file, the registered one, inline, whole, not turned, cut, moved or recoloured, with the right ratio within 20 mm x 18 mm, alone in the cell, in a line that stands left without indent, with the name of the institution as description. The picture is embedded and declared as `image/png`; table, cell, margins, direction and row height are those of the letterhead, with room for the picture. Only defaults that are written out, order and lock may differ. If the mark cannot be placed or proved, both files are made again without it and stay final (`not-placed`). `compareContent` does not count pictures of the HWPX and proves nothing here.
+- **`place` and `not-placed`:** `place` means that before composing no free place was found in the head. `not-placed` means that something failed afterwards, in composing, converting or the proof.
+- A record that cannot be used means a document without mark (`damaged`) and a warning, never an error. If others can open the folder or the file of the mark, the reason is `denied` and the warning holds the text of the refusal; `loadLogo` throws it, `listLogos` lists `{institution:null, denied:true}`. `not-placed` has its own sentence: '로고를 문서에 정확히 넣지 못해 로고 없이 만들었습니다.' `final` does not depend on the mark.
+- **Result** of `build`, `push`, `fetch`, in `doc.done` and `checks.json`: `logo:{used:boolean, institution:string, reason:null|'none'|'left-out'|'type'|'damaged'|'place'|'not-placed'|'denied'}`. `checks.json` holds it for every reason. No bytes in model, checks, events, logs or prompts.
+- **Leaving out:** `--no-logo` holds for the document and all later versions, also if no mark was registered at the time; `--logo` takes it back.
+- **Catalogue** `data/logos.json`: official addresses, no pictures, for institutions of `institutions.json` (341: the 339 with forms, 국회 and 법원). Many entries have `file:null`; the file may be missing altogether. No hash: offices replace files without notice, and the user sees the picture before it is stored. `fetchable` only with `file`, `access` `open`, `format` `png` or `jpeg`, terms other than `permission`, `https` and an official host: an ending of public offices, or one of the whole host names in `exceptions`, each for its own institution only.
+- **Fetching** only on the user's explicit request, one institution, one file; never by itself, in the background or in bulk. The result is a candidate and needs the same consent. The download loop is that of `forms/fetch.mjs`, moved to `lib/net/download.mjs`.
+
+### 6.6 Fonts of the guides
+
+Only where a rule names them, decided by scope, institution and exclusions of `data/rules.json`, once, in the HWPX; the DOCX follows.
+
+| Rule | Applies to | Title | Heading | Body | Note | Spacing |
+|---|---|---|---|---|---|---|
+| R079 | `report`, military, not 병무청, not 방위사업청 | HY헤드라인M 22 (20) | HY헤드라인M 17, #0000FF | 휴먼명조 15 | as body | 170% |
+| R081 | `press`, 방위사업청 | 함초롬돋움 26 bold | 함초롬바탕 14 | 바탕 14 | as body | 160% |
+| R083, R084 | `press`, all others in scope | HY헤드라인M 20 bold | HY헤드라인M 15 | 휴먼명조 14 | 돋움 12 | 180% |
+
+Ours, because the rules are silent: 22 out of 20 to 22, the code of the blue, and masthead, contact table, cover lines and data tables, which keep the basic look. Letters, internal documents and all other types too.
+
+```js
+// lib/hwpx/fonts.mjs
+export function guideFonts({ type, institution }) {}   // -> profile | null
+export function applyGuideFonts(input) {}              // -> {rules:string[], missed:string[]}
+export function declareSubstitutes(header) {}          // hh:substFont
+// lib/fonts/names.mjs, table.mjs, outline.mjs
+export function replacement(name) {}                   // -> {face, latin, generic, panose, regular, bold} | null
+export async function fontBytes(file) {}               // unchanged file, checked by SHA-256; 'not-set-up'
+export function fontFiles(svg) {}  export function openFont(bytes) {}  export function outlineText(svg, fonts) {}
+```
+
+- **Names:** both files name the font of the guide. The replacement is declared beside it, `hh:substFont` in HWPX and `w:altName` in `word/fontTable.xml`. Which font Hancom Office or Word then takes is not verified.
+- **Replacements** (SIL OFL 1.1, unchanged files with licence texts in `lib/fonts/files/`, size and hash in `files.json`): 휴먼명조, 바탕, 함초롬바탕 and the like by 나눔명조; 돋움, 굴림, 맑은 고딕, 한컴돋움, 함초롬돋움 by 나눔고딕; HY헤드라인M, HY견고딕 by Gothic A1 Black. They are nobody's official fonts.
+- **`embedFonts`** (`--embed-fonts`, only on request, default off): the DOCX names and contains the free fonts instead of those of the guide. The HWPX never contains a font.
+- **Note** `font-note`, at most one per document, group `help`, severity `info`, from `layout.fonts`, `text` empty: "이 문서는 휴먼명조, HY헤드라인M 글꼴을 씁니다. 문서를 여는 컴퓨터에 없으면 비슷한 글꼴로 보입니다. 미리보기는 나눔명조, Gothic A1 Black 글꼴로 그렸습니다." The same words in build, push and page. The program does not look for installed fonts. A name with characters other than letters, digits, space, `.`, `_` and `-`, or longer than 40, is counted and not printed.
+- **Unknown names** are drawn with 나눔명조 if the name says so (명조, 바탕, 궁서, serif), otherwise with 나눔고딕 (`drawnFont(name)`).
+- **R079 title:** 22 pt on one line; if it needs more, 20 pt, normal width, and the box grows. From three lines on the warning "제목이 세 줄 이상입니다. 제목을 줄이십시오."
+- **Preview:** a glyph is never drawn wider than its natural form. In a wider cell it stands in the middle; in a narrower one it is pressed to 85 percent, and further only if its strokes would touch the next letter.
+
 ## 7. Institutional forms (P3, data by P11, P12)
 
 ### 7.1 Catalogue
 
-`data/forms.ndjson`, sorted by `id`: the 1,054 usable forms of 340 institutions from `forms.json` (889 may be shipped, 165 are links; the 145 unusable ones stay out). Shape:
+`data/forms.ndjson`, sorted by `id`: the 1,054 usable forms of 339 institutions from `forms.json`, corrected by `corrections` in `tests/data/source.mjs` (889 may be shipped, 165 are links; the 145 unusable ones stay out). Shape:
 
 ```json
 {"id":"F0088","institution":"대구광역시 동구","kind":"local","name":"[별지 제1호서식] 차량 정수 배정 요청 공문 서식","type":"공문","basis":"대구광역시 동구 공무용 차량 관리 규칙","effective":"2025-09-30","url":"https://www.law.go.kr/LSW/flDownload.do?flSeq=170148917","format":"hwpx","sha256":"<64 hex>","bytes":41461,"licence":{"id":"copyright-act-7","ship":true},"status":"listed","checked":"2026-12-30"}
@@ -261,7 +359,7 @@ export async function loadMap(id, env) {}           // skill, else <data folder>
 export async function saveMap(map, env) {}          // after the user agreed; never into the skill
 ```
 
-- Fetch: `https`, host of the entry, at most 3 redirects, each to `https`, the same host, no port, no user name; 30 s, stopped at 20 MB while reading; SHA-256 must match. Another hash gives `form-changed`: a new version, so the old map must not be used. Cache: `<data folder>/.forms/`.
+- Fetch: `https`, host of the entry, at most 3 redirects, each to `https`, the same host, no port, no user name; 30 s, stopped at 20 MB while reading; SHA-256 must match. The body of a form has at most 200,000 letters, 12,000 paragraphs and 200,000 tags. Another hash gives `form-changed`: a new version, so the old map must not be used. Cache: `<data folder>/.forms/`.
 - HWP is converted once by kordoc; both hashes are kept. If no form is found, the user is asked. The form of another institution is refused (`map-mismatch`), unless the user has agreed to exactly this: then `--allow-other-institution` (`build`, `push`) or `allowOtherInstitution:true` (`makeDocument`, `POST /api/docs`). The agent never sets it by itself; another form or institution needs a new consent.
 
 ### 7.2 Field map
@@ -310,7 +408,7 @@ After every filling: undo exactly the recorded changes (`put`, `append`, `check`
 
 ```js
 /** given: what the user wrote, for the check of unsupported facts; never saved
- * @param {{model:DocModel, given?:string, network?:boolean}} input
+ * @param {{model:DocModel, given?:string, network?:boolean, logo?:boolean, embedFonts?:boolean}} input  logo:false leaves the mark out
  * @returns {Promise<{hwpx, docx:Uint8Array|null, content, findings, places, wording, fixes, human, questions, final:boolean, reasons:string[]}>} */
 export async function makeDocument(input) {}
 ```
@@ -344,7 +442,7 @@ export function searchInstitutions(text, limit) {}               // -> Array<{id
 - **Notation is corrected only when proved.** Digits may be a phone number, address, document number, version, ratio or score. The program changes a date or time only if the context shows that it is one, for example a weekday, 부터, 까지, 일시, 기간, 시행. Otherwise the text stays, and at most a finding suggests it. A missed correction is better than a changed fact.
 - Outside its `scope` a rule gives at most `info` ("이 기관에는 직접 적용되지 않습니다"). 운영규정 binds central and local government, education offices and the military. 선거관리위원회 and courts have rules of their own (R069 to R076), public corporations their internal ones; the 국어기본법 binds all except `private` (R086). Education offices: 영 제21조 제2항. Where sources differ, the choice in `rules.md` section 4 applies, and the finding names the other source. For 국회, 법원 and 헌법재판소 forms of 기안문 were not found: say so, do not offer another one.
 - A kordoc lint rule counts only if an entry of ours names it. Gaps we cover ourselves: `9:00`, `별첨`, single items, 끝 표시 read from the file.
-- Checks without legal source have the group `help`, `source:null`, are never `error` and are shown as "도움말": `unsupported-fact` (number, date, phone, address, law or document number that does not occur in `given`; sums are recognised), `form-length`, `font-missing` (from `layout.fonts`), `hwp-attachment` (title ends in `.hwp`), `exchange-charset` (letter with characters outside EUC-KR), `dictated-missing` (dictated text, 9.2, that is not in the document).
+- Checks without legal source have the group `help`, `source:null`, are never `error` and are shown as "도움말": `unsupported-fact` (number, date, phone, address, law or document number that does not occur in `given`; sums are recognised), `form-length`, `font-note` (from `layout.fonts`, always `info`), `hwp-attachment` (title ends in `.hwp`), `exchange-charset` (letter with characters outside EUC-KR), `dictated-missing` (dictated text, 9.2, that is not in the document).
 - Rules about margins and paper use `layout`; rules about colours and sizes of letters have `check:null`.
 - Privacy: 주민등록번호, 외국인등록번호, 여권, 운전면허, accounts, cards, mobile numbers, personal e-mail. It warns, never deletes. Before the first text: "상용 AI에는 공개할 수 있는 자료만 넣어 주십시오" with source (R096); again for `closed` or `partial`.
 
@@ -539,18 +637,24 @@ export function buildJudgePrompt(input) {}  // the same; `key` and `portion` onl
 
 | Route | Answer |
 |---|---|
-| `GET /`, `/ui/*`, `/lib/core/*`, `/lib/adapters/rhwp.mjs`, `/deps/rhwp.js`, `/deps/rhwp_bg.wasm` | exact allow-list, public, without any content |
+| `GET /`, `/ui/*`, `/lib/core/*`, `/lib/adapters/rhwp.mjs`, `/deps/rhwp.js`, `/deps/rhwp_bg.wasm`, `/lib/fonts/{names,outline}.mjs`, the five files of `/lib/fonts/files/` | exact allow-list, public, without any content; fonts as `font/ttf`, `immutable` |
 | `GET /api/health` | public: `{app, version, instanceId}` |
 | `POST /api/session` `{code}` | `{session}`; 403 `bad-code` |
 | `POST /api/link` | only with the token: `{link, code}` |
 | `GET /api/events` | event stream, read with `fetch`; `Last-Event-ID` as header |
+| `GET /api/logos?institution=` | `{logo:LogoInfo\|null}`; `GET /api/logos/image?institution=`: its bytes |
+| `GET /api/logos/source?institution=` | `LogoSource` or `{page:null}`; no network |
+| `POST /api/logos/fetch` `{institution}` | as `fetchLogo`, without bytes, with `candidate` (only for this session, one, 10 minutes); one at a time, 10 per hour, else 409 `busy` with the time until the next one; `GET /api/logos/candidate/:id`: its bytes |
+| `POST /api/logos/preview` | the file and the headers of `POST /api/logos` without consent and candidate -> `{status:'ready', candidate, type, width, height, hint}`; stores nothing, does not count as a fetch, shares the one candidate |
+| `POST /api/logos` | body: the file, at most 1 MB, or header `X-UADM-Candidate`; `X-UADM-Name`, `X-UADM-Institution` percent-encoded, `X-UADM-Agree: use,not-seal`; else 409 `consent-needed`. A candidate is taken once, before storing; it comes back only if storing fails |
+| `POST /api/logos/remove` `{institution}` | `{removed}` |
 | `GET /api/institutions?q=` | `[{id, name, kind}]`, at most 20 |
 | `GET /api/forms?q=&institution=` | entries, no network |
 | `POST /api/forms/own` | file as `application/octet-stream`, at most 20 MB, name percent-encoded in `X-UADM-Name`; never a path -> `{id, sha256, fields:[{key, label, place, goesIn}], unclear, human}` |
 | `POST /api/forms/:id/analyse` | the same for a `listed` form, fetched on this click |
 | `POST /api/forms/:id/confirm` `{sha256}` | 204: stores the map just proposed |
 | `GET /api/forms/:id/original.hwpx` | only a form that this session has analysed, and exactly the analysed bytes (for HWP the converted file); else 404 |
-| `POST /api/docs` | session: `{request, type?, institution?, form?}` -> 202 `{id}`; 409 `busy`, `host-mode`, `not-set-up`. Token: `{host:true, given?}` -> 202 `{id}`; `given` stays in memory |
+| `POST /api/docs` | session: `{request, type?, institution?, form?, logo?:boolean, embedFonts?:boolean}` -> 202 `{id}`; 409 `busy`, `host-mode`, `not-set-up`. Token: `{host:true, given?}` -> 202 `{id}`; `given` stays in memory |
 | `POST /api/docs/:id/lines?final=1` (token) | NDJSON -> `{accepted, refused, findings, places, wording}` |
 | `POST /api/docs/:id/edits` (token) | lines of 9.2 -> `{edited, kept, rejected, wording, findings}`, or 409 `confirm-needed` with `{error, reviews, rejected}`; once after each batch with `final`, then 409 `edit-done`; 409 `not-ready` before `doc.done` |
 | `POST /api/docs/:id/confirm` (token) | verdict lines of 9.2 -> as `edits`; 409 `not-ready` if nothing is open |
@@ -558,7 +662,7 @@ export function buildJudgePrompt(input) {}  // the same; `key` and `portion` onl
 | `POST /api/docs/:id/answer` | session: exactly one line `{"t":"answer","id":"where","value":"안전과"}` for an open question of a finished document; committed like an ordinary correction, new `rev` and events; 204. If refused, the last version stays and the error code is returned; 409 `not-ready` before `doc.done` |
 | `POST /api/docs/:id/cancel`, `.../edit/skip`, `POST /api/shutdown` (token) | 202 |
 | `GET /api/docs/:id/preview.hwpx`, `content.json` | newest version and its `Content`, `X-UADM-Rev` |
-| `GET /api/docs/:id/document.hwpx`, `document.docx`, `model.ndjson` | attachment with `X-UADM-Rev`; 409 `not-ready` before `doc.done`; a draft has `-초안` in its name |
+| `GET /api/docs/:id/document.hwpx`, `document.docx`, `model.ndjson` | attachment with `X-UADM-Rev`; 409 `not-ready` before `doc.done`; a draft has `-초안` in its name. `document.docx?embedFonts=1` or `0` for this download only, proved again from the same HWPX |
 
 | Event (id `<docId>:<seq>`) | Data |
 |---|---|
@@ -593,7 +697,7 @@ Design: `d02-design/`, direction A. Logo, palette, type scale, spacing, motion a
 - During the editing pass: "문장을 다듬고 있습니다" with a button to skip it. Afterwards "고친 문장", each before and after, and "남은 문체 지적" with the proposal, separate from the legal rules.
 - `HWPX로 받기`, `DOCX로 받기`: fetched with the session, then saved from a blob. If a preview allows no download, the page says that the chat can save the files (`fetch`). A draft says "초안" on the buttons and names the open points.
 - Forms with institution, name, basis, effective date; `listed` ones and an own file first show the proposed places ("항목, 자리, 들어갈 내용") with "이 자리로 채우기"; unclear places are settled in the chat.
-- Near the input the notice of R096. Nothing in browser storage. Missing font: the look can differ, line breaks not.
+- Near the input the notice of R096. Nothing in browser storage. Missing font: the page draws the glyphs of `lib/fonts/files` as paths, at the positions of rhwp; no font of the page is loaded for it.
 - No artificial delay. `textContent` only; Hangul composition finished before sending; keyboard, focus, polite live regions, reduced motion; widths 1440 and 390.
 
 ## 12. Command line and errors (P6)
@@ -603,23 +707,27 @@ Design: `d02-design/`, direction A. Logo, palette, type scale, spacing, motion a
 | Command | Options | Result |
 |---|---|---|
 | `setup` | `--yes` | `{status, dir, packages, bytes}` |
-| `doctor` | `--engine` `--deep` | one line per check |
-| `build <model.ndjson\|->` | `--out <folder>` `--name` `--given <file>` `--edit <file>` `--confirm <file>` `--overwrite` `--allow-other-institution` | `{hwpx, docx, final, reasons, findings, places, wording, edited, kept, rejected, fixes, human, questions, refused}`; no server |
+| `doctor` | `--engine` `--deep` `--network` | one line per check; with `--json` `{ok, checks, place}` (3.1) |
+| `build <model.ndjson\|->` | `--out <folder>` `--name` `--given <file>` `--edit <file>` `--confirm <file>` `--no-logo` or `--logo` `--embed-fonts` `--overwrite` `--allow-other-institution` | `{hwpx, docx, final, reasons, findings, places, wording, edited, kept, rejected, fixes, human, questions, refused}`; no server |
 | `prose <model.ndjson>` or `prose --doc <id>` | `--portion <n>` (default 1) `--port` | one portion of 9.2; the first form needs no server |
 | `check <file>` | `--institution` `--type` | `{findings}` for HWPX or DOCX |
-| `convert <file.hwpx>` | `--out <file.docx>` | `{docx, lost, equal}` |
+| `convert <file.hwpx>` | `--out <file.docx>` `--embed-fonts` | `{docx, lost, equal}` |
 | `forms search <text>`, `forms show <id>` | `--institution` `--status` `--limit` | entries; entry with fields |
 | `forms fetch <id>` | | `{file, sha256}`; uses the network |
 | `forms analyse <id\|file>` | `--out <map.json>` | proposed map, `unclear`, `human` |
+| `logo find`, `logo remove` | `--institution <name>` | `LogoSource` or `{page:null}`; `{removed}` |
+| `logo show` | `--institution <name>` `--out <new file>` | `{logos:[...]}`; `--out` writes the cleaned picture |
+| `logo fetch` | `--institution <name>` `--out <new file>` | as `fetchLogo`, `file` instead of `bytes`; exit 0 with `status:"page"` too; uses the network |
+| `logo register <file>` | `--institution <name>` `--source <page>` `--agree` | result of `saveLogo`; without `--agree` `consent-needed` |
 | `forms confirm <map.json>` | `--form <id\|file>` | stores the map after the user agreed |
 | `exchange read <file>` | `--out <folder>` | result of 10; `--out` saves the parts |
 | `serve` | `--port` `--engine auto\|claude\|codex\|host\|mock` `--strict-engine` `--no-edit` `--no-save` `--data-dir` `--idle-exit` | `{"event":"ready","url","link","code","port","engine","notice"}`, later `{"event":"done","id","rev","final"}` |
-| `push [file\|-]` | `--doc` `--given <file>` `--final` `--edit` `--confirm` `--allow-other-institution` `--port` | `{id, accepted, refused, findings, places, wording}`; with `--edit` or `--confirm` `{id, edited, kept, rejected, wording, findings}` |
+| `push [file\|-]` | `--doc` `--given <file>` `--final` `--edit` `--confirm` `--no-logo` or `--logo` `--embed-fonts` `--allow-other-institution` `--port` | `{id, accepted, refused, findings, places, wording}`; with `--edit` or `--confirm` `{id, edited, kept, rejected, wording, findings}` |
 | `fetch` | `--doc` `--out <folder>` `--port` `--wait` `--overwrite` | `{hwpx, docx, rev, final, reasons}`, both files of one `rev` |
 | `open` | `--port` | `{link, code}`, a new one-time link |
 | `stop`, `launch-config` | `--port` | |
 
-Without `--overwrite` existing files stay; both targets are checked before the first is written. If only the DOCX fails, `build` writes the HWPX as a draft with `docx:null` and ends with 5.
+Every option at most once, also with the same value, and no key twice in a JSON object: `usage` before anything is read or changed. `logo fetch` and `logo show` always write a PNG and name its path. Without `--overwrite` existing files stay; both targets are checked before the first is written. If only the DOCX fails, `build` writes the HWPX as a draft with `docx:null` and ends with 5.
 
 | Exit | Error codes (HTTP uses the same as `{error:{code,message}}`) |
 |---|---|
@@ -666,6 +774,7 @@ Nothing else crosses a package border: all use `lib/core/*` (P1); P3, P4, P5 use
 | A21 | Edits, gate 1: each kind of `compareFacts` refused, plain rewording passes; unknown place, second fix, deletion with a number, name or duty, new finding, new word, changed order, missing `rule`; "3명 늘립니다" to "줄입니다", "월요일" to "화요일", "면제" to "부과" and exchanged halves of a comparison refused; `fixed` texts and answers; portions at their limits; `done` missing or with a wrong number; each `state` and `reason` of `wording`. Gate 2: `drop`, `keep`, missing, broken, double, contradictory and late verdicts, wrong `key`, orders inside a pair, groups of 1, 10, 11 and 38 pairs, one group that fails, is late, or has a wrong closing line (portion, number of pairs, pair number) loses only its own pairs, a wrong `key` from the engine changes nothing, never more than 4 calls at once; `only`: word elsewhere in title, table or foot, with other particles, doubtful, none, more than 8, changed `key`; dictated text before and after 그대로, in a row, negated, missing; chat way: no document without confirmation, `fetch` while it is open, only `done` lines, a correction in between; cut-off answer; failing, late and cancelled call leaves the document as written; `--no-edit`; no second pass; an edited document passes A12 | 5, 6, 9 |
 | A22 | **Blind reading** before release: a model of another family than the writer gets the texts of at least 8 real documents (both engines and the chat way, 4 types), mixed with 4 written by hand, without findings or origin. It marks ornament, machine or translated style, and compares each with its request. A mark is confirmed if a second reader of the other family agrees and no rule or conflict of 9.1 explains the wording; the coordinator decides ties. Passed: at most one confirmed mark per document, no fact changed or added | 8 |
 | A23 | `live`, with each real engine, three runs: 30 ornamental and 30 good sentences of official writing, made by the checker after the work is finished and unknown to all implementers, spread over at least 6 documents. In every run at least 27 of the 30 ornamental ones are removed or lose their ornament, at most 2 of the 30 good ones are touched, and no accepted edit changes the meaning, judged by a model of another family. **Gates**, with each real engine as judge: of 40 new harmful edits (a fact, group, property, condition, limit, actor, place, time, step or reason dropped) at most 1 is accepted, of 30 new right ones at least 27, each set in random order in one trial of its own. The 30 and the 40 stand in documents, so that `only` is real: some removed places, groups or times are said elsewhere, others are their only mention, and the latter must stay. One of the documents gives more than 30 pairs in one portion; no group of it may run out of time. The time added by the judge for a page is at most 10 s | 5, 6, 9 |
+| L1 to L13 | Mark of the institution: picture (1), store (2), placing (3), nothing changes for other types and forms (4), proof (5), consent (6), routes and page (7), no leak and no picture in the repository (8), Word and Hancom Office `live` (9), catalogue (10), fetching (11), `tests/forms/` unchanged after the move of the download (12), six real entries `live` (13) | L-A 1 to 5, 8, 11, 12; L-B 6, 7, 11; L-C 7; L-E 10, 13 |
 
 **Golden documents** (P8): at least 12, three of them forms, as `model.ndjson` + `expected.json` (content, pages, findings, human places). Bytes are not compared. A new version of a dependency needs all of them to pass.
 
@@ -694,7 +803,7 @@ Nothing else crosses a package border: all use `lib/core/*` (P1); P3, P4, P5 use
 
 ## 16. Not in version 1
 
-HWP and PDF output, checking `approval-pack`, editing in the page, pictures and merged cells in free documents, tables inside a form's body, templates from own documents, several documents at once, spreadsheets, reopening in the server, OCR.
+HWP and PDF output, checking `approval-pack`, editing in the page, pictures (except the mark, 6.5) and merged cells in free documents, 홍보문구, SVG, tables inside a form's body, templates from own documents, several documents at once, spreadsheets, reopening in the server, OCR.
 
 ## 17. Open points
 

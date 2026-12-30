@@ -137,8 +137,8 @@ test('A13 help signals stay advisory', () => {
   const form = { id: 'F0000', values: { name: '해든군' } }
   const map = { fields: [{ key: 'name', kind: 'text', max: 2 }] }
   const filled = reading([table('해든군')], model().meta, { fonts: ['시험 글꼴'], pages: [] })
-  const hits = checkContent(filled, { model: model('', { type: 'form', form }), rules: [], map, availableFonts: [] })
-  assert.deepEqual(hits.map(h => h.rule), ['form-length', 'font-missing'])
+  const hits = checkContent(filled, { model: model('', { type: 'form', form }), rules: [], map })
+  assert.deepEqual(hits.map(h => h.rule), ['form-length', 'font-note'])
   for (const s of ['일정', '점검']) {
     assert.deepEqual(checkModel(model(s), { rules: [] }), [])
     assert.deepEqual(checkModel(model('', { type: 'form', form }), { rules: [], map: { fields: [{ key: 'name', max: 4 }] } }), [])

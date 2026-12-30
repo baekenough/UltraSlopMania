@@ -57,6 +57,7 @@ export const EXIT_CODES = Object.freeze({
   'host-mode': 6,
   'not-ready': 6,
   'edit-done': 6,
+  'check-slow': 6,
   'confirm-needed': 6,
   'doc-mismatch': 6,
   'form-unknown': 7,
@@ -70,5 +71,6 @@ export const EXIT_CODES = Object.freeze({
 });
 
 export const ERROR_MESSAGES = Object.freeze({
+  'check-slow': '설치한 패키지를 확인하는 데 시간이 너무 오래 걸렸습니다. 패키지가 없다는 뜻은 아닙니다. 잠시 뒤 다시 시도하십시오.',
   'confirm-needed': '원문과 수정안을 비교해 어떤 문장을 쓸지 확인해 주십시오.',
 });

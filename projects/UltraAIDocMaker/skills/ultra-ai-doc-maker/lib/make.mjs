@@ -18,16 +18,20 @@ import { applyEdits, checkEdits, editPlaces, parseVerdicts, prosePortions } from
 import { hwpxToDocx } from './docx/convert.mjs';
 import { readDocxContent } from './docx/content.mjs';
 import { compareContent } from './docx/parity.mjs';
+import { loadLogo } from './logo/store.mjs';
+import { proveLogo } from './logo/proof.mjs';
 import { canonicalContacts, contactQuestions, includeOmissions, printableLetter } from './server/contact.mjs';
 
 /** @typedef {import('./core/types.mjs').DocModel} DocModel */
 /** @typedef {{model:DocModel, given?:string, network?:boolean, allowOtherInstitution?:boolean,
- * env?:NodeJS.ProcessEnv, rules?:object[], answers?:string[]}} Input */
+ * env?:NodeJS.ProcessEnv, rules?:object[], answers?:string[], logo?:boolean, embedFonts?:boolean}} Input */
 /** @typedef {ReturnType<typeof prosePortions>} Prose */
 /** @typedef {{prose?:Prose, read?:number[], judged?:number[], unjudged?:Set<string>,
  * reason?:'chat'|'off'|'skipped'|'engine'|'time'|'judge'|'confirm'}} Pass */
 const data = fileURLToPath(new URL('../data/', import.meta.url));
 const mismatch = () => new DocError('map-mismatch', '서식과 입력 위치가 맞지 않습니다.');
+const logoFault = '등록한 기관 로고를 넣지 못해 로고 없이 만들었습니다. 로고를 다시 등록해 주십시오.';
+const placementFault = '로고를 문서에 정확히 넣지 못해 로고 없이 만들었습니다.';
 const fault = '도구 오류로 두 파일의 내용을 일치시키지 못했습니다. HWPX 초안만 제공합니다.';
 
 // Only diagnostics assembled from public labels and validated paths may cross the server boundary.
@@ -281,11 +285,45 @@ async function outputProperties(bytes, model, printable) {
   return changed || omitted.size ? pkg.save() : bytes;
 }
 
+/** Find the registered mark. A stored file that cannot be used is no error of the document.
+ * @param {DocModel} model @param {Input} input */
+async function markFor(model, input) {
+  const institution = model.institution.name;
+  if (!['letter', 'internal'].includes(model.type)) return unmarked(institution, 'type');
+  if (input.logo === false) return unmarked(institution, 'left-out');
+  try {
+    const picture = institution ? await loadLogo(institution, input.env ?? process.env) : null;
+    if (picture) return { picture, logo: { used: true, institution, reason: null } };
+  } catch (error) {
+    if (error.code === 'denied') return { ...unmarked(institution, 'denied'), refusal: error.message };
+    return unmarked(institution, error.code === 'bad-file' ? 'damaged' : 'not-placed');
+  }
+  return unmarked(institution, 'none');
+}
+
+function unmarked(institution, reason) {
+  return { picture: null, logo: { used: false, institution, reason } };
+}
+
 /** @param {Input} input */
 export async function makePreview(input) {
-  const { model, rules, fixes, issues = [] } = prepare(input);
+  const prepared = prepare(input);
+  const mark = await markFor(prepared.model, input);
+  if (!mark.picture) return preview(prepared, input, mark);
+  try {
+    return await preview(prepared, input, mark);
+  } catch {
+    // If the document itself is at fault, the same error comes back from here.
+    return preview(prepared, input, unmarked(mark.logo.institution, 'not-placed'));
+  }
+}
+
+async function preview({ model, rules, fixes, issues = [] }, input, { picture, logo, refusal }) {
   const printable = printableLetter(model);
-  const built = model.form ? await fill(model, input) : await composeHwpx(printable);
+  const built = model.form ? await fill(model, input)
+    : await (picture ? composeHwpx(printable, { logo: picture }) : composeHwpx(printable));
+  // The place in the head may be missing or taken. The composer then warns and leaves the mark out.
+  if (picture && !built.logo) ({ picture, logo } = unmarked(logo.institution, 'place'));
   const hwpx = model.form ? built.bytes : await outputProperties(built.bytes, model, printable);
   if (!(await checkHwpx(hwpx)).ok) {
     throw new DocError('hwpx-invalid', 'HWPX 구조를 확인하지 못했습니다. 파일을 만들지 않았습니다.');
@@ -293,23 +331,29 @@ export async function makePreview(input) {
   const reading = await readHwpxContent(hwpx);
   const { map = null, open = [], findings = [], warnings = [] } = built;
   const pages = model.form ? built.pages : null;
-  return { model, rules, fixes, issues, map, hwpx, reading, content: reading.content, open, findings, warnings, pages };
+  return {
+    model, rules, fixes, issues, map, hwpx, reading, content: reading.content, open, findings, warnings, pages, picture, logo, refusal,
+  };
 }
 
-/** Only HWPX bytes enter the converter. Unread objects cannot prove equality. */
-export async function convertChecked(hwpx, reading) {
+/** Only HWPX bytes enter the converter. Unread objects cannot prove equality.
+ * The readers do not compare pictures, so a mark needs a proof of its own. */
+export async function convertChecked(hwpx, reading, picture = null, embedFonts = false) {
   try {
-    const { bytes, lost } = await hwpxToDocx(hwpx);
+    const { bytes, lost } = await hwpxToDocx(hwpx, { embedFonts });
     const other = await readDocxContent(bytes);
     if (lost.some(item => item.text) || reading.unread.length || other.unread.length) {
       return { docx: null, lost, equal: false, code: 'docx-lost-text' };
     }
-    if (!compareContent(reading, other).equal) {
+    if (!compareContent(reading, other).equal || (picture && !(await proveLogo(hwpx, bytes, picture)).equal)) {
       return { docx: null, lost, equal: false, code: 'not-equal' };
     }
     return { docx: bytes, lost, equal: true };
   } catch (error) {
     if (['not-set-up', 'denied', 'EPERM', 'EACCES'].includes(error.code)) throw error;
+    if (error instanceof DocError && error.code === 'bad-file') {
+      return { docx: null, lost: [], equal: false, code: error.code, message: cleanText(error.message) };
+    }
     if (error.code === 'too-large') {
       const message = error instanceof DocError ? cleanText(error.message) : 'DOCX 변환 한도를 넘었습니다.';
       return { docx: null, lost: [], equal: false, code: error.code, message };
@@ -384,10 +428,22 @@ export function wordingFor(prose, findings, pass = {}) {
   return { state, reason, read, places };
 }
 
+/** A mark must not cost the user the second file. Try once without it. @param {Input} input */
+async function makePair(input) {
+  const marked = await makePreview(input);
+  const converted = await convertChecked(marked.hwpx, marked.reading, marked.picture, input.embedFonts);
+  if (converted.docx || !marked.picture) return { preview: marked, converted };
+  const plain = await makePreview({ ...input, logo: false });
+  const other = await convertChecked(plain.hwpx, plain.reading, null, input.embedFonts);
+  if (!other.docx) return { preview: marked, converted: other.code === 'bad-file' ? other : converted };
+  return { preview: { ...plain, logo: { ...plain.logo, reason: 'not-placed' } }, converted: other };
+}
+
 /** @param {Input} input @param {Pass} [pass] */
 export async function buildVersion(input, pass) {
-  const preview = await makePreview(input);
-  const { model, rules, fixes, map, hwpx, content, reading, open, pages } = preview;
+  const { preview, converted } = await makePair(input);
+  if (converted.code === 'bad-file') throw new InputError('bad-file', converted.message);
+  const { model, rules, fixes, map, hwpx, content, reading, open, pages, logo } = preview;
   const findings = withIssues(unique([
     ...preview.findings,
     ...await checkModel(model, { rules, map, given: input.given }),
@@ -397,7 +453,10 @@ export async function buildVersion(input, pass) {
   const places = editPlaces(model, findings, { map });
   const prose = prosePortions(model, findings, { map, rules, answers: input.answers ?? [], given: input.given });
   const wording = wordingFor(prose, findings, pass);
-  const { docx, lost, code, message } = await convertChecked(hwpx, reading);
+  const { docx, lost, code, message } = converted;
+  if (logo.reason === 'damaged') findings.push(warning('logo', logoFault));
+  if (logo.reason === 'not-placed') findings.push(warning('logo', placementFault));
+  if (logo.reason === 'denied') findings.push(warning('logo', preview.refusal + ' 기관 로고 없이 만들었습니다.'));
   for (const message of preview.warnings) findings.push(warning('hwpx', message));
   for (const item of lost.filter(item => !item.text)) {
     findings.push(warning('docx', 'DOCX에서 일부 모양이 달라졌습니다. ' + item.what + ' ' + item.count + '건'));
@@ -412,11 +471,31 @@ export async function buildVersion(input, pass) {
   const human = humanPlaces(model, map);
   const questions = [...model.questions, ...contactQuestions(model, findings)];
   const result = {
-    hwpx, docx, content, findings, places, wording, fixes, human, questions,
+    hwpx, docx, content, findings, places, wording, fixes, human, questions, logo,
     final: reasons.length === 0 && (!pages || pages.ok), reasons,
   };
   if (code === 'too-large') result.docxError = { code, message };
-  return { result, model, rules, map, prose, code, edited: [], kept: [], rejected: [] };
+  // Only the in-memory revision needs the digest for an alternate font export.
+  return {
+    result, model, rules, map, prose, code, edited: [], kept: [], rejected: [],
+    embedFonts: input.embedFonts === true, markDigest: preview.picture?.sha256,
+  };
+}
+
+/** Change only the DOCX font choice. Never reload a mark or rebuild the model at download time. */
+export async function exportDocx(version, embedFonts) {
+  const { hwpx, docx, logo } = version.result;
+  if (!docx || embedFonts === undefined || embedFonts === version.embedFonts) return docx;
+  const reading = await readHwpxContent(hwpx);
+  const picture = logo.used ? { sha256: version.markDigest } : null;
+  const converted = await convertChecked(hwpx, reading, picture, embedFonts);
+  if (!converted.docx) throw new InputError(converted.code, converted.message ?? fault);
+  return converted.docx;
+}
+
+/** Only conversion diagnostics assembled by this pipeline can be forwarded. */
+export function conversionErrorInfo(error) {
+  if (error instanceof InputError && error.code === 'bad-file') return { code: error.code, message: error.message };
 }
 
 /** @param {Input} input */
@@ -512,8 +591,8 @@ export async function editVersion(version, checked, options, verdicts = '', reas
 }
 
 export function checksOf(version) {
-  const { findings, places, wording, fixes, human, questions } = version.result;
-  return { findings, places, wording, fixes, human, questions, ...docxIssue(version.result) };
+  const { findings, places, wording, fixes, human, questions, logo } = version.result;
+  return { findings, places, wording, fixes, human, questions, logo, ...docxIssue(version.result) };
 }
 
 /** Include a conversion limit only on the affected draft. */

@@ -61,19 +61,20 @@ test('A12 file properties take precedence over model metadata, including empty v
   assert.deepEqual(checkContent(reading([], empty), { rules: [admin], kind: 'public' }), [])
 })
 
-test('A12 pages in millimeters, missing fonts from layout only, optional DOCX layout', () => {
+test('A12 pages in millimeters, one note on fonts from layout only, optional DOCX layout', () => {
   const pages = [
     { width: 210, height: 297, margins: { top: 30, left: 20, right: 15 } },
     { width: 297, height: 210, margins: { top: 10, left: 20, right: 15 } },
   ]
   const rules = [makeRule('paper', 'R021'), makeRule('margins', 'R069', { margins: { top: 30, left: 20, right: 15 } })]
   const layout = { pages, fonts: ['가온 고딕', '해든 명조', '해든 명조'] }
-  const options = { rules, model: model(), availableFonts: ['가온고딕'] }
+  const options = { rules, model: model() }
   const hits = checkContent(reading([], model().meta, layout), options)
-  assert.deepEqual(hits.map(h => h.rule), ['R021', 'R069', 'font-missing'])
-  assert.equal(hits[2].text, '해든 명조')
+  assert.deepEqual(hits.map(h => h.rule), ['R021', 'R069', 'font-note'])
+  assert.equal(hits[2].severity, 'info')
+  assert.ok(hits[2].message.includes('가온 고딕, 해든 명조 글꼴을'))
   assert.deepEqual(checkContent({ content: [], properties: model().meta, unread: [] }, options), [])
-  const good = { pages: pages.slice(0, 1), fonts: ['가온고딕'] }
+  const good = { pages: pages.slice(0, 1), fonts: [] }
   assert.deepEqual(checkContent(reading([], model().meta, good), options), [])
 })
 

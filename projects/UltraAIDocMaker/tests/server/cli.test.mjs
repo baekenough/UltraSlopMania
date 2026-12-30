@@ -39,7 +39,7 @@ test('A14 all section 12 errors map to the documented exit codes and safe Korean
     'internal', 'usage file-exists model-invalid human-only',
     'not-set-up consent-needed npm-missing engine-missing not-logged-in engine-isolation limit',
     'denied', 'docx-lost-text not-equal hwpx-invalid',
-    'no-server bad-code busy host-mode not-ready edit-done confirm-needed doc-mismatch',
+    'no-server bad-code busy host-mode not-ready edit-done check-slow confirm-needed doc-mismatch',
     'form-unknown form-changed form-unavailable map-mismatch map-missing form-damaged', 'too-large bad-file',
   ];
   assert.equal(matrix.join(' ').split(' ').length, Object.keys(EXIT_CODES).length);
@@ -339,7 +339,7 @@ test('A14 A15 A21 serve, open, host push, chunked UTF-8, edit, revision change d
   }
   const checks = JSON.parse(await readFile(join(context.env.UADM_DATA_DIR, folders.sort()[1], 'checks.json')));
   assert.deepEqual(Object.keys(checks).sort(),
-    'edited final findings fixes human kept questions reasons rejected rev wording'.split(' '));
+    'edited final findings fixes human kept logo questions reasons rejected rev wording'.split(' '));
   assert.deepEqual(checks.wording, { state: 'checked', reason: null, read: 3, places: 3 });
   assert.equal(checks.edited[0].after, fixed);
   assert.equal(output().at(-1).rev, result.data.rev);

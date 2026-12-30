@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { harness, tick } from './fake.mjs';
+import { harness, tick, until } from './fake.mjs';
 import { entry } from './fixtures.mjs';
 
 const listed = { ...entry, status: 'listed', id: 'F0124' };
@@ -16,30 +16,38 @@ function own(name = '가온시 신청서.hwp') {
 }
 
 test('A17 | institution choices come from query results and stale responses do not replace them', async t => {
-  let release;
-  const { get, calls } = await harness(t, {
-    respond(path) {
-      if (!path.startsWith('/api/institutions?')) return;
-      const q = new URLSearchParams(path.split('?')[1]).get('q');
-      if (q === '가') return new Promise(resolve => { release = resolve; });
-      if (q === '해') return { ok: true, json: async () => [{ id: 'county', name: '해든군', kind: 'local' }] };
-    },
-  });
-  assert.equal(get('agencies').children[0].value, '가온시');
-  for (const text of ['가', '해']) {
-    get('institution').value = text;
-    get('institution').fire('input');
+  // Each request waits for its own proof, so both may leave and return in either order.
+  for (const order of [['가', '해'], ['해', '가']]) {
+    const release = new Map();
+    const { get, calls } = await harness(t, {
+      respond(path) {
+        if (!path.startsWith('/api/institutions?')) return;
+        const q = new URLSearchParams(path.split('?')[1]).get('q');
+        if (q) return new Promise(resolve => { release.set(q, resolve); });
+      },
+    });
+    assert.equal(get('agencies').children[0].value, '가온시');
+    const before = calls.length;
+    for (const text of ['가', '해']) {
+      get('institution').value = text;
+      get('institution').fire('input');
+    }
+    await until(() => release.size === 2);
+    for (const q of order) {
+      release.get(q)({ ok: true, json: async () => q === '해' ? [{ id: 'county', name: '해든군', kind: 'local' }] : [] });
+      await tick();
+    }
+    assert.equal(get('agencies').children[0].value, '해든군');
+    assert.deepEqual(calls.slice(before).map(call => decodeURIComponent(call.path)).sort(),
+      ['/api/institutions?q=가', '/api/institutions?q=해']);
   }
-  await tick();
-  release({ ok: true, json: async () => [] });
-  await tick();
-  assert.equal(get('agencies').children[0].value, '해든군');
-  assert.match(decodeURIComponent(calls.at(-1).path), /institutions\?q=해/);
 });
 
 test('A17 | listed form analysis is explicit, displays the actual proposal and requires confirmation', async t => {
   const { get, calls } = await harness(t, { forms: [listed] });
   choose(get);
+  // The choice also names the institution, and its mark is looked up.
+  await tick();
   assert.equal(calls.some(call => call.path.endsWith('/analyse')), false);
   assert.equal(get('create').disabled, true);
   get('analyse').click();

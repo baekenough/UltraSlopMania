@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { drawnFont } from '../fonts/names.mjs'
 import { institutionKey } from './institutions.mjs'
 import { CHECKS } from './checks.mjs'
 import { dictated, dictatedSpans, evidence, extractFacts, modelNames, protectedSpans } from './facts.mjs'
@@ -274,45 +274,20 @@ function charset(text) {
   return [...new Set([...text].filter(c => c.codePointAt(0) > 127 && !exchangeAlphabet.has(c)))]
 }
 
-let systemFonts
-function fontKey(value) {
-  return value.replace(/[\s_-]/gu, '').toLowerCase()
-}
-
-function installedFonts() {
-  if (systemFonts) return systemFonts
-  const directories = {
-    darwin: ['/System/Library/Fonts', '/Library/Fonts'],
-    linux: ['/usr/share/fonts', '/usr/local/share/fonts'],
-    win32: ['C:/Windows/Fonts'],
-  }
-  systemFonts = new Set()
-  for (const dir of directories[process.platform] ?? []) {
-    try {
-      for (const path of readdirSync(dir, { recursive: true })) {
-        const file = path.split(/[\\/]/u).pop()
-        if (/\.(?:tt[fc]|ot[fc])$/iu.test(file)) systemFonts.add(fontKey(file.slice(0, -4)))
-      }
-    } catch {
-      // System folders can be absent or inaccessible. No user folders are read.
-    }
-  }
-  return systemFonts
-}
-
-function missingFonts(doc, options) {
-  const used = doc.reading?.layout?.fonts
-  if (!used?.length) return []
-  const available = options.availableFonts ? new Set(Array.from(options.availableFonts, fontKey)) : installedFonts()
-  if (!options.availableFonts && !available.size) return []
-  const aliases = { 맑은고딕: 'malgun', 바탕: 'batang', 굴림: 'gulim', 돋움: 'gulim', 궁서: 'batang',
-    나눔고딕: 'nanumgothic', 나눔명조: 'nanummyeongjo', 함초롬바탕: 'hanbatang', 함초롬돋움: 'handotum' }
-  return [...new Set(used)].filter(s => {
-    const key = fontKey(s)
-    if (!key || available.has(key)) return false
-    const prefix = Object.hasOwn(aliases, key) ? aliases[key] : key
-    return ![...available].some(v => v.startsWith(prefix))
-  })
+// Whether a font is on this computer says nothing about the one where the
+// document is opened. So the note names the fonts and looks nowhere.
+function fontNote(doc) {
+  const used = [...new Set(doc.reading?.layout?.fonts ?? [])]
+  if (!used.length) return []
+  // A form can come from a stranger. Print only what looks like a name.
+  const names = used.filter(name => /^[\p{L}\p{N} ._-]{1,40}$/u.test(name))
+  const rest = used.length - names.length
+  const list = names.join(', ') + (rest ? (names.length ? ' 외 ' : '') + rest + '개' : '')
+  const drawn = [...new Set(used.map(name => drawnFont(name).face))].join(', ')
+  // The noun carries the particle, so it fits every name.
+  const message = '이 문서는 ' + list + ' 글꼴을 씁니다. 문서를 여는 컴퓨터에 없으면 비슷한 글꼴로 보입니다. ' +
+    '미리보기는 ' + drawn + ' 글꼴로 그렸습니다.'
+  return [{ ...help('font-note', { where: { field: 'layout.fonts' } }, message), severity: 'info' }]
 }
 
 function assistance(doc, options) {
@@ -357,9 +332,7 @@ function assistance(doc, options) {
     const message = '교환용 문자 범위 밖의 문자가 ' + outside.size + '종 있습니다. 대체 문자를 확인하십시오.'
     issues.unshift(help('exchange-charset', firstOutside, message, examples))
   }
-  for (const font of missingFonts(doc, options)) {
-    issues.push(help('font-missing', { where: { field: 'layout.fonts' } }, '시스템에서 글꼴을 찾지 못했습니다. 설치 여부를 확인하십시오.', font))
-  }
+  issues.push(...fontNote(doc))
   return issues
 }
 

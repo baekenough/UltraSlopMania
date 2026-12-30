@@ -1,12 +1,16 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
-import { lstat, open, rename, unlink, writeFile } from 'node:fs/promises';
-import { dataFolder, privateFolder } from '../setup/folder.mjs';
-import { extname, join } from 'node:path';
+import { renameSync, unlinkSync } from 'node:fs';
+import { lstat, writeFile } from 'node:fs/promises';
+import {
+  connected, dataFolder, formForgotten, pinFolder, privateFolder, privateState, readBounded, runtimePath,
+  stateFolder, workFolder,
+} from '../setup/folder.mjs';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DocError } from '../core/types.mjs';
-import { hwpToHwpx } from '../adapters/kordoc.mjs';
+import { checkedPackage, hwpToHwpx } from '../adapters/kordoc.mjs';
 import { readZip } from '../adapters/zip.mjs';
+import { download as downloadFile } from '../net/download.mjs';
 import { openHwpx, xmlPart } from '../hwpx/package.mjs';
 import { composedText, controlText } from '../hwpx/content.mjs';
 import { checkId, readCatalogue } from './catalog.mjs';
@@ -15,7 +19,6 @@ import { rememberGaps } from './map.mjs';
 /** @typedef {import('./catalog.mjs').Entry} Entry */
 export const skill = fileURLToPath(new URL('../../', import.meta.url));
 const maxBytes = 20_000_000;
-const redirects = new Set([301, 302, 303, 307, 308]);
 const conversions = new WeakMap();
 const pending = new Map();
 const sources = new WeakMap();
@@ -48,8 +51,12 @@ function unavailable() {
   return new DocError('form-unavailable', '서식을 가져올 수 없습니다. 빈 서식 파일을 지정하십시오.');
 }
 
+function oversized() {
+  return new DocError('too-large', '서식은 20MB까지 열 수 있습니다.');
+}
+
 function checkSize(size) {
-  if (size > maxBytes) throw new DocError('too-large', '서식은 20MB까지 열 수 있습니다.');
+  if (size > maxBytes) throw oversized();
 }
 
 function verify(bytes, entry) {
@@ -59,107 +66,61 @@ function verify(bytes, entry) {
   }
 }
 
-function safeUrl(raw, base) {
-  // URL normalizes explicit :443 and empty credentials away. Check the raw
-  // authority as well, including a network-path reference in a redirect.
-  const value = raw.trim();
-  if (/^[a-z]+:/i.test(value) && !/^https:\/\//i.test(value)) throw unavailable();
-  const authority = /^(?:[a-z]+:)?\/\/([^/?#]*)/i.exec(value)?.[1];
-  if (/[\\\t\r\n]/.test(value) || (authority !== undefined && (!authority || /[:@]/.test(authority)))) {
-    throw unavailable();
-  }
-  const url = new URL(value, base);
-  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
-      (base && url.hostname !== base.hostname)) throw unavailable();
-  return url;
-}
-
-async function readResponse(response, signal) {
-  const reader = response.body?.getReader();
-  if (!reader) throw unavailable();
-  const chunks = [];
-  let length = 0;
-  try {
-    checkSize(Number(response.headers.get('content-length')));
-    while (true) {
-      signal.throwIfAborted();
-      const { done, value } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      checkSize(length);
-      chunks.push(value);
-    }
-    return Buffer.concat(chunks, length);
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-}
-
 /** @param {Entry} entry @param {typeof fetch} request */
 async function download(entry, request) {
-  const signal = AbortSignal.timeout(30_000);
-  try {
-    let url = safeUrl(entry.url);
-    for (let hop = 0; hop <= 3; hop++) {
-      const response = await request(url.href, { redirect: 'manual', signal, credentials: 'omit' });
-      if (redirects.has(response.status)) {
-        await response.body?.cancel();
-        const next = response.headers.get('location');
-        if (!next) throw unavailable();
-        url = safeUrl(next, url);
-        continue;
-      }
-      if (response.status !== 200 || response.redirected) {
-        await response.body?.cancel();
-        throw unavailable();
-      }
-      const bytes = await readResponse(response, signal);
-      verify(bytes, entry);
-      return bytes;
-    }
-  } catch (error) {
-    if (error instanceof DocError) throw error;
-  }
-  throw unavailable();
+  const bytes = await downloadFile(entry.url, {
+    request, maxBytes, timeout: 30_000, failure: unavailable, tooLarge: oversized,
+  });
+  verify(bytes, entry);
+  return bytes;
 }
 
+/** The one place that decides where marks, forms and maps lie. */
 export async function privateArea(env, area, create) {
-  const base = dataFolder(env);
+  // Whoever can write in a connected folder could change the text of a form there.
+  const apart = area !== '.logos' && connected(env);
+  const base = apart ? workFolder(env) : dataFolder(env);
+  const options = { env, create, strict: apart };
   if (!create) {
     try {
-      await lstat(join(base, area));
+      if (apart) {
+        await lstat(stateFolder(env));
+        await privateState(env, false);
+      }
+      await lstat(join(runtimePath(base), area));
     } catch (error) {
       if (error.code === 'ENOENT') return null;
+      if (error instanceof DocError) throw error;
       throw new DocError('denied', '저장 폴더를 확인하십시오.');
     }
-  }
-  return privateFolder(join(await privateFolder(base), area));
+  } else if (apart) await privateState(env, true);
+  return privateFolder(join(await privateFolder(base, options), area), options);
 }
 
-export async function cached(file, limit = maxBytes) {
-  let handle;
+export async function cached(file, limit = maxBytes, env) {
   try {
-    handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    const info = await handle.stat();
-    if (!info.isFile()) throw unavailable();
-    if (info.size > limit) throw new DocError('too-large', '저장된 파일이 너무 큽니다.');
-    return await handle.readFile();
+    // Without env the file belongs to the skill, which may be installed for several users.
+    return await readBounded(file, env ? { limit, env } : { limit, trusted: true });
   } catch (error) {
-    if (error.code === 'ENOENT') return null;
-    if (error instanceof DocError) throw error;
-    throw new DocError('denied', '저장된 파일과 접근 권한을 확인하십시오.');
-  } finally {
-    await handle?.close();
+    throw error.code === 'bad-file' ? unavailable() : error;
   }
 }
 
 export async function saveCache(file, bytes) {
   const temp = file + '.' + randomUUID();
+  let unchanged;
   try {
+    unchanged = pinFolder(dirname(file), true);
     await writeFile(temp, bytes, { mode: 0o600, flag: 'wx' });
-    await rename(temp, file);
+    unchanged();
+    renameSync(temp, file);
   } catch (error) {
-    if (error.code !== 'EEXIST') await unlink(temp).catch(() => {});
+    try {
+      unchanged();
+      if (error.code !== 'EEXIST') unlinkSync(temp);
+    } catch {
+      // Nothing was written, or the folder is no longer ours to clean.
+    }
     throw new DocError('denied', '서식을 저장할 폴더의 권한을 확인하십시오.');
   }
 }
@@ -238,8 +199,8 @@ export function checkStructure(entries, pkg) {
       if (end < 0) break;
       if (cdata) letters += end - open - 9;
       start = end + stop.length;
-      if (++tags > 200_000 || paragraphs > 12_000 || letters > 4_000_000) {
-        throw new DocError('too-large', '서식 본문이 너무 큽니다. 12,000문단, XML 태그 20만 개, 본문 400만 자 이내로 나누십시오.');
+      if (++tags > 200_000 || paragraphs > 12_000 || letters > 200_000) {
+        throw new DocError('too-large', '서식 본문이 너무 큽니다. 12,000문단, XML 태그 20만 개, 본문 20만 자 이내로 나누십시오.');
       }
     }
   }
@@ -256,13 +217,15 @@ async function checkPackage(bytes, measure = true) {
   if (measure) await rememberGaps(pkg, bytes, sections);
 }
 
-async function convert(bytes, sha256, dir) {
+async function convert(bytes, sha256, dir, env) {
   if (!dir) return hwpToHwpx(bytes);
   const file = join(dir, sha256 + '.hwpx');
-  const stored = await cached(file, 100_000_000);
+  const stored = await cached(file, 100_000_000, env);
   if (stored) {
-    const checksum = await cached(file + '.sha256');
+    const checksum = await cached(file + '.sha256', maxBytes, env);
     if (checksum?.toString() !== digest(stored)) throw unavailable();
+    // The same check that a fresh conversion passes in the adapter.
+    checkedPackage(stored);
     return stored;
   }
   const converted = await hwpToHwpx(bytes);
@@ -272,12 +235,12 @@ async function convert(bytes, sha256, dir) {
   return converted;
 }
 
-async function prepare(bytes, format, sha256, dir) {
+async function prepare(bytes, format, sha256, dir, env) {
   let hwpx = bytes;
   if (format === 'hwp') {
     const key = (dir ?? 'own') + '/' + sha256;
     if (!pending.has(key)) {
-      pending.set(key, convert(bytes, sha256, dir).finally(() => pending.delete(key)));
+      pending.set(key, convert(bytes, sha256, dir, env).finally(() => pending.delete(key)));
     }
     hwpx = Uint8Array.from(await pending.get(key));
     conversions.set(hwpx, { sha256, hwpxSha256: digest(hwpx) });
@@ -315,7 +278,7 @@ export async function loadForm({ id, network = false, env = process.env }, optio
     dir = await privateArea(env, '.forms', false);
     if (dir) file = join(dir, name);
   }
-  let bytes = file ? await cached(file) : null;
+  let bytes = file ? await cached(file, maxBytes, from === 'cache' ? env : undefined) : null;
   if (bytes === null) {
     if (from === 'skill' || network !== true) throw unavailable();
     bytes = await download(entry, request);
@@ -326,7 +289,7 @@ export async function loadForm({ id, network = false, env = process.env }, optio
     dir ??= await privateArea(env, '.forms', true);
     file ??= join(dir, name);
   }
-  const hwpx = await prepare(bytes, entry.format, entry.sha256, dir);
+  const hwpx = await prepare(bytes, entry.format, entry.sha256, dir, env);
   if (from === 'network') await saveCache(file, bytes);
   sources.set(hwpx, { type: entry.type, institution: entry.institution });
   return { entry, bytes, hwpx, from, file, hwpxSha256: digest(hwpx) };
@@ -334,8 +297,8 @@ export async function loadForm({ id, network = false, env = process.env }, optio
 
 async function loadOwn(id, env) {
   const dir = await privateArea(env, '.forms', false);
-  const info = dir && await cached(join(dir, id + '.json'));
-  if (!info) throw new DocError('form-unknown', '저장된 서식이 없습니다.');
+  const info = dir && await cached(join(dir, id + '.json'), maxBytes, env);
+  if (!info) throw new DocError('form-unknown', connected(env) ? formForgotten : '저장된 서식이 없습니다.');
   let meta;
   try {
     meta = JSON.parse(info);
@@ -345,11 +308,12 @@ async function loadOwn(id, env) {
   if (!['hwp', 'hwpx'].includes(meta?.format) || typeof meta.sha256 !== 'string' ||
       id !== 'own-' + meta.sha256.slice(0, 12)) throw unavailable();
   const file = join(dir, id + '.hwpx');
-  const hwpx = await cached(file, 100_000_000);
-  const bytes = meta.format === 'hwp' ? await cached(join(dir, id + '.hwp')) : hwpx;
+  const hwpx = await cached(file, 100_000_000, env);
+  const bytes = meta.format === 'hwp' ? await cached(join(dir, id + '.hwp'), maxBytes, env) : hwpx;
   if (!bytes || !hwpx) throw unavailable();
   verify(bytes, meta);
   if (digest(hwpx) !== meta.hwpxSha256) throw new DocError('form-changed', '저장된 서식이 바뀌었습니다.');
+  if (meta.format === 'hwp') checkedPackage(hwpx);
   await checkPackage(hwpx);
   conversions.set(hwpx, meta);
   sources.set(hwpx, { id });
@@ -370,12 +334,12 @@ export async function openOwnForm(bytes, name, env = process.env) {
   const id = 'own-' + sha256.slice(0, 12);
   checkId(id);
   const existing = await privateArea(env, '.forms', false);
-  if (existing && await cached(join(existing, id + '.json'))) {
+  if (existing && await cached(join(existing, id + '.json'), maxBytes, env)) {
     const found = await loadOwn(id, env);
     if (found.entry.sha256 !== sha256 || found.entry.format !== format) throw unavailable();
     return { id, hwpx: found.hwpx, sha256, hwpxSha256: found.hwpxSha256 };
   }
-  const hwpx = await prepare(bytes, format, sha256);
+  const hwpx = await prepare(bytes, format, sha256, undefined, env);
   const hwpxSha256 = digest(hwpx);
   const dir = existing ?? await privateArea(env, '.forms', true);
   if (format === 'hwp') await saveCache(join(dir, id + '.hwp'), bytes);

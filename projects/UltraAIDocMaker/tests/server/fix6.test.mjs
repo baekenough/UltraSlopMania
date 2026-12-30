@@ -162,7 +162,9 @@ test('6.4 doctor distinguishes a new install from repair and lists at most five 
     assert.equal(result.code, 3);
     const runtime = result.data.checks.find(item => item.name === 'runtime');
     assert.equal(runtime.code, 'not-set-up');
-    assert.equal(runtime.message, runtimeMessage(status.missing, status.dir));
+    assert.equal(runtime.message, runtimeMessage(status.missing, status.dir, { paths: false }));
+    assert.ok(!JSON.stringify(result.data).includes(dir));
+    assert.match(runtime.message, /node scripts\/ultra-ai-doc-maker\.mjs setup --yes$/);
     assert.equal(runtime.message.match(/setup --yes/g)?.length, 1);
     if (broken) {
       const missing = runtime.message.split('\n').find(s => s.startsWith('확인할 패키지'));

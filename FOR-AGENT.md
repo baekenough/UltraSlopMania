@@ -79,14 +79,22 @@ What exists in this repository:
 - Published forms of public institutions can be filled. 결재, 서명, 관인, numbers and 시행일 stay empty.
 - In the 26 shipped forms the author and last-saved-by properties and leftover user folder paths were emptied; text and look are unchanged, and `originalSha256` in `data/forms.ndjson` keeps the hash of the published original.
 - Exchange files of the electronic document standard are read and checked, never written or sent.
+- A user can register the mark of their institution from an own PNG or JPEG file, or on request from an official address in `data/logos.json` (often only a page is known). On the user's computer it is kept in `~/UltraAIDocMaker/.logos/`; in a cloud session it lasts for that conversation only (in Cowork also in a connected folder that the user names, readable and changeable by everyone who can open it), and `logo fetch` is usually blocked there. It goes into 시행문 and 내부결재 only, left of the institution name within 2 cm (편람 p. 58), and needs two statements: the right to use it, and that it is no seal or signature. The program cannot recognise a seal. Commands: `logo register`, `logo remove`, `--no-logo`. No mark is in the repository; files with a mark were not tested in Word or Hancom Office.
+- The network is used only by `setup`, `forms fetch`, `logo fetch` and `doctor --network`, each on the user's word.
+- Made for the ChatGPT app (Codex, Work) and Claude Desktop (Code tab, chat, Cowork). Claude Desktop Code tab and Codex or Work on the user's computer use a folder installation (whether Work Local reads it is not documented) and may show the live page. Chat, Cowork and cloud sessions need an uploaded ZIP, get the files in the conversation and have no live page. In Codex on the user's computer, network, writing outside the workspace and a local port need approval. A skill upload to ChatGPT is documented for Business, Enterprise, Healthcare and Edu plans only. If the place is unknown, act as in the cloud.
+- The upload ZIP (`install.mjs --zip`, after `setup`) carries the packages (about 25.6 MB, 725 files) and needs no installation or network; tried offline in an empty folder on one Mac with Node 25 and 20 (eight documents in both formats), not in the apps. In Cowork, `UADM_DATA_DIR` with `UADM_DATA_SHARED=1` keeps only marks and finished documents in a connected folder; own forms have to be given again. Everyone who can open the folder can read and change them, and a changed mark goes into later documents. Not all packages in the ZIP are MIT; see `THIRD_PARTY_NOTICES.md`. `doctor` reports where it runs or `unknown`; only `doctor --network` opens a connection.
+- Fonts: military reports (R079), 방위사업청 press releases (R081) and other press releases (R083, R084) follow their guides; the named fonts are not shipped, the preview uses NanumGothic, NanumMyeongjo and Gothic A1, and a computer that opens the document without the named fonts shows other shapes and line breaks. The skill does not look for installed fonts; one note per document names its fonts. `--embed-fonts` puts free fonts into the DOCX only, about 5 MB.
+- The logo address list has 264 institutions, 50 with a file address; 134 were found by search only and not checked.
 
 Not verified or not available:
 
 - The files have not been looked at in Hancom Office or Word, and not checked in 온나라.
 - macOS Quick Look draws DOCX tables narrower and breaks lines inside words; this is the viewer.
-- Not tested: Firefox, Windows, and inside the Claude and Codex desktop apps.
+- Not tested: Firefox, Windows, inside the ChatGPT app and Claude Desktop, the ZIP upload and cloud sessions.
+- Which font Hancom Office or Word takes for a missing one is not checked.
 - In forms, cells that carry only a title of office or a word like 결재 or 확인 stay empty, so some ordinary blanks are filled in by hand.
 - Equations are not supported. HWP and PDF are not produced.
+- Small known limits: on a very busy computer the live page can need a second try; a press release of an unknown kind of institution shows the election commission's margins as a note; forms F0516 and F0749 have blanks that must be filled by hand.
 - The output is a draft before approval. It is not an official service and says nothing about legal validity.
 - Time (2026-12-30, one Mac with other work running, web page, one-page documents, three runs each): medians to the finished file were 8.1 to 9.9 s with Claude and 10.5 to 10.8 s with Codex; no change of wording was applied in 11 of 12 runs, and changes take longer.
 - There is no tagged GitHub release; install from the `main` branch.
@@ -110,7 +118,7 @@ Tell your user that it is still being tested.
 **Try UltraAIDocMaker.** Read its `SKILL.md` and README first, and take commands from them.
 
 - Tell your user to give a commercial AI only material that may be public.
-- It needs Node 20 or newer and, once, about 140 MB of npm packages. Run `setup --yes` only after your user agrees.
+- It needs Node 20 or newer. A folder installation needs about 140 MB of npm packages; run `setup --yes` only after your user agrees. An uploaded ZIP carries them.
 - To install the skill, take the commands from the project README and run the `--dry-run` form first.
 
 **Contribute.** Keep each change inside one project folder.

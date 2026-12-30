@@ -1,13 +1,13 @@
 // Adapted from UltraAISlide lib/server/store.mjs and cli.mjs.
 import { randomUUID } from 'node:crypto';
-import { lstatSync, readdirSync, renameSync, rmdirSync, unlinkSync } from 'node:fs';
+import { lstatSync, readdirSync, renameSync, rmSync, rmdirSync, unlinkSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DocError } from '../core/types.mjs';
 import { serializeModel } from '../core/parse.mjs';
-import { privateFolder, dataFolder } from '../setup/folder.mjs';
+import { dataFolder, pinFolder, privateFolder } from '../setup/folder.mjs';
 import { safeFileName } from '../core/text.mjs';
 import { documentTitle, docxIssue, editsOf } from '../make.mjs';
 
@@ -23,7 +23,7 @@ function checkPath(path) {
       lower === skill || lower.startsWith(skill + sep)) throw invalid();
 }
 
-async function prepareFolder(dir) {
+async function prepareFolder(dir, env, strict = false) {
   checkPath(dir);
   const path = resolve(dir);
   checkPath(path);
@@ -37,7 +37,7 @@ async function prepareFolder(dir) {
       parent = dirname(parent);
     }
   }
-  const root = await privateFolder(path);
+  const root = await privateFolder(path, { env, strict });
   checkPath(root);
   return root;
 }
@@ -109,37 +109,57 @@ function inspectFolder(folder, names, overwrite) {
 
 // Rename complete directories, never individual members of a document pair.
 // Keep the old directory until the new one has reached its final name.
-function publish(folder, stage, names, before, guard) {
+function publish(folder, stage, names, before, guard, unchanged) {
   if (inspectFolder(folder, names, true) !== before) throw conflict();
   if (!guard()) throw new DocError('doc-mismatch', '문서가 바뀌어 저장을 중지했습니다.');
   const previous = stage + '.old';
+  unchanged();
   if (before) renameSync(folder, previous);
   try {
+    unchanged();
     renameSync(stage, folder);
   } catch (error) {
     if (before) renameSync(previous, folder);
     throw error;
   }
   if (before) {
+    const old = pinFolder(previous);
     for (const name of names) {
       const path = join(previous, name);
+      old();
       if (lstatSync(path, { throwIfNoEntry: false })) unlinkSync(path);
     }
     rmdirSync(previous);
   }
 }
 
-async function directoryVersion(folder, files, overwrite, guard = () => true) {
+async function directoryVersion(folder, files, overwrite, { guard = () => true, real = false } = {}) {
   const names = Object.keys(files);
   const before = inspectFolder(folder, names, overwrite);
   await mkdir(dirname(folder), { mode: 0o700, recursive: true });
+  const parent = pinFolder(dirname(folder), real);
   const stage = await mkdtemp(join(dirname(folder), '.uadm-'));
+  const inside = pinFolder(stage);
+  const unchanged = () => {
+    parent();
+    inside();
+  };
   try {
-    for (const [name, data] of Object.entries(files)) await write(join(stage, name), data);
-    publish(folder, stage, names, before, guard);
+    for (const [name, data] of Object.entries(files)) {
+      unchanged();
+      await write(join(stage, name), data);
+    }
+    publish(folder, stage, names, before, guard, unchanged);
     return folder;
   } catch (error) {
-    await rm(stage, { recursive: true, force: true });
+    // A folder that is another one now is left alone.
+    let ours = true;
+    try {
+      unchanged();
+    } catch {
+      ours = false;
+    }
+    if (ours) rmSync(stage, { recursive: true, force: true });
     throw error;
   }
 }
@@ -173,19 +193,19 @@ export async function openStore({ dir, env = process.env, home = env.HOME, now =
   const specified = dir || env.UADM_DATA_DIR;
   let root;
   try {
-    root = await prepareFolder(specified || dataFolder({ ...env, HOME: home }));
+    root = await prepareFolder(specified || dataFolder({ ...env, HOME: home }), env);
   } catch (error) {
     if (specified || error.code === 'usage') throw error;
-    root = await prepareFolder(join(env.TMPDIR || tmpdir(), 'ultra-ai-doc-maker-docs-' + (owner ?? 'local')));
+    root = await prepareFolder(join(env.TMPDIR || tmpdir(), 'ultra-ai-doc-maker-docs-' + (owner ?? 'local')), env, true);
   }
   let tail = Promise.resolve();
   async function save(id, version, guard) {
     if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id)) throw invalid();
-    if (await privateFolder(root) !== root) throw invalid();
+    if (await privateFolder(root, { env }) !== root) throw invalid();
     const { result, model, rev } = version;
     const checks = {
       rev, final: result.final, reasons: result.reasons, findings: result.findings, ...docxIssue(result),
-      fixes: result.fixes, ...editsOf(version), human: result.human, questions: result.questions,
+      fixes: result.fixes, ...editsOf(version), human: result.human, questions: result.questions, logo: result.logo,
     };
     const files = {
       'model.ndjson': serializeModel(model),
@@ -196,11 +216,13 @@ export async function openStore({ dir, env = process.env, home = env.HOME, now =
     // More than one revision can finish within the same wall-clock second.
     let ms = now();
     let folder = join(root, timestamp(ms) + '-' + id);
-    while (lstatSync(folder, { throwIfNoEntry: false })) {
+    for (let taken = 0; lstatSync(folder, { throwIfNoEntry: false }); taken++) {
+      // In a connected folder somebody else could take every name.
+      if (taken === 1000) throw conflict();
       ms += 1000;
       folder = join(root, timestamp(ms) + '-' + id);
     }
-    return directoryVersion(folder, files, false, guard);
+    return directoryVersion(folder, files, false, { guard, real: true });
   }
   return {
     dir: root,

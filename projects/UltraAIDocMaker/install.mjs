@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Adapted from UltraAISlide install.mjs.
-// Installs the ultra-ai-doc-maker skill folder for Claude Desktop (Code tab) and Codex Desktop,
+// Installs the ultra-ai-doc-maker skill folder for Claude Desktop (Code tab) and Codex in the ChatGPT app,
 // or packs it as a ZIP file for the skill upload of Claude Desktop.
 // It installs no npm packages. The skill's own command `setup` does that, after consent.
 //
@@ -33,7 +33,7 @@ const MANIFEST = '.ultra-ai-doc-maker-install.json';
 const SOURCE = findSource();
 const APPS = {
   claude: { label: 'Claude Desktop 코드 탭', dir: '.claude' },
-  codex: { label: 'Codex Desktop', dir: '.agents' },
+  codex: { label: 'ChatGPT 앱의 Codex', dir: '.agents' },
 };
 const NOT_SHIPPED = new Set(['.DS_Store', '.git', 'node_modules', MANIFEST]);
 const CORE_FILES = ['SKILL.md', 'scripts/ultra-ai-doc-maker.mjs']; // every version of the skill has these
@@ -48,6 +48,7 @@ const REQUIRED_FILES = [
   'references/forms.md',
   'references/style.md',
   'references/rules.md',
+  'runtime/bundle.json',
   'runtime/package.json',
   'runtime/package-lock.json',
   'data/rules.json',
@@ -61,9 +62,21 @@ const REQUIRED_FILES = [
   'ui/index.html',
   'ui/fonts/PretendardVariable.woff2',
   'ui/fonts/LICENSE.txt',
+  'lib/fonts/files.json',
+  'lib/fonts/files/GothicA1-Black.ttf',
+  'lib/fonts/files/NanumGothic-Bold.ttf',
+  'lib/fonts/files/NanumGothic-Regular.ttf',
+  'lib/fonts/files/NanumMyeongjo-Bold.ttf',
+  'lib/fonts/files/NanumMyeongjo-Regular.ttf',
+  'lib/fonts/files/OFL-GothicA1.txt',
+  'lib/fonts/files/OFL-NanumGothic.txt',
+  'lib/fonts/files/OFL-NanumMyeongjo.txt',
 ];
 const MAX_FILES = 200;
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_ZIP_FILES = 5000;
+const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_ZIP = 30_000_000;
+const MAX_FILE = 30 * 1024 * 1024;
 
 const HELP = `UltraAIDocMaker 설치 도구
 
@@ -74,7 +87,8 @@ const HELP = `UltraAIDocMaker 설치 도구
   --scope user|project        user는 내 계정 전체, project는 한 프로젝트 (기본값 user)
   --project <폴더>            --scope project일 때 대상 프로젝트 폴더
   --mode link|copy            link는 이 폴더를 연결, copy는 파일을 복사 (기본값 link)
-  --zip <파일.zip>            Claude Desktop에 업로드할 ZIP 파일 만들기
+  --zip <파일.zip>            스킬 업로드용 ZIP 파일 만들기 (예: Claude Desktop 채팅과 Cowork)
+                              필요한 패키지가 들어 있어 따로 설치할 필요가 없습니다.
   --uninstall                 이 도구로 설치한 것만 제거
   --dry-run                   바꾸지 않고 할 일만 출력
   --help                      이 도움말
@@ -82,7 +96,8 @@ const HELP = `UltraAIDocMaker 설치 도구
 이 스킬 폴더를 직접 가리키는 링크와, 설치한 뒤 내용과 위치가 그대로인 복사본만 제거하거나 바꿉니다.
 복사본에 .DS_Store 같은 파일이 하나라도 생겼으면 멈추고 그 이름을 알려 줍니다.
 실행하는 동안 다른 프로그램이 스킬 폴더를 바꾸지 않는다고 가정합니다.
-문서 작성에 필요한 npm 패키지는 설치하지 않습니다. 설치한 뒤 스킬의 setup 명령이 동의를 받고 설치합니다.
+폴더 설치 시에는 패키지를 복사하지 않습니다. 설치한 뒤 스킬의 setup 명령이 동의를 받고 설치합니다.
+ZIP을 만들 때는 이미 설치된 패키지를 사용합니다.
 
 종료 코드: 0 성공, 1 충돌 또는 실패, 2 잘못된 사용법`;
 
@@ -267,7 +282,10 @@ function missingFiles(source) {
 
 function readSource() {
   if (!lstatOrNull(SOURCE)?.isDirectory()) throw new InstallError(`스킬 폴더를 찾지 못했습니다: ${SOURCE}`);
-  const { files, others } = walk(SOURCE, NOT_SHIPPED);
+  const { files, others, dirs } = walk(SOURCE, NOT_SHIPPED);
+  if (dirs.includes('runtime/bundle') || files.includes('runtime/BUNDLE-LICENCES.md')) {
+    throw new InstallError('패키지가 없는 저장소의 스킬 폴더에서 실행하십시오.');
+  }
   if (others.length > 0) throw new InstallError(`스킬 폴더에 일반 파일이 아닌 항목이 있습니다: ${shorten(others)}`);
   const unsafe = files.filter((name) => !isSafeName(name));
   if (unsafe.length > 0) throw new InstallError(`스킬 폴더에 설치할 수 없는 파일 이름이 있습니다: ${shorten(unsafe)}`);
@@ -277,6 +295,9 @@ function readSource() {
   });
   const missing = missingFiles(source);
   if (missing.length > 0) throw new InstallError(`스킬 폴더에 필요한 파일이 없습니다: ${shorten(missing)}`);
+  if (source.length >= MAX_FILES || source.reduce((sum, file) => sum + file.data.length, 0) >= MAX_BYTES) {
+    throw new InstallError('스킬 원본 폴더는 25 MiB 미만, 파일 200개 미만이어야 합니다.');
+  }
   return source;
 }
 
@@ -486,7 +507,7 @@ function planZip(options, targets) {
   const copy = enclosingCopy(parent);
   if (copy) return step('conflict', `설치된 스킬 폴더 안에는 만들 수 없습니다: ${copy}`);
   if (lstatOrNull(real)) return step('conflict', '같은 이름의 파일이 있습니다. 다른 이름을 쓰거나 직접 지워 주십시오.');
-  return step('zip', 'Claude Desktop에 업로드할 ZIP을 만듭니다.');
+  return step('zip', '패키지가 들어 있는 스킬 업로드용 ZIP을 만듭니다.');
 }
 
 // ---------------------------------------------------------------- changes with undo
@@ -603,7 +624,7 @@ function rollBack(undo) {
   return `되돌리지 못한 항목이 있습니다. 직접 확인해 주십시오.\n${left.join('\n')}`;
 }
 
-function applyAll(steps, source) {
+function applyAll(steps, source, zipFiles) {
   const undo = []; // [path, how to undo], undone from the last to the first
   const aside = [];
   let verified;
@@ -612,7 +633,7 @@ function applyAll(steps, source) {
     for (const step of steps) {
       if (step.action === 'zip') {
         recheck(step);
-        writeNewFile(step.real, buildZip(source), undo);
+        writeNewFile(step.real, buildZip(zipFiles), undo);
       } else applyTarget(step, source, undo, aside);
     }
     for (const step of steps) if (step.action === 'copy') checkSkill(step.real);
@@ -661,7 +682,7 @@ function buildZip(source) {
   let offset = 0;
   for (const file of source) {
     const name = Buffer.from(`${SKILL}/${file.name}`, 'utf8');
-    const packed = deflateRawSync(file.data, { level: 9 });
+    const packed = deflateRawSync(file.data, { level: 6 });
     const stored = packed.length >= file.data.length;
     const body = stored ? file.data : packed;
     const common = Buffer.alloc(26); // fields shared by the local and the central header
@@ -688,6 +709,9 @@ function buildZip(source) {
   end.writeUInt16LE(source.length, 10);
   end.writeUInt32LE(central.length, 12);
   end.writeUInt32LE(offset, 16);
+  if (offset + central.length + end.length >= MAX_ZIP) {
+    throw new InstallError('ZIP 파일 크기는 30,000,000바이트 미만이어야 합니다.');
+  }
   return Buffer.concat([...locals, central, end]);
 }
 
@@ -712,7 +736,39 @@ function describe(error) {
   return error.path ? `${reason} 경로: ${error.path}` : reason;
 }
 
-function main(argv) {
+/** The ZIP is given to others: a note or a key that somebody left in the skill folder must not get into it. */
+function checkZipList(source) {
+  const list = orNull(() => fs.readFileSync(new URL('./zip-files.txt', import.meta.url), 'utf8'));
+  if (list === null) throw new InstallError('ZIP에 넣을 파일 목록이 없습니다: zip-files.txt');
+  const expected = new Set(list.split('\n').filter(Boolean));
+  const extra = source.map((file) => file.name.normalize('NFC')).filter((name) => !expected.delete(name));
+  const problems = [
+    extra.length > 0 && `목록에 없는 파일이 스킬 폴더에 있습니다: ${shorten(extra)}`,
+    expected.size > 0 && `목록에 있는 파일이 스킬 폴더에 없습니다: ${shorten([...expected])}`,
+  ].filter(Boolean);
+  if (problems.length > 0) throw new InstallError(`ZIP을 만들 수 없습니다. ${problems.join('\n')}`);
+}
+
+async function zipContents(source) {
+  checkZipList(source);
+  let packages;
+  try {
+    const { filesForZip } = await import('./skills/ultra-ai-doc-maker/lib/setup/runtime.mjs');
+    packages = filesForZip();
+  } catch (error) {
+    const why = ['not-set-up', 'denied'].includes(error.code) ? error.message : '패키지 목록을 읽지 못했습니다.';
+    throw new InstallError('ZIP을 만들 수 없습니다. ' + why +
+      '\nUADM_RUNTIME_DIR을 확인하고, 설치에 동의하면 다음 명령을 실행하십시오.' +
+      '\nnode skills/ultra-ai-doc-maker/scripts/ultra-ai-doc-maker.mjs setup --yes');
+  }
+  const files = [...source, ...packages];
+  if (files.length >= MAX_ZIP_FILES || files.some(file => file.data.length > MAX_FILE)) {
+    throw new InstallError('ZIP에는 파일 5,000개 미만, 파일 하나에 30 MiB까지 넣을 수 있습니다.');
+  }
+  return files;
+}
+
+async function main(argv) {
   const options = readOptions(argv);
   if (options.help) {
     console.log(HELP);
@@ -729,16 +785,11 @@ function main(argv) {
     if (step.real !== step.dest) console.log(`  실제 위치: ${step.real}`);
     console.log(`  ${step.action === 'conflict' ? '충돌: ' : ''}${step.text}`);
   }
-  if (source) {
-    const bytes = source.reduce((sum, file) => sum + file.data.length, 0);
-    if (source.length > MAX_FILES || bytes > MAX_BYTES) {
-      console.error(`주의: 스킬 폴더가 목표보다 큽니다. 파일 ${source.length}개, ${(bytes / 1024 / 1024).toFixed(1)}MB`);
-    }
-  }
   if (steps.some((step) => step.action === 'conflict')) {
     console.error('충돌이 있어 아무것도 바꾸지 않았습니다. 해당 항목을 직접 확인해 주십시오.');
     return 1;
   }
+  const zipFiles = zip ? await zipContents(source) : null;
   if (options.dryRun) return 0;
 
   const work = steps.filter((step) => step.action !== 'none');
@@ -748,7 +799,7 @@ function main(argv) {
   }
   // The work is synchronous, so an empty handler lets it finish or roll back before the process ends.
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {});
-  const code = applyAll(work, source);
+  const code = applyAll(work, source, zipFiles);
   if (code !== 0) return code;
   console.log('완료했습니다.');
   if (work.some((step) => step.action === 'link' || step.action === 'copy')) {
@@ -759,7 +810,7 @@ function main(argv) {
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
   console.error(describe(error));
   if (error instanceof UsageError) console.error('도움말: node install.mjs --help');

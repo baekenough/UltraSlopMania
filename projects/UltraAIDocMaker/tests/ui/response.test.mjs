@@ -184,7 +184,7 @@ test('SEC-11 | a reset or cancellation during response verification discards onl
 test('SEC-11 | unsigned HWPX and DOCX replies cannot create a blob, a saved file or a normal download error', async t => {
   for (const format of ['hwpx', 'docx']) {
     let reads = 0;
-    const target = '/api/docs/d1/document.' + format;
+    const target = '/api/docs/d1/document.' + format + (format === 'docx' ? '?embedFonts=0' : '');
     const { get, play, document, urls, streams, api } = await harness(t, {
       unsigned: path => path === target,
       respond(path, response) {

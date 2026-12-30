@@ -237,10 +237,11 @@ export async function harness(t, options = {}) {
       const proof = peer.proof(init);
       const override = options.proof?.(init, proof);
       if (override) return override;
-      if (proof.ok) verifying.add({ signal: init.signal });
+      if (proof.ok) verifying.add({ signal: init.signal, proof: true });
       return proof;
     }
-    const task = [...verifying].find(item => item.signal === init.signal);
+    // Requests at the same time share a signal: end one proof, never the pending answer of another request.
+    const task = [...verifying].find(item => item.proof && item.signal === init.signal);
     if (task) verifying.delete(task);
     const { 'X-UADM-Session': given, ...headers } = init.headers;
     const authenticated = peer.authorized(init);
@@ -249,7 +250,7 @@ export async function harness(t, options = {}) {
     const response = {
       ok: true,
       headers: { get: name => name === 'X-UADM-Rev' ? String(rev) :
-        "attachment; filename*=UTF-8''" + encodeURIComponent('점검-초안.' + path.split('.').pop()) },
+        "attachment; filename*=UTF-8''" + encodeURIComponent('점검-초안.' + path.split('?')[0].split('.').pop()) },
       blob: async () => new Blob(['file']),
       arrayBuffer: async () => new Uint8Array([rev]).buffer,
       text: async () => model,

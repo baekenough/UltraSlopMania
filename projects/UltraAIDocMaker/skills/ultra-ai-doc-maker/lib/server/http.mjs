@@ -6,17 +6,21 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP_ID, DOC_TYPES, LIMITS } from '../core/constants.mjs';
 import { validateModel } from '../core/model.mjs';
-import { serializeModel } from '../core/parse.mjs';
+import { repeatedKey, repeatedRow, serializeModel } from '../core/parse.mjs';
 import { safeFileName, cleanText } from '../core/text.mjs';
 import { DocError } from '../core/types.mjs';
 import {
-  checkFormInstitution, documentRules, documentTitle, InputError, portionOf, readMap, refusedError, validFormId,
+  checkFormInstitution, conversionErrorInfo, documentRules, documentTitle, exportDocx, InputError, portionOf, readMap, refusedError, validFormId,
 } from '../make.mjs';
-import { runtimeStatus } from '../setup/runtime.mjs';
+import { runtimeStatus, slowNotice } from '../setup/runtime.mjs';
 import { readHwpxContent } from '../hwpx/content.mjs';
-import { lookupInstitution, searchInstitutions } from '../rules/institutions.mjs';
+import { institutionKey, lookupInstitution, searchInstitutions } from '../rules/institutions.mjs';
 import { analyseForm } from '../forms/analyse.mjs';
 import { searchForms, loadForm, openOwnForm, saveMap } from '../forms/catalog.mjs';
+import { fetchLogo, findSource } from '../logo/catalogue.mjs';
+import { fontBytes, replacements } from '../fonts/table.mjs';
+import { checkPicture, maxPictureBytes } from '../logo/picture.mjs';
+import { loadLogo, markOwner, refuseSeal, removeLogo, saveLogo } from '../logo/store.mjs';
 import { cached, digest as fileDigest, privateArea } from '../forms/fetch.mjs';
 import { createSession } from './session.mjs';
 import { createEvents } from './events.mjs';
@@ -24,11 +28,16 @@ import { errorInfo, runtimeNotice } from './state.mjs';
 
 export const VERSION = '1.0.0';
 const maxFormBytes = 20 * 1024 * 1024;
+const candidateLife = 10 * 60000;
+const logoTypes = { png: 'image/png', jpeg: 'image/jpeg' };
+export const logoAgreement = ['use', 'not-seal'];
+export const logoConsent = '다음 두 가지를 확인해 주십시오. 1. 저는 이 로고를 이 기관의 문서에 쓸 권한이 있습니다. ' +
+  '2. 이 그림은 관인, 직인, 계인이나 서명이 아닙니다. 프로그램은 그림이 관인이나 서명인지 구별하지 못합니다.';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm',
-  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
   '.ndjson': 'application/x-ndjson; charset=utf-8', '.hwpx': 'application/hwp+zip',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
@@ -36,8 +45,10 @@ const assets = new Set([
   'ui/index.html', 'ui/logo.svg', 'ui/fonts/PretendardVariable.woff2', 'ui/styles.css',
   ...'api app content geometry panels preview proposal renderer request state stream viewer'.split(' ').map(name => 'ui/' + name + '.mjs'),
   ...'constants types text parse model normalise'.split(' ').map(name => 'lib/core/' + name + '.mjs'),
-  'lib/adapters/rhwp.mjs',
+  'lib/adapters/rhwp.mjs', 'lib/fonts/names.mjs', 'lib/fonts/outline.mjs',
 ]);
+const fontPath = '/lib/fonts/files/';
+const fontFiles = new Set(Object.values(replacements).flatMap(({ regular, bold }) => [regular, bold]).filter(Boolean));
 
 async function asset(path, skill, runtime) {
   const dependency = path === '/deps/rhwp.js' || path === '/deps/rhwp_bg.wasm';
@@ -84,6 +95,18 @@ function fail(code, status = 409) {
   throw Object.assign(new DocError(code, errorInfo(code).message), { status });
 }
 
+// Validate the entire batch before the first row changes the document.
+function checkRows(text) {
+  if (repeatedRow(text)) fail('usage', 400);
+}
+
+function queryBoolean(query, name) {
+  const values = query.getAll(name);
+  if (!values.length) return undefined;
+  if (values.length !== 1 || !['1', '0', 'true', 'false'].includes(values[0])) fail('usage', 400);
+  return values[0] === '1' || values[0] === 'true';
+}
+
 function parse(text) {
   let data;
   try {
@@ -91,7 +114,7 @@ function parse(text) {
   } catch {
     fail('usage', 400);
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('usage', 400);
+  if (!data || typeof data !== 'object' || Array.isArray(data) || repeatedKey(text)) fail('usage', 400);
   return data;
 }
 
@@ -184,13 +207,16 @@ function access(token, instanceId, port, now) {
   }
 
   function login(text, observed) {
-    if (!pending || pending !== observed || now() >= pending.expires) return invalid();
     let code;
     try {
-      code = JSON.parse(text)?.code;
-    } catch {
+      const data = JSON.parse(text);
+      if (repeatedKey(text)) fail('usage', 400);
+      code = data?.code;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
       // A malformed JSON attempt from this page counts as a wrong guess.
     }
+    if (!pending || pending !== observed || now() >= pending.expires) return invalid();
     if (!timingSafeEqual(pending.hash, digest(code))) {
       if (++pending.tries >= 5) pending = null;
       return invalid();
@@ -275,9 +301,6 @@ function answerLine(text, doc) {
   if (row.t !== 'answer') fail('usage', 400);
   const [issue] = validateModel(row, { line: true });
   if (issue) return { reason: issue.code };
-  // JSON.parse retains the last occurrence of a repeated key. The only valid
-  // object here contains three string keys and three string values.
-  if (line.match(/"(?:[^"\\]|\\.)*"/gu)?.length !== 6) fail('usage', 400);
   if (!doc.version().result.questions.some(q => q.id === row.id)) return { reason: 'question-not-found' };
   return { line: JSON.stringify({ t: 'answer', id: row.id, value: row.value }) };
 }
@@ -296,16 +319,16 @@ async function analysedBytes(known, env) {
   const converted = sha256 !== hwpxSha256;
   const dir = (!shipped || converted) && await privateArea(env, '.forms', false);
   const file = shipped || (dir && join(dir, id + (converted ? '.hwp' : '.hwpx')));
-  const bytes = file && await cached(file, maxFormBytes);
+  const bytes = file && await cached(file, maxFormBytes, shipped ? undefined : env);
   if (!bytes?.byteLength || bytes.byteLength > maxFormBytes || fileDigest(bytes) !== sha256) return null;
   if (!converted) return bytes;
   const name = id.startsWith('own-') ? id : sha256;
-  const hwpx = dir && await cached(join(dir, name + '.hwpx'), maxFormBytes);
+  const hwpx = dir && await cached(join(dir, name + '.hwpx'), maxFormBytes, env);
   if (!hwpx?.byteLength || hwpx.byteLength > maxFormBytes || fileDigest(hwpx) !== hwpxSha256) return null;
   return hwpx;
 }
 
-function download(res, doc, name, cli) {
+async function download(res, doc, name, cli, query, guard) {
   const live = name === 'preview.hwpx' || name === 'content.json';
   if (cli && (name === 'document.hwpx' || name === 'document.docx')) {
     const waiting = doc.confirmation();
@@ -313,12 +336,19 @@ function download(res, doc, name, cli) {
   }
   const version = live ? doc.preview() : doc.version();
   if (!version) fail('not-ready');
+  let docx;
+  if (name === 'document.docx') {
+    docx = await exportDocx(version, queryBoolean(query, 'embedFonts'));
+    guard();
+    if (doc.version() !== version) fail('doc-mismatch');
+  }
   res.setHeader('X-UADM-Rev', String(version.rev));
   res.setHeader('X-UADM-Doc', doc.id);
   if (name === 'content.json') return json(res, 200, version.content);
   const ext = extname(name);
   const result = live ? version : version.result;
-  const bytes = name === 'model.ndjson' ? serializeModel(version.model) : result[ext.slice(1)];
+  const bytes = name === 'model.ndjson' ? serializeModel(version.model)
+    : name === 'document.docx' ? docx : result[ext.slice(1)];
   if (!bytes && result.docxError) throw new InputError(result.docxError.code, result.docxError.message);
   if (!bytes) fail(version.code ?? 'not-ready');
   if (!live) {
@@ -330,6 +360,7 @@ function download(res, doc, name, cli) {
       const reasons = Buffer.from(JSON.stringify(result.reasons)).toString('base64url');
       res.setHeader('X-UADM-Reasons', reasons);
       res.setHeader('X-UADM-Wording', Buffer.from(JSON.stringify(result.wording)).toString('base64url'));
+      if (result.logo) res.setHeader('X-UADM-Logo', Buffer.from(JSON.stringify(result.logo)).toString('base64url'));
       if (result.docxError) {
         res.setHeader('X-UADM-Docx-Error', Buffer.from(JSON.stringify(result.docxError)).toString('base64url'));
       }
@@ -339,7 +370,7 @@ function download(res, doc, name, cli) {
   res.end(bytes);
 }
 
-function ownName(headers) {
+function uploadName(headers, pattern) {
   if (headers['content-type'] !== 'application/octet-stream') fail('bad-file', 400);
   let name;
   try {
@@ -347,8 +378,122 @@ function ownName(headers) {
   } catch {
     fail('bad-file', 400);
   }
-  if (!name || /[\\/\p{C}:]/u.test(name) || !/\.hwpx?$/i.test(name)) fail('bad-file', 400);
+  if (!name || /[\\/\p{C}:]/u.test(name) || !pattern.test(name)) fail('bad-file', 400);
   return name;
+}
+const ownName = headers => uploadName(headers, /\.hwpx?$/i);
+
+/** One whole name. A mark never covers another institution. */
+export function logoInstitution(value) {
+  try {
+    return markOwner(value);
+  } catch (error) {
+    throw Object.assign(error, { status: 400 });
+  }
+}
+
+export async function logoInfo(institution, env) {
+  try {
+    const picture = await loadLogo(institution, env);
+    if (!picture) return null;
+    const { bytes, ...info } = picture;
+    return info;
+  } catch (error) {
+    if (error.code !== 'bad-file') throw error;
+    return { institution, damaged: true };
+  }
+}
+
+/** The address of the reviewed entry, without any use of the network. */
+export function logoSource(institution) {
+  return findSource(institution) ?? { page: null };
+}
+
+/** The texts of lib/logo are fixed and name neither a path nor the file of the user. */
+export function logoError(error) {
+  const info = errorInfo(error);
+  const known = error instanceof DocError && ['consent-needed', 'human-only', 'bad-file', 'too-large', 'usage', 'busy'].includes(info.code);
+  return known ? { code: info.code, message: cleanText(error.message, 600) } : info;
+}
+
+/** Fetched and uploaded pictures stay in memory. Each session has at most one, and only its own.
+ * @param {{clock?:object,request?:typeof fetch}} options */
+function logoCandidates({ clock, request }) {
+  const timers = clock ?? globalThis;
+  const now = () => clock ? clock.now() : Date.now();
+  const candidates = new Map();
+  let calls = [];
+  let busy = false;
+
+  function drop(key) {
+    const old = candidates.get(key);
+    if (!old) return;
+    timers.clearTimeout(old.timer);
+    old.signal?.removeEventListener('abort', old.abort);
+    candidates.delete(key);
+  }
+
+  function peek(key, id) {
+    const found = candidates.get(key);
+    if (!found || found.saving || found.id !== id || now() >= found.expires) fail('usage', 404);
+    return found;
+  }
+
+  // The reserved slot stays invisible. Its identity protects newer candidates
+  // even if a replacement has itself already expired or been registered.
+  async function consume(key, id, institution, store) {
+    const found = peek(key, id);
+    if (institutionKey(found.institution) !== institutionKey(institution)) fail('usage', 400);
+    found.saving = true;
+    try {
+      const saved = await store(found.picture);
+      if (candidates.get(key) === found) drop(key);
+      return saved;
+    } catch (error) {
+      if (candidates.get(key) === found && now() < found.expires) found.saving = false;
+      throw error;
+    }
+  }
+
+  async function load(institution) {
+    // Only a fetchable entry leads to a request. Nothing else counts.
+    if (findSource(institution)?.fetchable) {
+      const time = now();
+      calls = calls.filter(start => time - start < 3600000);
+      if (calls.length >= 10) {
+        const seconds = Math.ceil((calls[0] + 3600000 - time) / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const wait = [minutes && minutes + '분', seconds % 60 && seconds % 60 + '초'].filter(Boolean).join(' ');
+        throw new DocError('busy', '로고는 한 시간에 10번까지 내려받을 수 있습니다. ' + wait + ' 뒤에 다시 시도하십시오.');
+      }
+      if (busy) fail('busy');
+      calls.push(time);
+    } else if (busy) fail('busy');
+    busy = true;
+    try {
+      return await fetchLogo(institution, request ? { request } : {});
+    } finally {
+      busy = false;
+    }
+  }
+
+  function keep(key, institution, picture, signal) {
+    drop(key);
+    const id = randomBytes(16).toString('hex');
+    const abort = () => drop(key);
+    const timer = timers.setTimeout(abort, candidateLife);
+    timer?.unref?.();
+    signal?.addEventListener('abort', abort, { once: true });
+    candidates.set(key, { id, institution, picture, timer, signal, abort, expires: now() + candidateLife });
+    return id;
+  }
+
+  return {
+    load, keep, peek, consume,
+    close() {
+      for (const key of [...candidates.keys()]) drop(key);
+    },
+  };
 }
 
 function describe(field) {
@@ -398,20 +543,24 @@ async function engineInput(data, rules, env) {
 /** In-process handler; only listen.mjs binds a socket.
  * @param {{token:string,instanceId:string,getPort:()=>number,engine?:object|null,
  * env?:NodeJS.ProcessEnv,clock?:object,store?:object,rules?:object[],skillRoot?:string,
- * edit?:boolean,ready?:boolean,notice?:object,idle?:object,onShutdown?:Function,
+ * logos?:boolean,logoRequest?:typeof fetch,edit?:boolean,ready?:boolean,notice?:object,idle?:object,onShutdown?:Function,
  * onDone?:Function,onSaveError?:Function}} options */
 export function createApp(options) {
   const { token, instanceId, getPort, store, env = process.env, idle, clock } = options;
   const runtime = runtimeStatus(env);
-  const installation = runtimeNotice(runtime, { local: false });
+  // A check without a result at the start is repeated for each document.
+  const installation = runtime.slow ? null : runtimeNotice(runtime, { local: false });
+  const usable = runtime.ready || runtime.slow === true;
   const auth = access(token, instanceId, getPort, () => clock ? clock.now() : Date.now());
   const proposals = new Map();
+  const candidates = logoCandidates({ clock, request: options.logoRequest });
   // A completed analysis grants access to one exact original for this session.
   // Keep digests, not a second copy of every uploaded file.
   const analysed = new WeakMap();
+  const fonts = new Map();
   let engine = options.engine ?? null;
   let notice = installation ?? options.notice ?? null;
-  let ready = options.ready ?? runtime.ready;
+  let ready = options.ready ?? usable;
   let current;
   let closed = false;
   let retired;
@@ -422,6 +571,13 @@ export function createApp(options) {
   }
   const events = createEvents(hello, clock);
 
+  // Check a file once and serve exactly the bytes that were checked.
+  function shippedFont(file) {
+    if (!fontFiles.has(file)) return null;
+    if (!fonts.has(file)) fonts.set(file, fontBytes(file).catch(() => null));
+    return fonts.get(file);
+  }
+
   function disableEngine() {
     if (!engine || closed) return;
     const old = engine;
@@ -431,10 +587,11 @@ export function createApp(options) {
     retired = Promise.resolve().then(() => old.stop()).catch(() => undefined);
   }
 
-  function start(input, host, rules, allowOtherInstitution) {
+  function start(input, host, rules, { allowOtherInstitution, logo, embedFonts }) {
     if (closed || current?.status === 'writing') fail('busy');
     current = createSession({
-      engine: host ? null : engine, store, clock, input, rules, env, allowOtherInstitution,
+      engine: host ? null : engine, store, clock, input, rules, env, logo, embedFonts,
+      allowOtherInstitution: allowOtherInstitution === true,
       edit: options.edit, onIsolationFailure: disableEngine, onSaveError: options.onSaveError,
       emit(type, data) {
         if (closed) return;
@@ -503,6 +660,99 @@ export function createApp(options) {
     });
   }
 
+  function agreed(headers) {
+    if (headers['x-uadm-agree'] !== logoAgreement.join(',')) throw Object.assign(new DocError('consent-needed', logoConsent), { status: 409 });
+    return logoAgreement;
+  }
+
+  function percentDecoded(value) {
+    try {
+      return decodeURIComponent(value ?? '');
+    } catch {
+      fail('usage', 400);
+    }
+  }
+
+  async function showLogo({ action, query, key, res, guard }) {
+    if (action?.startsWith('candidate/')) {
+      if (query.size) fail('usage', 400);
+      return sendLogo(res, candidates.peek(key, action.slice(10)).picture);
+    }
+    if (query.size !== 1) fail('usage', 400);
+    const institution = logoInstitution(query.get('institution'));
+    if (action === 'source') return json(res, 200, logoSource(institution));
+    if (action === 'image') {
+      const picture = await loadLogo(institution, env);
+      guard();
+      if (!picture) fail('usage', 404);
+      return sendLogo(res, picture);
+    }
+    const found = await logoInfo(institution, env);
+    guard();
+    // A damaged record can only be replaced or removed.
+    return json(res, 200, found?.damaged ? { logo: null, damaged: true } : { logo: found ?? null });
+  }
+
+  function sendLogo(res, { type, bytes }) {
+    res.writeHead(200, { 'Content-Type': logoTypes[type], 'Content-Length': String(bytes.byteLength) });
+    res.end(bytes);
+  }
+
+  function storeLogo({ headers: h, bytes, key, consent }) {
+    const institution = logoInstitution(percentDecoded(h['x-uadm-institution']));
+    const id = h['x-uadm-candidate'];
+    if (id === undefined) {
+      return saveLogo({ institution, agreed: consent, bytes, name: uploadName(h, /./) }, env);
+    }
+    if (bytes.length) fail('usage', 400);
+    return candidates.consume(key, id, institution, picture => saveLogo({
+      institution, agreed: consent, bytes: picture.bytes, name: 'logo.' + picture.type, source: picture.page,
+    }, env));
+  }
+
+  function previewCandidate({ headers: h, bytes, key }) {
+    if (h['x-uadm-candidate'] !== undefined) fail('usage', 400);
+    const institution = logoInstitution(percentDecoded(h['x-uadm-institution']));
+    const name = uploadName(h, /./);
+    refuseSeal(name);
+    const picture = checkPicture(bytes, name);
+    const { type, width, height } = picture;
+    const candidate = candidates.keep(key, institution, picture, auth.signal(key));
+    const small = Math.max(width, height) < 150 ? '그림이 작아 인쇄하면 거칠게 보일 수 있습니다.' : null;
+    const hint = [picture.hint, small].filter(Boolean).join(' ') || null;
+    return { status: 'ready', candidate, type, width, height, hint };
+  }
+
+  async function fetchCandidate({ institution, key, guard }) {
+    const { bytes, status, ...reply } = await candidates.load(institution);
+    guard();
+    if (status !== 'fetched') return { status, page: reply.page, reason: reply.reason };
+    const { type, width, height, sha256, page, terms, checked } = reply;
+    const candidate = candidates.keep(key, institution, { type, bytes, page }, auth.signal(key));
+    return { status, candidate, type, width, height, sha256, page, terms, checked, ...(reply.hint && { hint: reply.hint }) };
+  }
+
+  /** Marks belong to the computer, not to the current document. Only the access is checked again. */
+  async function handleLogo({ method, action, query, req, res, key, guard }) {
+    const get = !action || action === 'image' || action === 'source' || action.startsWith('candidate/');
+    if (method === 'GET' && get) return showLogo({ action, query, key, res, guard });
+    if (method !== 'POST' || (action && get) || query.size) fail('usage', 404);
+    if (options.logos === false) {
+      throw Object.assign(new DocError('usage', '저장하지 않는 서버에서는 로고를 등록하거나 지울 수 없습니다.'), { status: 409 });
+    }
+    // Ask before the picture is read. A refused request leaves nothing behind.
+    const consent = action ? null : agreed(req.headers);
+    const upload = !action || action === 'preview';
+    const bytes = await body(req, upload ? maxPictureBytes : 4096, clock ?? globalThis);
+    guard();
+    if (!action) return json(res, 200, await storeLogo({ headers: req.headers, bytes, key, consent }));
+    if (action === 'preview') return json(res, 200, previewCandidate({ headers: req.headers, bytes, key }));
+    const data = parse(decode(bytes));
+    const institution = logoInstitution(data.institution);
+    if (action === 'fetch') return json(res, 200, await fetchCandidate({ institution, key, guard }));
+    return json(res, 200, await removeLogo(institution, env));
+  }
+
   async function answer(doc, text, signal, res) {
     const { line, reason } = answerLine(text, doc);
     if (reason) return refuseAnswer(res, reason);
@@ -553,8 +803,27 @@ export function createApp(options) {
           (h['x-uadm-doc'] !== undefined && h['x-uadm-doc'] !== doc?.id)) fail('doc-mismatch');
     }
 
+    const logo = /^\/api\/logos(?:\/(image|source|remove|fetch|preview|candidate\/[a-f0-9]{32}))?$/.exec(path);
+    if (logo) {
+      const access = () => {
+        if (closed || key !== auth.authorize(req, path)) fail('bad-code', 403);
+      };
+      try {
+        return await handleLogo({ method, action: logo[1], query, req, res, key, guard: access });
+      } catch (error) {
+        throw Object.assign(new DocError('internal', ''), { status: error.status, info: logoError(error) });
+      }
+    }
+
     if (method === 'GET') {
       if (!path.startsWith('/api/')) {
+        if (path.startsWith(fontPath)) {
+          const font = await shippedFont(path.slice(fontPath.length));
+          if (!font || closed) fail('usage', 404);
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.writeHead(200, { 'Content-Type': types['.ttf'] });
+          return res.end(font);
+        }
         const file = await asset(path, options.skillRoot ?? root, runtime.dir);
         if (!file || closed) fail('usage', 404);
         res.writeHead(200, { 'Content-Type': file.type });
@@ -603,7 +872,7 @@ export function createApp(options) {
       }
       if (action?.includes('.')) {
         guard();
-        return download(res, doc, action, auth.isToken(key));
+        return download(res, doc, action, auth.isToken(key), query, guard);
       }
       fail('usage', 404);
     }
@@ -640,14 +909,17 @@ export function createApp(options) {
       if (doc?.status === 'writing') fail('busy');
       if (!ready && !installation) fail('not-set-up');
       // A dependency can disappear after startup, even if a module is already cached.
-      const missing = installation ?? runtimeNotice(runtimeStatus(env), { local: false });
+      const status = installation ? null : runtimeStatus(env);
+      const missing = installation ?? slowNotice(status) ?? runtimeNotice(status, { local: false });
       if (missing) return json(res, 409, { error: missing });
       if (!host && !engine) fail('host-mode');
       if (host && data.given !== undefined && typeof data.given !== 'string') fail('usage', 400);
+      if (data.logo !== undefined && typeof data.logo !== 'boolean') fail('usage', 400);
+      if (data.embedFonts !== undefined && typeof data.embedFonts !== 'boolean') fail('usage', 400);
       const rules = options.rules ?? documentRules();
       const input = host ? { given: data.given } : await engineInput(data, rules, env);
       guard();
-      return json(res, 202, { id: start(input, host, rules, data.allowOtherInstitution === true).id });
+      return json(res, 202, { id: start(input, host, rules, data).id });
     }
     if (action === 'cancel' || skip) {
       if (skip) {
@@ -656,11 +928,17 @@ export function createApp(options) {
       return json(res, 202, {});
     }
     if (action === 'lines' || action === 'edits' || action === 'confirm') {
+      checkRows(text);
       const prior = doc.done;
       let work;
       if (action === 'edits') work = doc.edit(text);
       else if (action === 'confirm') work = doc.confirm(text);
-      else work = doc.push(text, query.get('final') === '1', h['x-uadm-writer'], query.get('allowOtherInstitution') === '1');
+      else {
+        const on = name => query.get(name) === '1';
+        const logo = queryBoolean(query, 'logo');
+        work = doc.push(text, on('final'), h['x-uadm-writer'], on('allowOtherInstitution'),
+          logo === undefined ? undefined : !logo, queryBoolean(query, 'embedFonts'));
+      }
       if (prior !== doc.done) idle?.run(doc);
       const reply = await work;
       if (closed || doc !== current || key !== auth.authorize(req, path)) fail('doc-mismatch');
@@ -674,7 +952,7 @@ export function createApp(options) {
       idle?.request(res);
       return route(req, res).catch(error => {
         if (res.headersSent) return res.end();
-        const info = errorInfo(error);
+        const info = error.info ?? conversionErrorInfo(error) ?? errorInfo(error);
         if (info.code === 'confirm-needed' && error.detail) {
           const { reviews, rejected } = error.detail;
           return json(res, 409, { error: info, reviews, rejected });
@@ -693,15 +971,16 @@ export function createApp(options) {
       if (closed) return;
       engine = next.engine;
       notice = installation ?? next.notice ?? null;
-      ready = runtime.ready;
+      ready = usable;
       events.update();
-      return runtimeNotice(runtime);
+      return slowNotice(runtime) ?? runtimeNotice(runtime);
     },
     async close() {
       closed = true;
       current?.cancel();
       auth.close();
       proposals.clear();
+      candidates.close();
       events.close();
       await Promise.all([store?.flush(), engine?.stop(), retired]);
     },

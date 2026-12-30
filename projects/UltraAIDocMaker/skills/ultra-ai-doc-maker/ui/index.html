@@ -85,6 +85,55 @@
               </select>
             </label>
           </div>
+          <label class="check-option" id="logo-row" hidden><input id="logo-use" type="checkbox">로고 넣기 (시행문과 내부결재에만 적용)</label>
+          <details id="logo">
+            <summary><span>기관 로고</span> <span class="sub" id="logo-state">기관명을 입력하면 확인합니다.</span></summary>
+            <p class="sub">시행문과 내부결재의 기관명 왼쪽에 들어갑니다. 로고는 이 컴퓨터에만 저장합니다.</p>
+            <div id="logo-current" class="mark" hidden>
+              <img id="logo-image" alt="" hidden>
+              <div>
+                <p id="logo-info"></p>
+                <div id="logo-origin" class="sub"></div>
+                <div class="row">
+                  <button type="button" class="btn" id="logo-replace">바꾸기</button>
+                  <button type="button" class="btn" id="logo-remove">지우기</button>
+                </div>
+              </div>
+            </div>
+            <div id="logo-ask" role="group" aria-labelledby="logo-question" hidden>
+              <p id="logo-question"></p>
+              <div class="row">
+                <button type="button" class="btn" id="logo-keep">그대로 두기</button>
+                <button type="button" class="btn" id="logo-delete">로고 지우기</button>
+              </div>
+            </div>
+            <div id="logo-choose" hidden>
+              <label for="logo-file" class="sr">기관 로고 파일</label>
+              <input id="logo-file" type="file" accept=".png,.jpg,.jpeg" hidden>
+              <div class="row">
+                <button type="button" class="btn" id="logo-pick" aria-describedby="logo-limit">그림 파일 선택</button>
+                <button type="button" class="btn" id="logo-fetch">공식 누리집에서 가져오기</button>
+                <button type="button" class="textlink" id="logo-back" hidden>바꾸지 않기</button>
+              </div>
+              <p class="sub" id="logo-limit">1MB 이하의 PNG 또는 JPEG 파일을 선택하십시오.</p>
+            </div>
+            <div id="logo-new" role="group" aria-labelledby="logo-new-title" hidden>
+              <h2 id="logo-new-title" tabindex="-1">등록할 로고</h2>
+              <div class="mark">
+                <img id="logo-preview" alt="">
+                <div id="logo-source"></div>
+              </div>
+              <label class="check-option"><input id="logo-right" type="checkbox">저는 이 로고를 이 기관의 문서에 쓸 권한이 있습니다.</label>
+              <label class="check-option"><input id="logo-not-seal" type="checkbox">이 그림은 관인, 직인, 계인이나 서명이 아닙니다.</label>
+              <p class="sub" id="logo-rule">두 항목을 모두 확인해야 등록할 수 있습니다. 프로그램은 그림이 관인이나 서명인지 구별하지 못합니다.</p>
+              <div class="row">
+                <button type="button" class="btn solid" id="logo-register" aria-describedby="logo-rule" disabled>등록</button>
+                <button type="button" class="btn" id="logo-cancel">취소</button>
+              </div>
+            </div>
+            <p id="logo-status" role="status"></p>
+            <div id="logo-page"></div>
+          </details>
           <div class="catalog">
             <div class="row">
               <label for="query">기관 서식</label>
@@ -127,6 +176,10 @@
             <p id="institution-pair" role="status"></p>
             <label class="check-option"><input id="allow-other" type="checkbox" aria-describedby="institution-pair">이 문서에 해당 기관 서식을 사용하겠습니다.</label>
           </section>
+          <div class="embed">
+            <label class="check-option"><input id="embed-fonts" type="checkbox" aria-describedby="embed-note">무료 글꼴을 DOCX에 포함</label>
+            <p class="sub" id="embed-note">파일이 최대 약 5MB 커지며, 편람에 나온 글꼴 대신 무료 글꼴을 씁니다.</p>
+          </div>
           <footer class="pair">
             <p id="guidance">같은 내용으로 HWPX와 DOCX를 만듭니다.</p>
             <button type="submit" id="create" class="btn solid">작성하기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
@@ -183,9 +236,15 @@
           </div>
           <div class="downloads">
             <button id="hwpx" type="button" class="btn solid">HWPX로 받기</button>
-            <button id="docx" type="button" class="btn solid">DOCX로 받기</button>
+            <button id="docx" type="button" class="btn solid" aria-describedby="missing">DOCX로 받기</button>
           </div>
-          <p id="missing" class="sub"></p>
+          <p id="missing" role="status"></p>
+          <div class="embed" id="docx-options">
+            <label class="check-option"><input id="docx-fonts" type="checkbox" aria-describedby="docx-fonts-note">무료 글꼴을 DOCX에 포함</label>
+            <p class="sub" id="docx-fonts-note">파일이 최대 약 5MB 커지며, 편람에 나온 글꼴 대신 무료 글꼴을 씁니다.</p>
+          </div>
+          <p id="logo-used" class="sub"></p>
+          <p id="font-note" class="sub"></p>
           <p class="sub" id="save-help" role="status">여기서 파일을 받을 수 없으면 채팅창에서 저장을 요청하십시오.</p>
           <div id="open"></div>
           <div id="human"></div>

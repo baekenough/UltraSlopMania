@@ -7,6 +7,7 @@ const messages = {
   'bad-code': '코드를 확인하십시오. 이미 쓴 코드나 만료된 코드는 채팅에서 다시 받으십시오.',
   'host-mode': '채팅창에서 문서를 요청하십시오.',
   'not-set-up': '채팅창에서 설치를 마친 뒤 다시 시도하십시오.',
+  'check-slow': '설치한 패키지를 확인하는 데 시간이 너무 오래 걸렸습니다. 잠시 뒤 다시 시도하십시오.',
   'not-ready': '파일을 준비하고 있습니다.',
   'map-mismatch': '문서 작성 기관과 서식 제공 기관, 선택한 서식의 입력 위치를 확인하십시오.',
   'map-missing': '서식의 입력 위치를 먼저 확인하십시오.',
@@ -22,12 +23,14 @@ const messages = {
 };
 
 export class RequestError extends Error {
-  constructor(status, code) {
+  /** @param {number} status @param {string} [code] @param {string} [detail] Text of the server, for routes that explain a file. */
+  constructor(status, code, detail) {
     const fallback = status === 409 ? '현재 문서나 서식이 바뀌었습니다. 내용을 확인한 뒤 다시 시도하십시오.' :
       '요청을 처리하지 못했습니다. 연결을 확인한 뒤 다시 시도하십시오.';
     super(messages[code] || fallback);
     this.status = status;
     this.code = code;
+    this.detail = typeof detail === 'string' ? detail.slice(0, 600) : '';
   }
 }
 
@@ -187,10 +190,20 @@ export function createApi(request) {
         throw new RequestError(403, 'bad-code');
       }
       const problem = await response.json().catch(() => null);
-      throw new RequestError(response.status, problem?.error?.code);
+      throw new RequestError(response.status, problem?.error?.code, problem?.error?.message);
     }
     return response;
   }
+
+  // Show only the two picture types, whatever else a response may claim to be.
+  async function picture(path, signal) {
+    const response = await call(path, { signal });
+    const type = response.headers.get('Content-Type');
+    if (!['image/png', 'image/jpeg'].includes(type)) throw new RequestError(409, 'bad-file');
+    return new Blob([await response.arrayBuffer()], { type });
+  }
+
+  const logoPath = (part, institution) => '/api/logos' + part + '?' + new URLSearchParams({ institution });
 
   async function login(code) {
     reset();
@@ -267,14 +280,39 @@ export function createApi(request) {
       const response = await call(formPath(id) + '/original.hwpx', { signal });
       return new Uint8Array(await response.arrayBuffer());
     },
+    logo: async (institution, signal) => (await call(logoPath('', institution), { signal })).json(),
+    logoImage: (institution, signal) => picture(logoPath('/image', institution), signal),
+    async fetchLogo(institution) {
+      return (await call('/api/logos/fetch', { json: { institution } })).json();
+    },
+    logoCandidate(id) {
+      if (!publicId.test(id)) throw new RequestError(400);
+      return picture('/api/logos/candidate/' + id);
+    },
+    /** The cleaned picture becomes a candidate. Nothing is stored. */
+    async previewLogo(institution, file) {
+      const headers = { 'X-UADM-Institution': encodeURIComponent(institution), 'X-UADM-Name': encodeURIComponent(file.name) };
+      return (await call('/api/logos/preview', { bytes: file, headers })).json();
+    },
+    /** Call only after the user has checked both statements. */
+    async registerLogo(institution, candidate) {
+      const headers = {
+        'X-UADM-Institution': encodeURIComponent(institution), 'X-UADM-Agree': 'use,not-seal', 'X-UADM-Candidate': candidate,
+      };
+      return (await call('/api/logos', { bytes: new Uint8Array(0), headers })).json();
+    },
+    async removeLogo(institution) {
+      return (await call('/api/logos/remove', { json: { institution } })).json();
+    },
     confirm: (id, sha256) => call(formPath(id) + '/confirm', { json: { sha256 } }),
     events(last, signal) {
       const headers = { Accept: 'text/event-stream' };
       if (last) headers['Last-Event-ID'] = last;
       return call('/api/events', { signal, headers });
     },
-    async download(id, format, rev, draft) {
-      const response = await call(pathFor(id, 'document.' + format));
+    async download(id, format, rev, draft, embedFonts) {
+      const choice = embedFonts === undefined ? '' : '?embedFonts=' + (embedFonts ? '1' : '0');
+      const response = await call(pathFor(id, 'document.' + format) + choice);
       if (response.headers.get('X-UADM-Rev') !== String(rev)) throw new RequestError(409, 'not-ready');
       const fallback = '문서' + (draft ? '-초안.' : '.') + format;
       const name = filename(response.headers.get('Content-Disposition'), fallback);

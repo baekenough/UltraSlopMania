@@ -1,14 +1,16 @@
 // Adapted from UltraAISlide lib/server/state.mjs.
 import { randomUUID } from 'node:crypto';
-import { constants, lstat, open, readdir, rename, unlink } from 'node:fs/promises';
-import { checkPrivate, dataFolder, privateFolder, runtimePath } from '../setup/folder.mjs';
+import { lstat, open, readdir, rename, unlink } from 'node:fs/promises';
+import {
+  checkPrivate, dataFolder, formForgotten, privateOnly, privateState, readBounded, runtimePath, sharedWarning, stateFolder, stateNotPrivate,
+} from '../setup/folder.mjs';
+import { bundleError } from '../setup/bundle.mjs';
 import { installationPlan, runtimeMessage, runtimeSource, runtimeStatus, versions } from '../setup/runtime.mjs';
 import { verifiedLock } from '../setup/check.mjs';
 import { cleanText } from '../core/text.mjs';
 import { ERROR_MESSAGES, EXIT_CODES } from '../core/constants.mjs';
 import { DocError } from '../core/types.mjs';
 import { InputError } from '../make.mjs';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 /** @typedef {{url:string,port:number,token:string,instanceId:string,pid:number,startedAt:number}} ServerState */
@@ -17,16 +19,10 @@ const uid = process.getuid?.();
 const validId = id => /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const privateMode = (info, mode) => (uid === undefined || info.uid === uid) && (info.mode & 0o777) === mode;
 
-function stateFolder(env) {
-  return resolve(env.UADM_STATE_DIR || join(tmpdir(), 'ultra-ai-doc-maker-' + (uid ?? 'local')));
+async function directory(env, create) {
+  return privateState(env, create);
 }
 
-async function directory(env, create) {
-  const dir = await privateFolder(stateFolder(env), { create });
-  const info = await lstat(dir);
-  if (!info.isDirectory() || !privateMode(info, 0o700)) throw new DocError('denied', '안전한 상태 폴더가 필요합니다.');
-  return dir;
-}
 function valid(state) {
   return typeof state?.instanceId === 'string' && validId(state.instanceId) &&
     Number.isInteger(state.port) && state.port >= 1 && state.port <= 65535 &&
@@ -67,21 +63,13 @@ export async function readStates(env) {
     const dir = await directory(env, false);
     for (const name of await readdir(dir)) {
       if (!name.endsWith('.json') || !validId(name.slice(0, -5))) continue;
-      let file;
       try {
-        const path = join(dir, name);
-        if (!(await lstat(path)).isFile()) continue;
-        file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-        const info = await file.stat();
-        if (!info.isFile() || info.nlink !== 1 || info.size > 16384 || !privateMode(info, 0o600)) continue;
-        const state = JSON.parse(await file.readFile('utf8'));
+        const state = JSON.parse(await readBounded(join(dir, name), { env, strict: true, mode: 0o600, limit: 16384 }));
         if (!valid(state) || state.instanceId + '.json' !== name) continue;
         process.kill(state.pid, 0);
         states.push(state);
       } catch {
         // Ignore stale pids, races with shutdown and invalid files.
-      } finally {
-        await file?.close();
       }
     }
   } catch {
@@ -144,6 +132,11 @@ export function errorInfo(error) {
   if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(code)) code = 'bad-file';
   if (['EEXIST', 'ENOTEMPTY'].includes(code)) code = 'file-exists';
   if (typeof code !== 'string' || !Object.hasOwn(EXIT_CODES, code)) code = 'internal';
+  if (error instanceof DocError && (
+    (code === 'denied' && [sharedWarning, privateOnly, stateNotPrivate].includes(error.message)) ||
+    (code === 'not-set-up' && error.message === bundleError) ||
+    (code === 'form-unknown' && error.message === formForgotten)
+  )) return { code, message: error.message };
   if (error instanceof InputError && ['model-invalid', 'human-only', 'too-large', 'map-mismatch', 'confirm-needed'].includes(code)) {
     return { code, message: error.message };
   }
@@ -183,6 +176,7 @@ export function repairAdvice(message) {
 
 export function runtimeNotice(status, { local = true } = {}) {
   if (status.ready) return null;
+  if (status.missing.includes('runtime/bundle')) return { code: 'not-set-up', message: bundleError };
   const message = runtimeMessage(status.missing, status.dir);
   // The installation plan includes a private directory. Only show it locally.
   const plan = installationPlan(status.dir).lines.join('\n') + '\n';
@@ -207,6 +201,13 @@ function installationError(error, command, env) {
 // HTTP errors or use a path supplied by an exception or an engine.
 export async function localErrorInfo(error, command, env) {
   const info = errorInfo(error);
+  if ([privateOnly, bundleError].includes(info.message)) return info;
+  if (info.message === sharedWarning && ['setup', 'serve'].includes(command)) {
+    const advice = command === 'setup' ? privateOnly : '설치가 끝났으면 build로 파일을 만들 수 있습니다.';
+    return { ...info, message: '자료 폴더 ‘' + cleanText(dataFolder(env), 500) +
+      '’의 권한을 700으로 설정하십시오. ' + sharedWarning + ' ' + advice };
+  }
+  if (info.message === sharedWarning) return info;
   if (info.code === 'npm-missing' && command === 'setup') {
     return { code: info.code, message: 'npm을 찾을 수 없습니다. Node와 npm의 설치 경로를 확인하십시오.\n' + runtimeMessage([]) };
   }

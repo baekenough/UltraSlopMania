@@ -4,15 +4,17 @@ import { createReadStream } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { DOC_TYPES, EXIT_CODES, LIMITS } from '../core/constants.mjs';
+import { repeatedKey, repeatedRow } from '../core/parse.mjs';
 import { DocError } from '../core/types.mjs';
 import {
-  buildVersion, checksOf, convertChecked, documentRules, docxIssue, editsOf, editVersion,
+  buildVersion, checksOf, conversionErrorInfo, convertChecked, documentRules, docxIssue, editsOf, editVersion,
   InputError, inspectEdits, portionOf, prepareEdits, refusedError, validFormId,
 } from '../make.mjs';
 import { safeFileName, cleanText } from '../core/text.mjs';
 import { lookupInstitution } from '../rules/institutions.mjs';
+import { connected, formsAgain } from '../setup/folder.mjs';
 import { setup } from '../setup/setup.mjs';
-import { runtimeStatus } from '../setup/runtime.mjs';
+import { runtimeStatus, slowNotice } from '../setup/runtime.mjs';
 import { readHwpxContent } from '../hwpx/content.mjs';
 import { readDocxContent } from '../docx/content.mjs';
 import { checkContent } from '../rules/engine.mjs';
@@ -20,14 +22,19 @@ import { searchForms, loadForm, openOwnForm, loadMap, saveMap } from '../forms/c
 import { analyseForm } from '../forms/analyse.mjs';
 import { readExchange } from '../exchange/read.mjs';
 import { createEngine, resolveEngineName } from '../engines/index.mjs';
-import { createApp } from './http.mjs';
+import { fetchLogo } from '../logo/catalogue.mjs';
+import { maxPictureBytes } from '../logo/picture.mjs';
+import { listLogos, loadLogo, removeLogo, saveLogo } from '../logo/store.mjs';
+import {
+  createApp, logoAgreement, logoConsent, logoError, logoInstitution, logoInfo, logoSource,
+} from './http.mjs';
 import { parseDocumentLines } from './session.mjs';
 import { isContactQuestion, isDepartmentQuestion } from './contact.mjs';
 import { idleTimer, listen, resolvePort } from './listen.mjs';
 import { errorInfo, localErrorInfo, removeState, runtimeNotice, writeState } from './state.mjs';
 import { openStore, savePair, writeFiles } from './store.mjs';
-import { connect, downloadDocument, pushLines } from './push-client.mjs';
-import { runDoctor } from './doctor.mjs';
+import { connect, downloadDocument, pushLines, repeated } from './push-client.mjs';
+import { placeText, runDoctor } from './doctor.mjs';
 import { writeLaunchConfig } from './launch-config.mjs';
 import { withMockForms } from './mock-form.mjs';
 
@@ -36,19 +43,24 @@ import { withMockForms } from './mock-form.mjs';
  * setupRunner?:Function}} IO */
 const flags = {
   setup: 'yes',
-  doctor: 'engine deep',
-  build: 'out name given edit confirm overwrite allow-other-institution',
+  doctor: 'engine deep network',
+  build: 'out name given edit confirm overwrite allow-other-institution no-logo logo embed-fonts',
   prose: 'doc portion port given',
   check: 'institution type',
-  convert: 'out',
+  convert: 'out embed-fonts',
   'forms search': 'institution status limit',
   'forms show': 'institution status limit',
   'forms fetch': '',
   'forms analyse': 'out',
   'forms confirm': 'form',
   'exchange read': 'out',
+  'logo register': 'institution source agree',
+  'logo show': 'institution out',
+  'logo remove': 'institution',
+  'logo find': 'institution',
+  'logo fetch': 'institution out',
   serve: 'port engine strict-engine no-edit no-save data-dir idle-exit',
-  push: 'doc given final edit confirm port allow-other-institution',
+  push: 'doc given final edit confirm port allow-other-institution no-logo logo embed-fonts',
   fetch: 'doc out port wait overwrite',
   open: 'port',
   stop: 'port',
@@ -57,7 +69,7 @@ const flags = {
 
 const descriptions = {
   setup: ['', '설치할 항목을 확인합니다. 동의한 경우에만 --yes를 붙이십시오.'],
-  doctor: ['', '설치와 실행 환경을 점검합니다. --deep은 파일 제작도 시험합니다.'],
+  doctor: ['', '설치와 실행 위치를 점검합니다. --network는 npm 저장소에 TLS로 한 번 연결하고 요청은 보내지 않습니다.'],
   build: ['<문서.ndjson|->', '서버 없이 HWPX와 DOCX를 만듭니다. --out은 필수입니다.'],
   prose: ['[문서.ndjson]', '파일 또는 --doc을 지정하십시오. 문체를 확인할 부분을 JSON 한 줄로 출력합니다.'],
   check: ['<문서.hwpx|문서.docx>', '문서에서 확인할 내용과 근거를 표시합니다.'],
@@ -68,6 +80,11 @@ const descriptions = {
   'forms analyse': ['<서식 번호|파일>', '서식의 입력 위치를 제안합니다. --out으로 제안을 저장합니다.'],
   'forms confirm': ['<입력위치.json>', '확인한 입력 위치를 저장합니다. --form은 필수입니다.'],
   'exchange read': ['<교환 파일>', '교환 파일을 읽고 --out을 지정하면 구성 파일을 저장합니다.'],
+  'logo register': ['<그림.png|그림.jpg>', '기관 로고를 이 컴퓨터에 등록합니다. 두 가지 확인에 동의한 경우에만 --agree를 붙이십시오.'],
+  'logo show': ['', '등록한 로고를 표시합니다. --out을 지정하면 정리한 그림을 저장합니다.'],
+  'logo remove': ['', '등록한 로고를 지웁니다.'],
+  'logo find': ['', '로고를 안내하는 기관의 공식 주소를 찾습니다. 인터넷을 쓰지 않습니다.'],
+  'logo fetch': ['', '기관 한 곳의 로고를 공식 주소에서 내려받습니다. 등록은 따로 합니다.'],
   serve: ['', '로컬 서버를 시작합니다. 기본값은 채팅에서 작성하는 host입니다.'],
   push: ['[파일.ndjson|-]', '채팅에서 초안을 보냅니다. --doc으로 이어 쓰고 --final로 확정합니다.'],
   fetch: ['', '같은 판의 문서 파일을 받습니다. --doc과 --out은 필수입니다.'],
@@ -79,13 +96,14 @@ const descriptions = {
 const argumentsFor = {
   engine: 'auto|claude|codex|host|mock', port: '포트', 'idle-exit': '분', wait: '초', portion: '부분 번호',
   'data-dir': '폴더', given: '원문 파일', name: '이름', institution: '기관명',
-  type: '문서 종류', status: '상태', limit: '건수', form: '서식 번호|파일', doc: '문서 번호',
+  type: '문서 종류', status: '상태', limit: '건수', form: '서식 번호|파일', doc: '문서 번호', source: '안내 주소',
 };
 
 function usage(command) {
   const [argument, description] = descriptions[command];
   const values = { ...argumentsFor, out: '폴더' };
   if (command === 'convert') values.out = '파일.docx';
+  if (command === 'logo show' || command === 'logo fetch') values.out = '그림 파일';
   if (command === 'forms analyse') values.out = '입력위치.json';
   if (command === 'build') {
     values.edit = '교정 파일';
@@ -93,21 +111,24 @@ function usage(command) {
   }
   const options = flags[command].split(' ').filter(Boolean).map(key => {
     const option = '--' + key + (values[key] ? ' <' + values[key] + '>' : '');
-    const required = (key === 'out' && ['convert', 'build', 'fetch'].includes(command))
-      || (key === 'doc' && command === 'fetch') || key === 'form';
+    const required = (key === 'out' && ['convert', 'build', 'fetch', 'logo fetch'].includes(command))
+      || (key === 'doc' && command === 'fetch') || key === 'form'
+      || (key === 'institution' && command.startsWith('logo ') && command !== 'logo show');
     return required ? option : '[' + option + ']';
   });
   return [[command, argument, ...options].filter(Boolean).join(' '), '  ' + description].join('\n');
 }
 
+const groups = ['forms', 'exchange', 'logo'];
+
 function help(argv) {
   const args = argv.filter(arg => arg !== '--json');
   const prefix = args[0] === 'help' || args[0] === '--help';
   if (!prefix && !args.includes('--help') && args[1] !== 'help'
-      && !(['forms', 'exchange'].includes(args[0]) && args[2] === 'help')) return null;
+      && !(groups.includes(args[0]) && args[2] === 'help')) return null;
   if (prefix) args.shift();
   const names = args.filter(arg => arg !== '--help' && arg !== 'help');
-  const group = ['forms', 'exchange'].includes(names[0]);
+  const group = groups.includes(names[0]);
   const topic = names.slice(0, group ? 2 : 1).join(' ');
   const commands = Object.keys(flags).filter(key => !topic || key === topic || key.startsWith(topic + ' '));
   check(commands.length);
@@ -126,6 +147,16 @@ function help(argv) {
     lines.push('시행문 수신자와 결문 질문은 모아 한 번에 확인하십시오. 전화와 팩스 등 없는 연락처는 항목별로 ‘없음’으로 답할 수 있습니다.',
       '처리 부서장의 직위는 괄호 없이 한 줄로 적으십시오. ‘없음’으로 답할 수 없습니다.',
       '공개구분은 공개, 부분공개(6), 비공개(1, 6) 형식으로 답하십시오.');
+    lines.push('시행문과 내부결재에는 기관 이름이 같은 등록 로고가 들어갑니다.',
+      '--no-logo로 이 문서와 이후 수정본에서 로고를 뺍니다. 다시 넣으려면 --logo를 붙이십시오. 두 옵션은 함께 쓸 수 없습니다.');
+  }
+  if (['build', 'push', 'convert'].includes(topic)) {
+    lines.push('--embed-fonts를 붙이면 DOCX에 대체 글꼴 파일을 포함합니다. 파일 크기가 커집니다. 기본값은 미포함입니다.');
+    if (topic === 'push') lines.push('로고와 글꼴 옵션은 초안이나 --final을 보낼 때 지정하십시오. --edit와 --confirm은 문서의 설정을 따릅니다.');
+  }
+  if (topic.startsWith('logo')) {
+    lines.push('PNG나 JPEG 파일을 1MB까지 등록할 수 있습니다. 등록할 때 PNG로 저장합니다. 로고는 시행문과 내부결재에만 들어갑니다.',
+      logoConsent, '--source에는 logo find가 알려 준 주소만 쓸 수 있습니다.');
   }
   if (['build', 'push', 'prose'].includes(topic)) {
     lines.push('요청에서 그대로 넣으라고 한 문구를 보호하려면 요청 파일을 --given으로 지정하십시오.',
@@ -136,6 +167,7 @@ function help(argv) {
       'build <문서> --out <폴더> --edit <교정파일> --confirm <판정파일>',
       'push --doc <문서 번호> --confirm <판정파일>');
   }
+  lines.push('각 옵션은 한 번만 지정하십시오.');
   lines.push('명령별 도움말은 help <명령> 또는 <명령> --help로 봅니다. --json은 결과를 JSON으로 출력합니다.');
   return lines.join('\n');
 }
@@ -144,12 +176,25 @@ function check(valid, message = '명령과 인수를 확인하십시오.') {
   if (!valid) throw new DocError('usage', message);
 }
 
+// Check before the help shortcut as well. An option after -- is a file name.
+function checkOptions(tokens, options = {}) {
+  const seen = new Set();
+  for (const { kind, name } of tokens) {
+    if (kind !== 'option' || options[name]?.multiple) continue;
+    check(!seen.has(name), '같은 옵션을 여러 번 지정할 수 없습니다.');
+    seen.add(name);
+  }
+  check(!(seen.has('no-logo') && seen.has('logo')));
+}
+
 function parse(argv) {
   const args = [...argv];
   let command = args.shift();
-  if (['forms', 'exchange'].includes(command)) command += ' ' + args.shift();
+  if (groups.includes(command)) command += ' ' + args.shift();
   check(Object.hasOwn(flags, command));
-  const bools = ['json', 'yes', 'deep', 'overwrite', 'strict-engine', 'no-edit', 'no-save', 'final', 'allow-other-institution'];
+  const bools = ['json', 'yes', 'deep', 'overwrite', 'strict-engine', 'no-edit', 'no-save', 'final', 'allow-other-institution',
+    'agree', 'no-logo', 'logo', 'embed-fonts'];
+  if (command === 'doctor') bools.push('network');
   if (command === 'push') bools.push('edit', 'confirm');
   const options = { json: { type: 'boolean' } };
   for (const key of flags[command].split(' ').filter(Boolean)) {
@@ -157,12 +202,13 @@ function parse(argv) {
   }
   let parsed;
   try {
-    parsed = parseArgs({ args, options, allowPositionals: true });
+    parsed = parseArgs({ args, options, allowPositionals: true, tokens: true });
   } catch {
     check(false, '옵션과 값을 확인하십시오.');
   }
+  checkOptions(parsed.tokens, options);
   const { values: v, positionals } = parsed;
-  const takesFile = ['build', 'check', 'convert', 'exchange read'].includes(command)
+  const takesFile = ['build', 'check', 'convert', 'exchange read', 'logo register'].includes(command)
     || command.startsWith('forms ') || (command === 'prose' && !v.doc);
   check(command === 'push' ? positionals.length <= 1 : positionals.length === Number(takesFile));
   v.file = positionals[0];
@@ -189,9 +235,15 @@ function parse(argv) {
     check(v.doc, '--doc로 문서 번호를 지정하십시오.');
   }
   if (command === 'push' && (v.edit || v.confirm)) {
-    check(!(v.edit && v.confirm) && !v.final && !v['allow-other-institution']);
+    check(!(v.edit && v.confirm) && !v.final && !v['allow-other-institution'] && !v['no-logo'] && !v.logo && !v['embed-fonts']);
   }
   if (command === 'forms confirm') check(v.form);
+  if (command.startsWith('logo ')) {
+    check(v.institution || (command === 'logo show' && !v.out), '--institution으로 기관 이름을 지정하십시오.');
+    if (v.institution) v.institution = logoInstitution(v.institution);
+    if (command === 'logo fetch') check(v.out, '--out으로 저장할 그림 파일을 지정하십시오.');
+    if (v.out) check(/\.(png|jpe?g)$/i.test(v.out), '그림 파일의 이름을 .png나 .jpg로 끝내십시오.');
+  }
   if (['build', 'fetch', 'convert'].includes(command)) check(v.out, '--out으로 저장 위치를 지정하십시오.');
   return { command, v };
 }
@@ -218,8 +270,16 @@ async function text(io, file) {
   }
 }
 
+/** Lines of a document, of edits or of verdicts. Refuse the whole file before any line counts. */
+async function rows(io, file) {
+  const lines = await text(io, file);
+  const line = repeatedRow(lines);
+  if (line) throw repeated(line + '번째 줄');
+  return lines;
+}
+
 async function modelFile(v, io) {
-  const input = parseDocumentLines(await text(io, v.file), io.rules);
+  const input = parseDocumentLines(await rows(io, v.file), io.rules);
   const given = v.given ? await text(io, v.given) : undefined;
   return { ...input, env: io.env, given };
 }
@@ -237,17 +297,19 @@ async function prose(v, io) {
 
 /** @param {object} v @param {IO} io */
 export async function build(v, io) {
-  const notice = runtimeNotice(runtimeStatus(io.env));
+  const status = runtimeStatus(io.env);
+  const notice = slowNotice(status) ?? runtimeNotice(status);
   if (notice) throw new DocError(notice.code, notice.message);
   const options = {
     ...await modelFile(v, io),
-    allowOtherInstitution: v['allow-other-institution'] === true,
+    allowOtherInstitution: v['allow-other-institution'] === true, logo: v['no-logo'] !== true,
+    embedFonts: v['embed-fonts'] === true,
   };
   let version;
   if (v.edit) {
     const prepared = await prepareEdits(options);
-    const checked = inspectEdits(prepared, await text(io, v.edit), prepared.prose.portions, options.given);
-    const verdicts = v.confirm ? await text(io, v.confirm) : '';
+    const checked = inspectEdits(prepared, await rows(io, v.edit), prepared.prose.portions, options.given);
+    const verdicts = v.confirm ? await rows(io, v.confirm) : '';
     version = await editVersion(prepared, checked, options, verdicts);
   } else {
     version = await buildVersion(options);
@@ -277,8 +339,8 @@ async function inspectFile(command, v, io) {
     return { untrusted: clean({ findings }) };
   }
   check(extname(v.out).toLowerCase() === '.docx');
-  const { docx, lost, equal, code, message } = await convertChecked(bytes, reading);
-  if (code === 'too-large') throw new InputError(code, message);
+  const { docx, lost, equal, code, message } = await convertChecked(bytes, reading, null, v['embed-fonts']);
+  if (code === 'too-large' || code === 'bad-file') throw new InputError(code, message);
   const output = docx && resolve(io.cwd, v.out);
   if (output) await writeFiles([[output, docx]]);
   return { docx: output, lost: clean(lost), equal };
@@ -294,7 +356,7 @@ async function sourceOf(value, io) {
   return openOwnForm(bytes, basename(value), io.env);
 }
 
-async function forms(command, v, io) {
+async function forms(command, v, io, warn) {
   const { env } = io;
   const id = v.file;
   if (command === 'forms search') {
@@ -319,10 +381,12 @@ async function forms(command, v, io) {
     } catch {
       throw new DocError('bad-file', '입력 위치 파일을 확인하십시오.');
     }
+    if (repeatedKey(raw)) throw repeated('입력 위치 파일');
     if (map?.form !== source.id || map.sha256 !== source.sha256) {
       throw new DocError('map-mismatch', '서식과 입력 위치가 맞지 않습니다.');
     }
     await saveMap(map, env);
+    if (connected(env)) warn(formsAgain);
     return { id: source.id, sha256: source.sha256 };
   }
   if (!validFormId(id)) throw new DocError('form-unknown', '서식 번호를 확인하십시오.');
@@ -335,6 +399,44 @@ async function forms(command, v, io) {
   if (!entry) throw new DocError('form-unknown', '서식 번호를 확인하십시오.');
   const map = await loadMap(id, env);
   return { untrusted: clean({ ...entry, fields: map?.fields ?? [] }) };
+}
+
+// A wrong ending would keep the user from registering the file afterwards.
+function pictureFile(path, type) {
+  const ending = type === 'png' ? /\.png$/i : /\.jpe?g$/i;
+  return ending.test(path) ? path : path.replace(/\.[^.]+$/, type === 'png' ? '.png' : '.jpg');
+}
+
+async function logos(command, v, io) {
+  const { env } = io;
+  const { institution } = v;
+  if (command === 'logo find') return logoSource(institution);
+  if (command === 'logo remove') return removeLogo(institution, env);
+  if (command === 'logo register') {
+    const bytes = await input(io, v.file, maxPictureBytes);
+    if (!v.agree) throw new DocError('consent-needed', logoConsent + ' 동의하면 --agree를 붙여 다시 실행하십시오.');
+    const source = v.source ?? null;
+    return saveLogo({ institution, bytes, name: basename(v.file), agreed: logoAgreement, source }, env);
+  }
+  if (command === 'logo fetch') {
+    const { bytes, ...found } = await fetchLogo(institution, io.logoRequest ? { request: io.logoRequest } : {});
+    if (found.status !== 'fetched') return { status: found.status, page: found.page, reason: found.reason };
+    const file = pictureFile(resolve(io.cwd, v.out), found.type);
+    await writeFiles([[file, bytes]]);
+    const { status, type, width, height, sha256, page, terms, checked } = found;
+    return { status, file, type, width, height, sha256, page, terms, checked, ...(found.hint && { hint: found.hint }) };
+  }
+  if (!institution) return { logos: await listLogos(env) };
+  if (!v.out) {
+    const info = await logoInfo(institution, env);
+    return { logos: info ? [info] : [] };
+  }
+  const picture = await loadLogo(institution, env);
+  check(picture, '이 기관의 이름으로 등록한 로고가 없습니다.');
+  const file = pictureFile(resolve(io.cwd, v.out), picture.type);
+  const { bytes, ...info } = picture;
+  await writeFiles([[file, bytes]]);
+  return { logos: [info], file };
 }
 
 async function exchange(v, io) {
@@ -360,8 +462,8 @@ async function exchange(v, io) {
 async function fetchFiles(v, io) {
   const result = await downloadDocument({ ...io, ...v });
   const paths = await savePair(resolve(io.cwd, v.out), 'document', result, v.overwrite);
-  const { rev, final, reasons, wording } = result;
-  return { ...paths, rev, final, reasons, wording, ...docxIssue(result) };
+  const { rev, final, reasons, wording, logo } = result;
+  return { ...paths, rev, final, reasons, wording, logo, ...docxIssue(result) };
 }
 
 async function serve(v, io, print, warn) {
@@ -403,6 +505,7 @@ async function serve(v, io, print, warn) {
     app = createApp({
       token, instanceId, getPort: () => port, engine, env, store, idle, ready: false,
       rules: io.rules, clock: io.clock, edit: !v['no-edit'], onShutdown: shutdown,
+      logos: !v['no-save'], logoRequest: io.logoRequest,
       onDone(data) { print({ event: 'done', ...data }); },
       onSaveError(error) {
         warn('자동 저장에 실패했습니다. 종료하기 전에 파일을 받으십시오.');
@@ -453,7 +556,8 @@ async function execute(command, v, io, warn) {
   if (command === 'build') return build(v, io);
   if (command === 'prose') return prose(v, io);
   if (command === 'check' || command === 'convert') return inspectFile(command, v, io);
-  if (command.startsWith('forms ')) return forms(command, v, io);
+  if (command.startsWith('forms ')) return forms(command, v, io, warn);
+  if (command.startsWith('logo ')) return logos(command, v, io);
   if (command === 'exchange read') return exchange(v, io);
   if (command === 'push') {
     const given = v.given ? await text(io, v.given) : undefined;
@@ -550,6 +654,8 @@ function showChecks(data, warn) {
     };
     warn(labels[state] + ' ' + places + '곳 중 ' + read + '곳' + (reason ? ' (' + causes[reason] + ')' : ''));
   }
+  if (data.logo?.used) warn('기관 로고를 넣었습니다.');
+  if (data.logo?.reason === 'left-out') warn('기관 로고를 뺐습니다.');
   for (const { at, before, after } of data.edited ?? []) {
     const label = after ? '고친 문장 ' : '지운 문장 ';
     warn(label + cleanText(at) + ' ' + cleanText(before, LIMITS.text)
@@ -571,6 +677,7 @@ export async function main(argv, io) {
     if (argv.includes('--json')) io.stdout.write(JSON.stringify(data) + '\n');
     else if (data.checks) {
       for (const item of data.checks) warn(item.message);
+      if (data.place) warn(placeText(data.place));
     } else if (data.link) io.stdout.write(data.link + '\n');
     else if (data.untrusted?.findings) {
       if (!data.untrusted.findings.length) warn('확인할 항목이 없습니다.');
@@ -592,6 +699,7 @@ export async function main(argv, io) {
   try {
     const guide = help(argv);
     if (guide) {
+      checkOptions(parseArgs({ args: argv, strict: false, allowPositionals: true, tokens: true }).tokens);
       if (argv.includes('--json')) print({ help: guide });
       else io.stdout.write(guide + '\n');
       return 0;
@@ -614,7 +722,7 @@ export async function main(argv, io) {
     if (command !== 'setup' || result.status !== 'consent-needed' || v.json) print(result);
     return code;
   } catch (error) {
-    const info = await localErrorInfo(error, argv[0], env);
+    const info = error.info ?? conversionErrorInfo(error) ?? (argv[0] === 'logo' ? logoError(error) : await localErrorInfo(error, argv[0], env));
     warn(info.message);
     if (info.code === 'confirm-needed' && error.detail) {
       const { reviews, rejected } = error.detail;

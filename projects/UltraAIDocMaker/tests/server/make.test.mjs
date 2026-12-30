@@ -48,8 +48,9 @@ test('SEC-12 build refuses duplicate keys before creating the output directory',
   const good = verdicts(first.data.reviews);
   await writeFile(join(dir, 'confirm'), duplicate(good));
   const rejected = await cli(dir, [...args, '--confirm', 'confirm'], model);
-  assert.equal(rejected.code, 6);
-  assert.equal(rejected.data.error.code, 'confirm-needed');
+  // The same answer as over HTTP.
+  assert.equal(rejected.code, 2);
+  assert.equal(rejected.data.error.code, 'usage');
   assert.ok(!(await readdir(dir)).includes('out'));
   await writeFile(join(dir, 'confirm'), good);
   assert.equal((await cli(dir, [...args, '--confirm', 'confirm'], model)).code, 0);
@@ -64,8 +65,10 @@ test('SEC-12 a refused confirmation keeps the revision and the pending review fo
   const pending = await post(base + 'edits', fix);
   const good = verdicts(pending.data().reviews);
   const refused = await post(base + 'confirm', duplicate(good));
-  assert.equal(refused.status, 409);
-  assert.deepEqual(refused.data(), pending.data());
+  assert.equal(refused.status, 400);
+  assert.equal(refused.data().error.code, 'usage');
+  const retry = await post(base + 'confirm', '');
+  assert.deepEqual(retry.data(), pending.data());
   const current = await get(base + 'document.hwpx', page);
   assert.equal(current.headers['x-uadm-rev'], previous.headers['x-uadm-rev']);
   assert.ok(current.bytes().equals(previous.bytes()));

@@ -1,6 +1,6 @@
 import { RequestError } from './api.mjs';
 import { composition } from './request.mjs';
-import { address, blockFor, displayText, node } from './content.mjs';
+import { address, blockFor, displayText, fieldNames, node, webLink, withoutFieldNames } from './content.mjs';
 
 const verdicts = { warning: '주의', error: '오류', info: '참고' };
 const protectedTerms = { name: '이름', quote: '인용', term: '용어', fact: '사실' };
@@ -81,6 +81,15 @@ const reasons = {
   errors: '검사에서 확인한 오류를 고쳐야 합니다.',
 };
 
+const logoResults = {
+  used: '기관 로고를 넣었습니다.',
+  'left-out': '기관 로고를 넣지 않았습니다.',
+  damaged: '기관 로고를 넣지 못했습니다. 로고를 다시 등록하십시오.',
+  'not-placed': '기관 로고를 넣지 못해 로고 없이 만들었습니다.',
+  denied: '다른 사람이 로고를 저장한 폴더나 파일을 열 수 있어 로고 없이 만들었습니다.',
+  place: '문서에 로고를 넣을 자리가 없어 로고 없이 만들었습니다.',
+};
+
 export function citation(source) {
   if (!source) return '';
   const date = source.effective && '시행 ' + source.effective;
@@ -90,19 +99,9 @@ export function citation(source) {
 /** @param {Document} document @param {object} source */
 export function sourceLink(document, source) {
   const label = citation(source) || '근거 위치를 확인하십시오.';
-  try {
-    const url = new URL(source?.url);
-    if (url.protocol === 'https:' && !url.username && !url.password) {
-      const link = node(document, 'a', label + ' (새 창)');
-      link.href = url.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.referrerPolicy = 'no-referrer';
-      return link;
-    }
-  } catch {
-    // Some guides have a bibliographical reference but no public address.
-  }
+  // Some guides have a bibliographical reference but no public address.
+  const link = webLink(document, label, source?.url);
+  if (link) return link;
   return node(document, 'p', label, 'sub');
 }
 
@@ -179,11 +178,12 @@ function findingDetail(finding, state, context) {
   const title = group === 'help' ? '도움말' : group === 'style' ? '문체' : '';
   const heading = [verdicts[severity] || '참고', title].filter(Boolean).join(' · ');
   const verdict = /^[RS]\d+$/.test(rule) ? heading + ' · ' + rule : heading;
-  const info = explanation(message);
-  const block = blockFor(finding, state, context);
+  const names = fieldNames(state, context);
+  const info = explanation(withoutFieldNames(message, names));
+  const block = withoutFieldNames(blockFor(finding, state, context), names);
   return {
     heading, verdict, message: info.text, supplement: info.supplement, source,
-    block: block === message ? info.text : block, query: text || block,
+    block: block === withoutFieldNames(message, names) ? info.text : block, query: text || block,
     notes: [proposal(suggest), reason && '유지한 이유 · ' + reason].filter(Boolean),
   };
 }
@@ -206,7 +206,19 @@ function questionFindings(checks, contacts, recipients) {
   return covered;
 }
 
-function openPoints(checks, result, covered) {
+function reasonText(reason) {
+  return (reason.message || (/[가-힣]/.test(reason) ? reason : reasons[reason]) || '검사 기록을 확인하십시오.').trim();
+}
+
+// make.mjs puts the fault of the DOCX behind all other reasons. It belongs to its button instead.
+function docxFault(result) {
+  if (result.urls?.docx) return null;
+  const known = result.docxError?.message;
+  return (result.reasons ?? []).findLast(reason => reason === known || ['not-equal', 'docx-lost-text'].includes(reason) ||
+    /DOCX|두 파일의 내용/.test(reasonText(reason))) ?? known ?? null;
+}
+
+function openPoints(checks, result, covered, names) {
   const points = new Set();
   const labels = new Set(Array.from(covered, item => item.message.trim()));
   for (const question of checks?.questions ?? []) {
@@ -215,10 +227,12 @@ function openPoints(checks, result, covered) {
     labels.add(label);
     labels.add(ask);
   }
+  const fault = docxFault(result);
   for (const reason of result.reasons ?? []) {
+    if (reason === fault) continue;
     if (reason === 'questions' && labels.size) continue;
-    const label = (reason.message || (/[가-힣]/.test(reason) ? reason : reasons[reason]) || '검사 기록을 확인하십시오.').trim();
-    if (label && !labels.has(label)) points.add(explanation(label).text);
+    const label = reasonText(reason);
+    if (label && !labels.has(label)) points.add(explanation(withoutFieldNames(label, names)).text);
   }
   return [...points];
 }
@@ -351,7 +365,7 @@ export function createPanels(document, inspect, manual, answer) {
     return field;
   }
 
-  function openItems(state) {
+  function openItems(state, context) {
     // Keep the current fields during preview/checks. The commit may arrive before the POST returns.
     if (state.status !== 'done' || (pending && (state.error || state.rev === pending.rev))) return;
     const previousIds = [...answers.keys()];
@@ -378,7 +392,7 @@ export function createPanels(document, inspect, manual, answer) {
     answers = fields;
     pending = null;
     covered = questionFindings(state.checks, contacts, recipients);
-    for (const text of openPoints(state.checks, state.result, covered)) items.push(make('p', text));
+    for (const text of openPoints(state.checks, state.result, covered, fieldNames(state, context))) items.push(make('p', text));
     section('open', '확인할 내용', items);
     if (!submitted) return;
     const following = previousIds.slice(previousIds.indexOf(submitted) + 1).find(id => fields.has(id));
@@ -392,7 +406,7 @@ export function createPanels(document, inspect, manual, answer) {
     }
   }
 
-  function finished(state) {
+  function finished(state, context) {
     const { result } = state;
     get('finished').hidden = !result;
     if (!result) {
@@ -402,6 +416,7 @@ export function createPanels(document, inspect, manual, answer) {
       pending = null;
       get('open').replaceChildren();
       get('human').replaceChildren();
+      get('missing').textContent = get('logo-used').textContent = get('font-note').textContent = '';
       get('hwpx').disabled = get('docx').disabled = true;
       return;
     }
@@ -411,8 +426,14 @@ export function createPanels(document, inspect, manual, answer) {
       result.final ? '발송 전에 내용을 확인하십시오.' : '아래에서 확인할 내용을 살펴보십시오.';
     download(get('hwpx'), state, 'hwpx');
     download(get('docx'), state, 'docx');
-    get('missing').textContent = result.urls?.docx ? '' : 'DOCX를 만들지 못했습니다. HWPX 초안을 확인하십시오.';
-    openItems(state);
+    const fault = docxFault(result);
+    get('missing').textContent = result.urls?.docx ? '' :
+      'DOCX를 만들지 못했습니다. ' + (fault ? explanation(reasonText(fault)).text : 'HWPX 초안을 확인하십시오.');
+    get('docx-options').hidden = !result.urls?.docx;
+    get('logo-used').textContent = logoResults[result.logo?.used ? 'used' : result.logo?.reason] ?? '';
+    // The note on fonts concerns the whole document and calls for no action, so it is no finding.
+    get('font-note').textContent = state.checks?.findings?.find(finding => finding.rule === 'font-note')?.message ?? '';
+    openItems(state, context);
   }
 
   function humanPlaces(state, context, formId) {
@@ -426,12 +447,6 @@ export function createPanels(document, inspect, manual, answer) {
       items.find(item => item.severity === 'warning') ?? items[0];
     const style = main.severity === 'error' ? 'problem' : '';
     const detail = findingDetail(main, state, context);
-    if (main.rule === 'font-missing') {
-      // Font names come from layout metadata, not the printed paragraphs.
-      const names = new Set(items.map(item => item.text.trim()).filter(Boolean));
-      if (names.size) detail.notes.push('글꼴 · ' + [...names].join(', '));
-      return record({ ...detail, hits: [], block: '' }, style);
-    }
     if (items.length === 1) return record(detail, style, () => findingDetail(main, state, context));
 
     // One instruction can apply to several places. Keep each location actionable.
@@ -458,7 +473,7 @@ export function createPanels(document, inspect, manual, answer) {
   function findings(state, context) {
     const groups = { rule: [], style: [], help: [] };
     const list = (state.checks?.findings ?? []).filter(finding =>
-      !covered.has(finding) && (!state.wording || finding.rule !== 'wording-unchecked'));
+      !covered.has(finding) && finding.rule !== 'font-note' && (!state.wording || finding.rule !== 'wording-unchecked'));
     const rows = groupFindings(list);
     for (const items of rows) groups[items[0].group]?.push(findingRow(items, state, context));
     const waiting = !state.checks && !state.result;
@@ -559,7 +574,7 @@ export function createPanels(document, inspect, manual, answer) {
   let previous = {};
   function update(state, context) {
     const changed = previous.result !== state.result || previous.checks !== state.checks || previous.rev !== state.rev;
-    if (changed) finished(state);
+    if (changed) finished(state, context);
     connected = state.connection === 'online' && state.status === 'done' && state.result?.rev === state.rev;
     if (pending && state.error && state.seq !== previous.seq) {
       pending.notice.textContent = displayText(state.error);

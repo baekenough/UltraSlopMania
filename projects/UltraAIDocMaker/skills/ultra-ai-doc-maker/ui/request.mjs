@@ -1,5 +1,5 @@
 import { RequestError } from './api.mjs';
-import { displayText, node } from './content.mjs';
+import { displayText, node, webLink } from './content.mjs';
 import { createPreview } from './preview.mjs';
 import { createProposal } from './proposal.mjs';
 
@@ -52,6 +52,296 @@ function institutionKey(name) {
   return (name || '').replace(/\s+/gu, '').normalize('NFC');
 }
 
+const maxLogoBytes = 1_000_000;
+const pageReasons = {
+  none: '이 기관의 공식 로고 주소를 찾지 못했습니다. 그림 파일을 선택하십시오.',
+  'page-only': '이 기관의 로고는 그림 파일로 바로 받을 수 없습니다. 아래 페이지에서 받은 PNG 또는 JPEG 파일을 선택하십시오.',
+  permission: '이 기관의 로고는 사용 신청이나 동의가 필요합니다. 아래 페이지에서 조건을 확인하십시오.',
+  blocked: '공식 누리집에서 로고를 받지 못했습니다. 아래 페이지에서 받은 파일을 선택하십시오.',
+  offline: '인터넷에 연결하지 못했습니다. 연결을 확인하거나 그림 파일을 선택하십시오.',
+  type: '공식 주소에서 PNG나 JPEG 그림을 받지 못했습니다. 아래 페이지에서 받은 파일을 선택하십시오.',
+  'too-large': '공식 누리집의 그림이 1MB보다 큽니다. 아래 페이지에서 받아 크기를 줄인 뒤 선택하십시오.',
+  'bad-file': '공식 누리집의 그림을 사용할 수 없습니다. 아래 페이지에서 다른 파일을 받아 선택하십시오.',
+};
+
+/** Section of the mark. Nothing is stored in the browser, and the network is used only after a click.
+ * @param {Document} document @param {object} options */
+function createLogos(document, { api, urls, report, institution, kind }) {
+  const get = id => document.getElementById('logo-' + id);
+  const make = (tag, text, style) => node(document, tag, text, style);
+  const file = get('file');
+  const boxes = [get('right'), get('not-seal')];
+  const shown = new Map();
+  let ticket = 0;
+  let loaded = '';
+  let current = null;
+  let damaged = false;
+  let next = null;
+  let replacing = false;
+  let asking = false;
+  let leaveOut = false;
+  let unknown = false;
+  let busy = false;
+
+  const name = () => institution.value.trim();
+  const official = () => ['', 'letter', 'internal'].includes(kind.value);
+
+  function picture(image, blob, alt = '') {
+    if (shown.has(image)) urls.revokeObjectURL(shown.get(image));
+    shown.delete(image);
+    image.hidden = !blob;
+    image.alt = alt;
+    if (!blob) return image.removeAttribute('src');
+    const url = urls.createObjectURL(blob);
+    shown.set(image, url);
+    image.src = url;
+  }
+
+  function render() {
+    const known = Boolean(current || damaged);
+    get('state').textContent = !name() ? '기관명을 입력하면 확인합니다.' : unknown ? '확인하지 못했습니다.' :
+      loaded !== institutionKey(name()) ? '' :
+      current ? '등록됨' : damaged ? '다시 등록해야 합니다.' : '등록된 로고 없음';
+    get('current').hidden = !known || replacing || asking || Boolean(next);
+    get('ask').hidden = !asking;
+    get('choose').hidden = !loaded || (known && !replacing) || Boolean(next);
+    get('back').hidden = !known;
+    get('new').hidden = !next;
+    get('register').disabled = busy || !boxes.every(box => box.checked);
+    for (const id of ['replace', 'remove', 'delete', 'keep', 'pick', 'fetch', 'back', 'cancel']) get(id).disabled = busy;
+    get('row').hidden = !current || !official();
+    get('use').checked = Boolean(current) && !leaveOut;
+  }
+
+  function dropNext() {
+    next = null;
+    file.value = '';
+    for (const box of boxes) box.checked = false;
+    picture(get('preview'));
+    get('source').replaceChildren();
+    get('page').replaceChildren();
+  }
+
+  function reset() {
+    ticket++;
+    loaded = '';
+    current = null;
+    damaged = replacing = asking = leaveOut = busy = unknown = false;
+    dropNext();
+    picture(get('image'));
+    get('info').textContent = get('status').textContent = '';
+    get('origin').replaceChildren();
+    render();
+  }
+
+  function failed(error) {
+    if (error?.status === 403) return report(error);
+    unknown = !loaded;
+    get('status').textContent = error instanceof RequestError
+      ? displayText(error.detail || error.message) : '요청을 보내지 못했습니다. 서버 연결을 확인하십시오.';
+  }
+
+  /** Runs one step for the institution of this moment. A later name makes the answer void. */
+  async function step(work) {
+    if (busy) return;
+    const mine = ticket;
+    busy = true;
+    render();
+    try {
+      await work(name(), () => mine === ticket);
+    } catch (error) {
+      if (mine === ticket) failed(error);
+    } finally {
+      if (mine === ticket) {
+        busy = false;
+        render();
+      }
+    }
+  }
+
+  async function show(owner, live) {
+    const answer = await api.logo(owner);
+    const blob = answer.logo ? await api.logoImage(owner) : null;
+    if (!live()) return;
+    loaded = institutionKey(owner);
+    current = answer.logo ?? null;
+    damaged = answer.damaged === true;
+    replacing = asking = false;
+    picture(get('image'), blob, '등록된 ' + owner + ' 로고');
+    get('info').textContent = !current ? damaged ? '등록된 로고를 읽을 수 없습니다. 다시 등록해 주십시오.' : ''
+      : displayText(owner) + ' · 등록일 ' + current.registered;
+    const link = current?.source && webLink(document, '출처', current.source);
+    get('origin').replaceChildren(...(link ? [link] : []));
+  }
+
+  function load() {
+    const key = institutionKey(name());
+    if (key === loaded && key) return;
+    reset();
+    if (!key) return;
+    step(show);
+  }
+
+  function offer(candidate, blob, details) {
+    dropNext();
+    next = candidate;
+    picture(get('preview'), blob, '등록할 로고 미리 보기');
+    get('source').replaceChildren(...details);
+    get('status').textContent = '';
+    render();
+    get('new-title').focus();
+  }
+
+  function accept(list) {
+    const [chosen] = [...list];
+    if (!chosen) return;
+    const type = /\.(?:png|jpe?g)$/i.test(chosen.name);
+    if (!type || chosen.size > maxLogoBytes) {
+      file.value = '';
+      get('status').textContent = type ? '1MB 이하의 파일을 선택하십시오.' : 'PNG나 JPEG 파일로 저장해 등록해 주십시오.';
+      return;
+    }
+    step(async (owner, live) => {
+      get('page').replaceChildren();
+      get('status').textContent = '그림을 확인하고 있습니다.';
+      try {
+        const answer = await api.previewLogo(owner, chosen);
+        const blob = await api.logoCandidate(answer.candidate);
+        if (!live()) return;
+        offer(answer.candidate, blob, [
+          make('p', displayText(chosen.name)),
+          make('p', '그림 외의 정보를 지운 결과입니다. 문서에 이대로 들어갑니다.', 'sub'),
+          ...hintNodes(answer),
+        ]);
+      } finally {
+        if (live()) file.value = '';
+      }
+    });
+  }
+
+  const hintNodes = ({ hint }) => typeof hint === 'string' && hint ? [make('p', displayText(hint))] : [];
+
+  function sourceDetails({ page, terms, checked, hint }) {
+    const list = [];
+    const link = webLink(document, '출처: ' + page, page);
+    if (link) list.push(link);
+    const condition = make('p', '이용 조건: ' + terms.text);
+    const more = terms.url && webLink(document, '이용 조건 보기', terms.url);
+    list.push(condition, ...(more ? [more] : []), make('p', '주소 확인일: ' + checked),
+      make('p', '기관이 그 뒤에 로고를 바꾸었을 수 있습니다. 지금 쓰는 로고가 맞는지 확인해 주십시오.'));
+    if (terms.id === 'unknown') list.push(make('p', '이용 조건을 찾지 못했습니다. 기관의 담당 부서에 확인해 주십시오.'));
+    return [...list, ...hintNodes({ hint })];
+  }
+
+  async function fetchOfficial(owner, live) {
+    get('page').replaceChildren();
+    get('status').textContent = '공식 누리집에서 로고를 받고 있습니다.';
+    const answer = await api.fetchLogo(owner);
+    if (!live()) return;
+    if (answer.status !== 'fetched') {
+      get('status').textContent = pageReasons[answer.reason] ?? pageReasons.blocked;
+      const link = answer.page && webLink(document, '공식 로고 안내: ' + answer.page, answer.page);
+      if (link) get('page').replaceChildren(link);
+      return;
+    }
+    const blob = await api.logoCandidate(answer.candidate);
+    if (live()) offer(answer.candidate, blob, sourceDetails(answer));
+  }
+
+  async function register(owner, live) {
+    if (!next || !boxes.every(box => box.checked)) return;
+    get('status').textContent = '로고를 등록하고 있습니다.';
+    let saved;
+    try {
+      saved = await api.registerLogo(owner, next);
+    } catch (error) {
+      if (!live() || error?.status !== 404) throw error;
+      // The server keeps a picture for ten minutes and forgets it with the session.
+      dropNext();
+      get('status').textContent = '미리 본 그림의 보관 시간이 지났습니다. 그림을 다시 선택하십시오.';
+      return;
+    }
+    if (!live()) return;
+    dropNext();
+    leaveOut = false;
+    await show(owner, live);
+    if (!live()) return;
+    get('status').textContent = displayText([saved.replaced ? '로고를 바꾸었습니다.' : '로고를 등록했습니다.', saved.hint].filter(Boolean).join(' '));
+    busy = false;
+    render();
+    get('replace').focus();
+  }
+
+  async function remove(owner, live) {
+    await api.removeLogo(owner);
+    if (!live()) return;
+    await show(owner, live);
+    if (!live()) return;
+    get('status').textContent = '로고를 지웠습니다.';
+    busy = false;
+    render();
+    get('pick').focus();
+  }
+
+  function keep() {
+    asking = replacing = false;
+    dropNext();
+    get('status').textContent = '';
+    render();
+    get('replace').focus();
+  }
+
+  institution.addEventListener('input', () => {
+    if (loaded && institutionKey(name()) !== loaded) reset();
+    else render();
+  });
+  institution.addEventListener('change', load);
+  kind.addEventListener('change', render);
+  get('use').addEventListener('change', () => { leaveOut = !get('use').checked; });
+  for (const box of boxes) {
+    box.addEventListener('change', render);
+    // Enter must not send the request form from here.
+    box.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+  }
+  get('pick').addEventListener('click', () => file.click());
+  file.addEventListener('change', () => accept(file.files));
+  get('fetch').addEventListener('click', () => step(fetchOfficial));
+  get('register').addEventListener('click', () => step(register));
+  get('cancel').addEventListener('click', () => {
+    dropNext();
+    get('status').textContent = '';
+    render();
+    get('pick').focus();
+  });
+  get('replace').addEventListener('click', () => {
+    replacing = true;
+    get('status').textContent = '';
+    render();
+    get('pick').focus();
+  });
+  get('back').addEventListener('click', keep);
+  get('remove').addEventListener('click', () => {
+    asking = true;
+    get('question').textContent = displayText('‘' + name() + '’ 로고를 이 컴퓨터에서 지우시겠습니까? 이미 만든 문서는 바뀌지 않습니다.');
+    get('status').textContent = '';
+    render();
+    get('keep').focus();
+  });
+  get('keep').addEventListener('click', keep);
+  get('ask').addEventListener('keydown', event => { if (event.key === 'Escape') keep(); });
+  get('delete').addEventListener('click', () => step(remove));
+
+  return {
+    load, render,
+    /** Only a registered mark can be left out. */
+    leftOut: () => official() && Boolean(current) && leaveOut,
+    clear() {
+      reset();
+      document.getElementById('logo').open = false;
+    },
+  };
+}
+
 /** @param {Document} document @param {object} options */
 export function createRequest(document, options) {
   const { api, submit, report } = options;
@@ -96,6 +386,7 @@ export function createRequest(document, options) {
     refused(free) {
       forms.value = '';
       if (free) kind.value = '';
+      logos.render();
       get('basis').textContent = '';
       get('analyse').hidden = true;
       clearFile();
@@ -104,6 +395,7 @@ export function createRequest(document, options) {
     },
   });
   let busy = false;
+  const logos = createLogos(document, { api, urls: options.urls, report, institution, kind });
 
   function selected() {
     return entries.find(entry => entry.id === forms.value);
@@ -260,6 +552,7 @@ export function createRequest(document, options) {
     const selectedFile = files[0];
     own = selectedFile;
     kind.value = 'form';
+    logos.render();
     forms.value = '';
     get('basis').textContent = '';
     get('analyse').hidden = true;
@@ -279,9 +572,11 @@ export function createRequest(document, options) {
       if (!institution.value.trim() && entry.kind !== 'shared' && !entry.sharedKinds && entry.status !== 'built') {
         agencyTicket++;
         institution.value = entry.institution;
+        logos.load();
       }
       kind.value = entry.status === 'built' ? 'letter' : 'form';
     }
+    logos.render();
     get('basis').textContent = entry ? formLabel(entry) + ' · ' + formStatus(entry) : '';
     guidance();
   }
@@ -296,6 +591,8 @@ export function createRequest(document, options) {
     }
     if (institution.value.trim()) input.institution = institution.value.trim();
     if (kind.value) input.type = kind.value;
+    if (logos.leftOut()) input.logo = false;
+    if (get('embed-fonts').checked) input.embedFonts = true;
     if (proposal.confirmed()) input.form = proposal.confirmed();
     else if (selected()?.status === 'mapped') input.form = forms.value;
     const entry = selected();
@@ -395,6 +692,8 @@ export function createRequest(document, options) {
     kind.value = forms.value = '';
     get('basis').textContent = '';
     request.setCustomValidity('');
+    if (!keepText) get('embed-fonts').checked = false;
+    logos.clear();
     clearFile();
   }
 
@@ -402,6 +701,8 @@ export function createRequest(document, options) {
     renderOptions, agencies, clear,
     update(next) {
       state = next;
+      // After a new session the kept name needs its mark again.
+      if (state.status === 'start' && state.connection === 'online') logos.load();
       guidance();
     },
   };

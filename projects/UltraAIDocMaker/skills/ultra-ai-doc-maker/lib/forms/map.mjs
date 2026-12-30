@@ -1457,7 +1457,7 @@ export async function loadMap(id, env = process.env, options = {}) {
   if (!bytes) {
     const dir = await privateArea(env, '.maps', false);
     if (!dir) return null;
-    bytes = await cached(join(dir, file));
+    bytes = await cached(join(dir, file), undefined, env);
   }
   if (!bytes) return null;
   let map;

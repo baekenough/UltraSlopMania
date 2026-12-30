@@ -1,5 +1,6 @@
 import { layoutReference, sourcePalette } from './reference.mjs';
 import { DocError } from '../core/types.mjs';
+import { fontBytes } from '../fonts/table.mjs';
 import { packDocx } from '../adapters/docx.mjs';
 import { readZip } from '../adapters/zip.mjs';
 import { parseXml } from '../adapters/xml.mjs';
@@ -1238,9 +1239,10 @@ function sourcePictures(root) {
 
 /**
  * @param {Uint8Array} bytes
+ * @param {{embedFonts?:boolean, loadFont?:typeof fontBytes}} [options]
  * @returns {Promise<{bytes:Uint8Array, lost:Loss[]}>}
  */
-export async function hwpxToDocx(bytes) {
+export async function hwpxToDocx(bytes, { embedFonts = false, loadFont = fontBytes } = {}) {
   const entries = await readZip(bytes);
   const names = [...entries.keys()].filter(name => /^Contents\/section\d+\.xml$/.test(name));
   if (names.length > 128) throw new DocError('too-large', '문서 구역이 128개를 넘습니다.');
@@ -1303,6 +1305,6 @@ export async function hwpxToDocx(bytes) {
   }
   const pictures = roots.reduce((count, root) => count + sourcePictures(root), context.masterPictures.count);
   const reference = layoutReference(sections, palette, pictures, context.lose);
-  const output = await packDocx({ sections, metadata, reference });
+  const output = await packDocx({ sections, metadata, reference, embedFonts, loadFont });
   return { bytes: output, lost: context.lost };
 }

@@ -17,7 +17,7 @@ test('A1 shared names, limits, section 12 codes and XML escaping', () => {
     'not-set-up consent-needed npm-missing engine-missing not-logged-in engine-isolation limit',
     'denied',
     'docx-lost-text not-equal hwpx-invalid',
-    'no-server bad-code busy host-mode not-ready edit-done confirm-needed doc-mismatch',
+    'no-server bad-code busy host-mode not-ready edit-done check-slow confirm-needed doc-mismatch',
     'form-unknown form-changed form-unavailable map-mismatch map-missing form-damaged',
     'too-large bad-file',
   ];
